@@ -27,20 +27,20 @@ async function logEmail(toEmail: string, subject: string, template: string, stat
 
 const EMAIL_TEMPLATES: Record<string, (p: any) => { subject: string; html: string }> = {
   welcome: (p) => ({
-    subject: `Bienvenue sur LoyerPro`,
-    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte LoyerPro (${p.role === 'agency' ? 'Agence' : 'Propriétaire'}) a bien été créé.</p><p>Vous êtes actuellement sur le plan <strong>${p.planName || 'Starter Gratuit'}</strong>. Connectez-vous pour ajouter vos premiers biens.</p><p>— L'équipe LoyerPro</p>`,
+    subject: `Bienvenue sur Daheemo`,
+    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte Daheemo (${p.role === 'agency' ? 'Agence' : 'Propriétaire'}) a bien été créé.</p><p>Vous êtes actuellement sur le plan <strong>${p.planName || 'Starter Gratuit'}</strong>. Connectez-vous pour ajouter vos premiers biens.</p><p>— L'équipe Daheemo</p>`,
   }),
   account_verified: (p) => ({
-    subject: `Votre compte LoyerPro est vérifié`,
-    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte a été vérifié par notre équipe. Vos annonces peuvent désormais être publiées sur le portail public.</p><p>— L'équipe LoyerPro</p>`,
+    subject: `Votre compte Daheemo est vérifié`,
+    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte a été vérifié par notre équipe. Vos annonces peuvent désormais être publiées sur le portail public.</p><p>— L'équipe Daheemo</p>`,
   }),
   account_rejected: (p) => ({
-    subject: `Vérification de compte LoyerPro : action requise`,
+    subject: `Vérification de compte Daheemo : action requise`,
     html: `<p>Bonjour ${p.fullName},</p><p>Votre demande de vérification n'a pas pu être validée.</p><p><strong>Motif :</strong> ${p.reason || 'Documents insuffisants ou illisibles.'}</p><p>Merci de soumettre à nouveau vos documents depuis votre espace.</p>`,
   }),
   subscription_confirmed: (p) => ({
-    subject: `Abonnement LoyerPro activé : ${p.planName}`,
-    html: `<p>Bonjour ${p.fullName},</p><p>Votre abonnement <strong>${p.planName}</strong> (${p.amount} ${p.currency}/${p.interval === 'year' ? 'an' : 'mois'}) est actif.</p><p>Référence transaction : ${p.transactionId || 'N/A'}</p><p>— L'équipe LoyerPro</p>`,
+    subject: `Abonnement Daheemo activé : ${p.planName}`,
+    html: `<p>Bonjour ${p.fullName},</p><p>Votre abonnement <strong>${p.planName}</strong> (${p.amount} ${p.currency}/${p.interval === 'year' ? 'an' : 'mois'}) est actif.</p><p>Référence transaction : ${p.transactionId || 'N/A'}</p><p>— L'équipe Daheemo</p>`,
   }),
   new_inquiry: (p) => ({
     subject: `Nouvelle demande pour "${p.propertyTitle}"`,
@@ -302,8 +302,8 @@ async function activatePaidSubscriptionFromTransaction(tx: any): Promise<{
         transactionId: tx.id,
       });
       const transporter = getTransporter();
-      const fromEmail = process.env.EMAIL_FROM || 'no-reply@loyerpro.bj';
-      const fromName = process.env.EMAIL_FROM_NAME || 'LoyerPro';
+      const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
+      const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
       if (transporter) {
         await transporter.sendMail({ from: `"${fromName}" <${fromEmail}>`, to: prof.email, subject, html });
         await logEmail(prof.email, subject, 'subscription_confirmed', 'sent');
@@ -385,7 +385,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      service: 'LoyerPro API Server',
+      service: 'Daheemo API Server',
       environment: process.env.NODE_ENV || 'development',
       time: new Date().toISOString(),
     });
@@ -441,8 +441,8 @@ export function createApp() {
           callback_url,
           customer: customer || {
             firstname: 'Client',
-            lastname: 'LoyerPro',
-            email: 'client@loyerpro.bj',
+            lastname: 'Daheemo',
+            email: 'client@daheemo.com',
           },
         }),
         signal: controller.signal,
@@ -659,8 +659,8 @@ export function createApp() {
       // Toutes les valeurs fournies par le client sont échappées : un visiteur ne peut pas injecter de HTML ou de liens.
       const { subject: rawSubject, html } = EMAIL_TEMPLATES[template](escapeParams(params || {}));
       const subject = rawSubject.replace(/[\r\n]+/g, ' ');
-      const fromEmail = process.env.EMAIL_FROM || 'no-reply@loyerpro.bj';
-      const fromName = process.env.EMAIL_FROM_NAME || 'LoyerPro';
+      const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
+      const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
       const transporter = getTransporter();
 
       if (!transporter) {
@@ -728,8 +728,8 @@ export function createApp() {
     }
 
     const ticket = newTicketId();
-    const fromEmail = process.env.EMAIL_FROM || 'no-reply@loyerpro.bj';
-    const fromName = process.env.EMAIL_FROM_NAME || 'LoyerPro';
+    const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
+    const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
     const mailSubject = `[Contact ${ticket}] ${subject}`.slice(0, 200);
     const html =
       `<p><strong>Ticket ${ticket}</strong></p>` +
@@ -757,6 +757,135 @@ export function createApp() {
       await logEmail(to, mailSubject, 'contact', 'failed', err?.message);
       return res.status(502).json({ error: "Le message n'a pas pu être envoyé. Réessayez dans quelques instants." });
     }
+  });
+
+
+  // ---------------------------------------------------------------------------
+  // "Confier mon bien" : demande de gestion. Écrite en base avec la clé service_role
+  // (la table n'a aucune policy d'insertion publique), après anti-spam et validation.
+  // ---------------------------------------------------------------------------
+  app.post('/api/management-requests', rateLimit('management', 5, 60 * 60 * 1000), async (req, res) => {
+    const b = req.body || {};
+    if (typeof b.website_url === 'string' && b.website_url.trim() !== '') {
+      return res.json({ ok: true, ticket: newTicketId() });
+    }
+    const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const list = (v: unknown, allowed: string[]) =>
+      Array.isArray(v) ? Array.from(new Set(v.filter((x) => typeof x === 'string' && allowed.includes(x)))).slice(0, 20) : [];
+
+    const fullName = str(b.fullName, 100);
+    const email = str(b.email, 254);
+    const phone = str(b.phone, 30);
+    const city = str(b.city, 80);
+    const message = str(b.message, 2000);
+    const referral = str(b.referralCode, 20).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    const occupancy = ['vacant', 'occupied', 'soon_vacant'].includes(b.occupancy) ? b.occupancy : null;
+    const propertyTypes = list(b.propertyTypes, ['Chambre seule', 'Chambre & Salon', 'Entrée personnelle', 'Studio', 'Appartement', 'Maison', 'Villa', 'Colocation', 'Bureau', 'Boutique', 'Magasin / Entrepôt', 'Bar / Restaurant', 'Immeuble', 'Salle de fête', 'Terrain', 'Espace publicitaire', 'Rooftop']);
+    const usages = list(b.usages, ['residential', 'professional', 'commercial', 'special']);
+    const motivations = list(b.motivations, ['find_tenant', 'collect_rent', 'admin', 'legal', 'maintenance', 'support']);
+
+    const fields: Record<string, string> = {};
+    if (fullName.length < 2) fields.fullName = 'Nom invalide.';
+    if (!EMAIL_PATTERN.test(email)) fields.email = 'E-mail invalide.';
+    const digits = phone.replace(/\D/g, '');
+    if (!/^[+0-9\s().-]+$/.test(phone) || digits.length < 8 || digits.length > 15) fields.phone = 'Téléphone invalide.';
+    if (propertyTypes.length === 0) fields.propertyTypes = 'Choisissez au moins un type de bien.';
+    if (Object.keys(fields).length > 0) return res.status(400).json({ error: 'Certains champs sont invalides.', fields });
+
+    const admin = getSupabaseAdmin();
+    if (!admin) return res.status(503).json({ error: 'Le service est momentanément indisponible. Écrivez-nous directement par e-mail.' });
+
+    const auth = await getUserFromBearer(req);
+    const { data: row, error } = await admin
+      .from('management_requests')
+      .insert({
+        user_id: auth?.user.id ?? null,
+        full_name: fullName, phone, email, city: city || null,
+        property_types: propertyTypes, usages, occupancy, motivations,
+        message: message || null, referral_code: referral || null,
+      })
+      .select('id')
+      .single();
+    if (error || !row) {
+      console.warn('management_requests insert error:', error?.message);
+      return res.status(500).json({ error: "La demande n'a pas pu être enregistrée. Réessayez dans quelques instants." });
+    }
+
+    // Parrainage : lié seulement si le code existe.
+    if (referral) {
+      const { data: ref } = await admin.from('profiles').select('id').eq('referral_code', referral).maybeSingle();
+      if (ref?.id) {
+        await admin.from('referrals').insert({ referrer_id: ref.id, referred_request_id: row.id, code: referral, source: 'management_request' });
+      }
+    }
+
+    const ticket = newTicketId();
+    // Notification interne : facultative, n'empêche jamais la confirmation.
+    const transporter = getTransporter();
+    const to = (process.env.CONTACT_TO_EMAIL || process.env.SUPPORT_EMAIL || process.env.EMAIL_FROM || '').trim();
+    if (transporter && to) {
+      const subject = `[Confier un bien ${ticket}] ${fullName}`.slice(0, 200);
+      try {
+        await transporter.sendMail({
+          from: `"${process.env.EMAIL_FROM_NAME || 'Daheemo'}" <${process.env.EMAIL_FROM || 'no-reply@daheemo.com'}>`,
+          to,
+          replyTo: email,
+          subject,
+          html:
+            `<p><strong>Nouvelle demande de gestion ${ticket}</strong></p>` +
+            `<p>${escapeHtml(fullName)}<br/>${escapeHtml(email)}<br/>${escapeHtml(phone)}<br/>${escapeHtml(city)}</p>` +
+            `<p>Biens : ${escapeHtml(propertyTypes.join(', '))}<br/>Occupation : ${escapeHtml(occupancy || 'non précisé')}<br/>Code parrain : ${escapeHtml(referral || 'aucun')}</p>` +
+            `<blockquote style="white-space:pre-wrap">${escapeHtml(message)}</blockquote>`,
+        });
+        await logEmail(to, subject, 'management_request', 'sent');
+      } catch (err: any) {
+        await logEmail(to, subject, 'management_request', 'failed', err?.message);
+      }
+    }
+    return res.json({ ok: true, ticket });
+  });
+
+  // Candidature à une annonce publiée (visiteur sans compte).
+  app.post('/api/applications', rateLimit('application', 8, 60 * 60 * 1000), async (req, res) => {
+    const b = req.body || {};
+    if (typeof b.website_url === 'string' && b.website_url.trim() !== '') return res.json({ ok: true });
+    const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const num = (v: unknown) => (v === '' || v == null || isNaN(Number(v)) || Number(v) < 0 ? null : Number(v));
+    const name = str(b.name, 120);
+    const phone = str(b.phone, 30);
+    const email = str(b.email, 200);
+    const fields: Record<string, string> = {};
+    if (name.length < 2) fields.name = 'Nom invalide.';
+    const digits = phone.replace(/\D/g, '');
+    if (!/^[+0-9\s().-]+$/.test(phone) || digits.length < 8 || digits.length > 15) fields.phone = 'Téléphone invalide.';
+    if (email && !EMAIL_PATTERN.test(email)) fields.email = 'E-mail invalide.';
+    if (typeof b.propertyId !== 'string' || !/^[0-9a-f-]{36}$/i.test(b.propertyId)) fields.propertyId = 'Annonce invalide.';
+    if (Object.keys(fields).length > 0) return res.status(400).json({ error: 'Certains champs sont invalides.', fields });
+
+    const admin = getSupabaseAdmin();
+    if (!admin) return res.status(503).json({ error: 'Service momentanément indisponible.' });
+    const { data: prop } = await admin.from('properties').select('id, user_id, title, published').eq('id', b.propertyId).maybeSingle();
+    if (!prop || !prop.published) return res.status(404).json({ error: "Cette annonce n'est plus disponible." });
+
+    const moveIn = typeof b.moveIn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.moveIn) ? b.moveIn : null;
+    const household = num(b.household);
+    const { error } = await admin.from('property_applications').insert({
+      property_id: prop.id,
+      owner_id: prop.user_id,
+      applicant_name: name,
+      applicant_phone: phone,
+      applicant_email: email || null,
+      occupation: str(b.occupation, 120) || null,
+      monthly_income: num(b.income),
+      household_size: household && household >= 1 && household <= 50 ? Math.round(household) : null,
+      desired_move_in: moveIn,
+      message: str(b.message, 2000) || null,
+    });
+    if (error) {
+      console.warn('property_applications insert error:', error.message);
+      return res.status(500).json({ error: "La candidature n'a pas pu être enregistrée." });
+    }
+    return res.json({ ok: true });
   });
 
   app.get('/api/analytics/overview', async (req, res) => {

@@ -188,7 +188,7 @@ export function PrivacyPage() {
   return (
     <LegalLayout
       title="Politique de confidentialité"
-      intro="Comment LoyerPro collecte, utilise et protège vos données personnelles, et comment exercer vos droits."
+      intro="Comment Daheemo collecte, utilise et protège vos données personnelles, et comment exercer vos droits."
       path="/politique-de-confidentialite"
       sections={sections}
     />

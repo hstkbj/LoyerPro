@@ -6,6 +6,8 @@ import type { Property } from '../../types';
 import { PropertyCard } from '../../components/public/PropertyCard';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
+import { favoriteService } from '../../services/favorites/favoriteService';
 import { useGeo } from '../../contexts/GeoContext';
 import { LocationSelectorModal } from '../../components/layout/LocationSelectorModal';
 import {
@@ -37,6 +39,10 @@ export function PropertiesPage() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [verifiedOnly, setVerifiedOnly] = useState(searchParams.get('verifiedOnly') === 'true');
   const [chargesIncluded, setChargesIncluded] = useState(false);
+  const [usage, setUsage] = useState(searchParams.get('usage') || '');
+  const [rooms, setRooms] = useState(searchParams.get('rooms') || '');
+  const [amenities, setAmenities] = useState<string[]>(searchParams.getAll('amenity'));
+  const [favoritesOnly, setFavoritesOnly] = useState(searchParams.get('favorites') === '1');
 
   useEffect(() => {
     if (isLocalizedOnly && !searchParams.get('country')) {
@@ -56,9 +62,16 @@ export function PropertiesPage() {
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
         verifiedOnly: verifiedOnly || undefined,
+        usage: usage || undefined,
+        rooms: rooms ? Number(rooms) : undefined,
+        amenities: amenities.length ? amenities : undefined,
       });
 
       let filtered = list;
+      if (favoritesOnly) {
+        const ids = favoriteService.getIds();
+        filtered = filtered.filter(p => ids.includes(p.id));
+      }
       if (chargesIncluded) {
         filtered = filtered.filter(p => p.charges_included);
       }
@@ -72,7 +85,7 @@ export function PropertiesPage() {
 
   useEffect(() => {
     fetchProperties();
-  }, [selectedCountry, city, type, roomCategory, minPrice, maxPrice, verifiedOnly, chargesIncluded]);
+  }, [selectedCountry, city, type, roomCategory, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,6 +102,10 @@ export function PropertiesPage() {
     setMaxPrice('');
     setVerifiedOnly(false);
     setChargesIncluded(false);
+    setUsage('');
+    setRooms('');
+    setAmenities([]);
+    setFavoritesOnly(false);
     setSearchParams({});
   };
 
@@ -139,7 +156,7 @@ export function PropertiesPage() {
           <Button type="submit" variant="primary" size="md">
             Rechercher
           </Button>
-          {(search || selectedCountry || city || type || roomCategory || minPrice || maxPrice || verifiedOnly || chargesIncluded) && (
+          {(search || selectedCountry || city || type || roomCategory || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
             <Button
               type="button"
               variant="outline"
@@ -226,8 +243,9 @@ export function PropertiesPage() {
               <option value="chambre_salon">Chambre & Salon</option>
               <option value="studio">Studio meublé / autonome</option>
               <option value="colocation">Colocation</option>
-              <option value="Appartement">Appartement</option>
-              <option value="Villa">Villa / Maison</option>
+              {PROPERTY_TYPES.filter((t) => !['Chambre seule', 'Chambre & Salon', 'Studio', 'Colocation'].includes(t.type)).map((t) => (
+                <option key={t.type} value={t.type}>{t.type}</option>
+              ))}
             </select>
           </div>
 
@@ -283,6 +301,48 @@ export function PropertiesPage() {
             </label>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs space-y-3 -mt-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+          <div>
+            <label htmlFor="f-usage" className="block font-bold text-slate-700 mb-1">Usage</label>
+            <select id="f-usage" value={usage} onChange={(e) => setUsage(e.target.value)} className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 font-medium">
+              <option value="">Tous les usages</option>
+              {USAGE_CATEGORIES.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="f-rooms" className="block font-bold text-slate-700 mb-1">Pièces (minimum)</label>
+            <select id="f-rooms" value={rooms} onChange={(e) => setRooms(e.target.value)} className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 font-medium">
+              <option value="">Indifférent</option>
+              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+</option>)}
+            </select>
+          </div>
+          <label className="inline-flex items-end gap-1.5 cursor-pointer pb-2 text-[11px] font-semibold text-slate-800">
+            <input type="checkbox" checked={favoritesOnly} onChange={(e) => setFavoritesOnly(e.target.checked)} className="rounded text-brand-600" />
+            Mes favoris seulement
+          </label>
+        </div>
+        <fieldset>
+          <legend className="mb-1.5 text-xs font-bold text-slate-700">Confort</legend>
+          <div className="flex flex-wrap gap-2">
+            {AMENITIES.map((a) => {
+              const on = amenities.includes(a);
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setAmenities(on ? amenities.filter((x) => x !== a) : [...amenities, a])}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
+                >
+                  {a}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       </div>
 
       {/* Results Header */}

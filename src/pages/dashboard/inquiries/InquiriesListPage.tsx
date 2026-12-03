@@ -107,7 +107,7 @@ export function InquiriesListPage() {
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 sm:pt-1">
                 <a
-                  href={`https://wa.me/${inq.visitor_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour ${inq.visitor_name}, suite à votre message concernant ${inq.property?.title || 'le bien'} sur LoyerPro...`)}`}
+                  href={`https://wa.me/${inq.visitor_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour ${inq.visitor_name}, suite à votre message concernant ${inq.property?.title || 'le bien'} sur Daheemo...`)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg border border-brand-200 transition-colors"

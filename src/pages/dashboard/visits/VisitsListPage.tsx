@@ -129,7 +129,7 @@ export function VisitsListPage() {
               {/* Action Buttons */}
               <div className="flex items-center gap-2 shrink-0">
                 <a
-                  href={`https://wa.me/${visit.visitor_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour ${visit.visitor_name}, suite à votre demande de visite pour ${visit.property?.title || 'le logement'} sur LoyerPro...`)}`}
+                  href={`https://wa.me/${visit.visitor_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Bonjour ${visit.visitor_name}, suite à votre demande de visite pour ${visit.property?.title || 'le logement'} sur Daheemo...`)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg border border-brand-200 transition-colors"

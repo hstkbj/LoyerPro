@@ -19,6 +19,8 @@ export interface Profile {
   phone: string;
   role: UserRole;
   agency_name?: string;
+  referral_code?: string;
+  referred_by_code?: string;
   country?: string;
   city?: string;
   is_suspended?: boolean;
@@ -41,8 +43,19 @@ export type PropertyType =
   | 'Villa'
   | 'Maison'
   | 'Bureau / Commerce'
+  | 'Entrée personnelle'
+  | 'Bureau'
+  | 'Boutique'
+  | 'Magasin / Entrepôt'
+  | 'Bar / Restaurant'
   | 'Immeuble'
-  | 'Terrain';
+  | 'Salle de fête'
+  | 'Terrain'
+  | 'Espace publicitaire'
+  | 'Rooftop';
+
+export type UsageCategory = 'residential' | 'professional' | 'commercial' | 'special';
+export type RentalType = 'long_term' | 'seasonal';
 
 export type PropertyStatus = 'available' | 'rented' | 'maintenance';
 
@@ -68,6 +81,14 @@ export interface Property {
   published: boolean;
   is_published?: boolean;
   photos: string[];
+  videos?: string[];
+  rooms?: number;
+  charges_amount?: number;
+  lease_duration_months?: number;
+  rental_type?: RentalType;
+  available_from?: string;
+  usage_category?: UsageCategory;
+  is_draft?: boolean;
   // Room-specific & tenant rental details
   room_category?: 'chambre_seule' | 'chambre_salon' | 'studio' | 'colocation' | 'appartement' | 'villa' | 'autre';
   deposit_months?: number; // Ex: 1 ou 2 mois de caution
@@ -264,4 +285,99 @@ export interface Transaction {
   status: 'pending' | 'approved' | 'declined' | 'canceled';
   payment_method?: string;
   created_at?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Fonctionnalités Daheemo (migration 0007)
+// ---------------------------------------------------------------------------
+export interface PropertyInspection {
+  id: string;
+  user_id: string;
+  property_id: string;
+  contract_id?: string | null;
+  kind: 'entry' | 'exit';
+  inspected_on: string;
+  overall_condition: 'excellent' | 'good' | 'fair' | 'poor';
+  rooms: { name: string; condition: 'excellent' | 'good' | 'fair' | 'poor'; note?: string }[];
+  photos: string[];
+  notes?: string;
+  created_at: string;
+}
+
+export type InterventionStatus = 'open' | 'in_progress' | 'done' | 'cancelled';
+export interface Intervention {
+  id: string;
+  user_id: string;
+  property_id: string;
+  title: string;
+  description?: string;
+  category: 'plumbing' | 'electricity' | 'cleaning' | 'painting' | 'security' | 'other';
+  priority: 'low' | 'normal' | 'urgent';
+  status: InterventionStatus;
+  cost?: number | null;
+  reported_by?: string;
+  created_at: string;
+  resolved_at?: string | null;
+}
+
+export interface Meter {
+  id: string;
+  user_id: string;
+  property_id: string;
+  kind: 'water' | 'electricity';
+  provider?: string;
+  meter_number?: string;
+  created_at: string;
+}
+
+export interface MeterReading {
+  id: string;
+  user_id: string;
+  meter_id: string;
+  reading_date: string;
+  value: number;
+  note?: string;
+  created_at: string;
+}
+
+export interface PropertyApplication {
+  id: string;
+  property_id: string;
+  owner_id: string;
+  applicant_name: string;
+  applicant_phone: string;
+  applicant_email?: string;
+  occupation?: string;
+  monthly_income?: number | null;
+  household_size?: number | null;
+  desired_move_in?: string | null;
+  message?: string;
+  status: 'new' | 'shortlisted' | 'accepted' | 'rejected';
+  created_at: string;
+}
+
+export interface ManagementRequest {
+  id: string;
+  full_name: string;
+  phone: string;
+  email: string;
+  city?: string;
+  property_types: string[];
+  usages: string[];
+  occupancy?: 'vacant' | 'occupied' | 'soon_vacant';
+  motivations: string[];
+  message?: string;
+  referral_code?: string;
+  status: 'new' | 'contacted' | 'signed' | 'declined';
+  created_at: string;
+}
+
+export interface Referral {
+  id: string;
+  referrer_id: string;
+  referred_user_id?: string | null;
+  code: string;
+  source: 'signup' | 'management_request';
+  status: 'pending' | 'converted' | 'rejected';
+  created_at: string;
 }

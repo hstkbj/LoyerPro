@@ -1,4 +1,4 @@
-// LoyerPro - Service d'envoi d'emails transactionnels
+// Daheemo - Service d'envoi d'emails transactionnels
 // Le client n'envoie jamais d'email directement (pas de secrets SMTP côté
 // navigateur) : il appelle l'API serveur /api/email/send qui gère le SMTP
 // (voir server.ts). Si le SMTP n'est pas configuré, le serveur simule

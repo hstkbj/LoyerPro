@@ -1,4 +1,4 @@
-# LoyerPro
+# Daheemo
 
 Plateforme SaaS de gestion locative (Bénin / Afrique francophone) : propriétaires et
 agences gèrent leurs biens, locataires, contrats, paiements et dépenses ; un portail
@@ -270,7 +270,7 @@ avant d'encaisser vos premiers clients :
 2. **Emails transactionnels Supabase Auth** (confirmation d'inscription, réinitialisation
    de mot de passe) : personnalisez leurs templates dans `Supabase Studio →
    Authentication → Email Templates` pour qu'ils soient en français et à l'image de
-   LoyerPro.
+   Daheemo.
 3. **Nom de domaine + SSL** : configurez votre domaine chez votre hébergeur (Vercel,
    Render, VPS + Caddy/Nginx) et ajoutez-le aux URLs autorisées dans Supabase
    (`Authentication → URL Configuration`).

@@ -36,7 +36,7 @@ export function ContactPage() {
 
   // Mesuré à l'affichage : un robot remplit le formulaire en quelques millisecondes.
   const guard = useMemo(() => createSpamGuard(), []);
-  const wa = whatsappLink('Bonjour, j’ai une question sur LoyerPro.');
+  const wa = whatsappLink('Bonjour, j’ai une question sur Daheemo.');
 
   const validate = (values = form): v.Errors<FieldName> =>
     v.compact<FieldName>({
@@ -123,7 +123,7 @@ export function ContactPage() {
     <>
       <Seo
         title="Contact"
-        description="Une question sur un logement, la vérification de votre compte bailleur ou la gestion de vos quittances ? Écrivez à l'équipe LoyerPro."
+        description="Une question sur un logement, la vérification de votre compte bailleur ou la gestion de vos quittances ? Écrivez à l'équipe Daheemo."
         path="/contact"
       />
 
@@ -170,7 +170,7 @@ export function ContactPage() {
                       key={t.value}
                       className={`cursor-pointer rounded-md border px-3 py-2.5 text-center text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 ${
                         userType === t.value
-                          ? 'border-brand-700 bg-brand-700 text-white'
+                          ? 'border-brand-600 bg-brand-600 text-white'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -307,7 +307,7 @@ export function ContactPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-700 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-600 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {isSubmitting ? 'Envoi en cours…' : 'Envoyer ma demande'}

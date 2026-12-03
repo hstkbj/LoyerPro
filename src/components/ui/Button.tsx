@@ -12,14 +12,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles = 'inline-flex items-center justify-center font-medium rounded-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap text-sm touch-manipulation select-none active:scale-[0.98]';
     
     const variants = {
-      primary: 'bg-brand-700 text-white hover:bg-brand-800 shadow-xs border border-transparent',
+      primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-xs border border-transparent',
       secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200 border border-slate-200',
       outline: 'border border-slate-300 text-slate-800 bg-white hover:bg-slate-50 hover:text-slate-900 shadow-xs',
       'outline-white': 'border border-white/30 text-white bg-white/10 hover:bg-white/20 hover:text-white',
       white: 'bg-white text-slate-900 hover:bg-slate-100 border border-slate-200 shadow-xs font-semibold',
       ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent',
       danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-xs border border-transparent',
-      success: 'bg-brand-600 text-white hover:bg-brand-700 shadow-xs border border-transparent',
+      success: 'bg-brand-600 text-white hover:bg-brand-600 shadow-xs border border-transparent',
     };
 
     const sizes = {

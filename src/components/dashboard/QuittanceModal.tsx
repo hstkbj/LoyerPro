@@ -124,7 +124,7 @@ export function QuittanceModal({ isOpen, onClose, payment }: QuittanceModalProps
           {/* Signatures */}
           <div className="pt-4 flex justify-between items-end">
             <div>
-              <p className="text-[10px] text-slate-400">Généré via LoyerPro SaaS Bénin</p>
+              <p className="text-[10px] text-slate-400">Généré via Daheemo SaaS Bénin</p>
             </div>
             <div className="text-right">
               <p className="text-xs font-semibold text-slate-900">Signature & Visa du Bailleur</p>

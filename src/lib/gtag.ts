@@ -1,6 +1,6 @@
 import { hasAnalyticsConsent } from './consent';
 
-// LoyerPro - Intégration Google Analytics 4 (gtag.js)
+// Daheemo - Intégration Google Analytics 4 (gtag.js)
 // Le script gtag.js n'est chargé que si VITE_GA_MEASUREMENT_ID est défini,
 // afin de ne jamais casser l'application en son absence (dev, self-host...).
 

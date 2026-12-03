@@ -23,6 +23,7 @@ import { Logo } from '../../components/ui/Logo';
 import { Honeypot } from '../../components/ui/Honeypot';
 import { Seo } from '../../components/seo/Seo';
 import { checkSpam, createSpamGuard, recordSubmission } from '../../lib/antiSpam';
+import { cleanReferralCode } from '../../lib/catalog';
 import * as v from '../../lib/validation';
 
 export function RegisterPage() {
@@ -51,6 +52,7 @@ export function RegisterPage() {
   const [agencyName, setAgencyName] = useState('');
   const [country, setCountry] = useState(currentCountry.name);
   const [city, setCity] = useState(currentCountry.cities[0] || 'Abidjan');
+  const [referral, setReferral] = useState(() => cleanReferralCode(searchParams.get('ref') || ''));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [honeypot, setHoneypot] = useState('');
@@ -132,6 +134,7 @@ export function RegisterPage() {
       country,
       city,
       verificationDocuments: uploadedDocs,
+      referredBy: referral || undefined,
     });
 
     setLoading(false);
@@ -181,7 +184,7 @@ export function RegisterPage() {
     <div className="min-h-[85vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
       <Seo title="Créer un compte bailleur" path="/register" noindex />
       <div className="sm:mx-auto sm:w-full sm:max-w-xl text-center space-y-2">
-        <Link to="/" className="mb-2 inline-flex" aria-label="LoyerPro, retour à l'accueil">
+        <Link to="/" className="mb-2 inline-flex" aria-label="Daheemo, retour à l'accueil">
           <Logo />
         </Link>
         <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
@@ -324,6 +327,15 @@ export function RegisterPage() {
               placeholder="8 caractères minimum, lettres et chiffres"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+            />
+
+            <Input
+              label="Code de parrainage (facultatif)"
+              placeholder="ex. A1B2C3D4"
+              maxLength={20}
+              autoComplete="off"
+              value={referral}
+              onChange={(e) => setReferral(cleanReferralCode(e.target.value))}
             />
 
             {/* MANDATORY VERIFICATION SECTION */}

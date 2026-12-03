@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Property } from '../../types';
 import { useGeo } from '../../contexts/GeoContext';
 import { MapPin, Bed, Bath, Maximize2, Building, ShieldCheck, Check } from 'lucide-react';
+import { Heart } from 'lucide-react';
+import { favoriteService } from '../../services/favorites/favoriteService';
 import { Badge } from '../ui/Badge';
 
 interface PropertyCardProps {
@@ -14,6 +16,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const { formatPrice } = useGeo();
   const hasPhoto = property.photos && property.photos.length > 0;
   const photoUrl = hasPhoto ? property.photos[0] : null;
+
+  const [fav, setFav] = useState(() => favoriteService.isFavorite(property.id));
+  useEffect(() => {
+    const sync = () => setFav(favoriteService.isFavorite(property.id));
+    window.addEventListener(favoriteService.EVENT, sync);
+    return () => window.removeEventListener(favoriteService.EVENT, sync);
+  }, [property.id]);
 
   const isVerified = property.owner_verified || property.owner?.is_verified || property.owner?.verification_status === 'verified';
 
@@ -38,6 +47,16 @@ export function PropertyCard({ property }: PropertyCardProps) {
             <span className="text-xs">Photos à venir</span>
           </div>
         )}
+
+        <button
+          type="button"
+          aria-pressed={fav}
+          aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); favoriteService.toggle(property.id); }}
+          className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-xs transition-transform hover:scale-105"
+        >
+          <Heart className={fav ? 'h-4.5 w-4.5 fill-brand-500 text-brand-500' : 'h-4.5 w-4.5 text-slate-600'} />
+        </button>
 
         {/* Badges on image */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

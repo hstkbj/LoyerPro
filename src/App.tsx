@@ -40,6 +40,14 @@ const PaymentsListPage = lazy(() => import('./pages/dashboard/payments/PaymentsL
 const PaymentFormPage = lazy(() => import('./pages/dashboard/payments/PaymentFormPage').then((m) => ({ default: m.PaymentFormPage })));
 const ExpensesListPage = lazy(() => import('./pages/dashboard/expenses/ExpensesListPage').then((m) => ({ default: m.ExpensesListPage })));
 const ExpenseFormPage = lazy(() => import('./pages/dashboard/expenses/ExpenseFormPage').then((m) => ({ default: m.ExpenseFormPage })));
+const InspectionsPage = lazy(() => import('./pages/dashboard/operations/InspectionsPage').then((m) => ({ default: m.InspectionsPage })));
+const InterventionsPage = lazy(() => import('./pages/dashboard/operations/InterventionsPage').then((m) => ({ default: m.InterventionsPage })));
+const MetersPage = lazy(() => import('./pages/dashboard/operations/MetersPage').then((m) => ({ default: m.MetersPage })));
+const ApplicationsPage = lazy(() => import('./pages/dashboard/operations/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage })));
+const ServicesDashboardPage = lazy(() => import('./pages/dashboard/operations/ServicesDashboardPage').then((m) => ({ default: m.ServicesDashboardPage })));
+const ManagementRequestPage = lazy(() => import('./pages/public/ManagementRequestPage').then((m) => ({ default: m.ManagementRequestPage })));
+const ServicesPage = lazy(() => import('./pages/public/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const SuperAdminLeadsPage = lazy(() => import('./pages/superadmin/SuperAdminLeadsPage').then((m) => ({ default: m.SuperAdminLeadsPage })));
 const VisitsListPage = lazy(() => import('./pages/dashboard/visits/VisitsListPage').then((m) => ({ default: m.VisitsListPage })));
 const InquiriesListPage = lazy(() => import('./pages/dashboard/inquiries/InquiriesListPage').then((m) => ({ default: m.InquiriesListPage })));
 const FinancialReportsPage = lazy(() => import('./pages/dashboard/reports/FinancialReportsPage').then((m) => ({ default: m.FinancialReportsPage })));
@@ -191,6 +199,8 @@ export default function App() {
           <Routes>
             {/* Public Portal */}
             <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+            <Route path="/services" element={<PublicLayout><ServicesPage /></PublicLayout>} />
+            <Route path="/confier-mon-bien" element={<PublicLayout><ManagementRequestPage /></PublicLayout>} />
             <Route path="/properties" element={<PublicLayout><PropertiesPage /></PublicLayout>} />
             <Route path="/properties/:id" element={<PublicLayout><PropertyDetailPage /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
@@ -221,6 +231,11 @@ export default function App() {
           <Route path="/dashboard/payments/create" element={<ProtectedOwnerRoute><PaymentFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/expenses" element={<ProtectedOwnerRoute><ExpensesListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/expenses/create" element={<ProtectedOwnerRoute><ExpenseFormPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/inspections" element={<ProtectedOwnerRoute><InspectionsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/interventions" element={<ProtectedOwnerRoute><InterventionsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/meters" element={<ProtectedOwnerRoute><MetersPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/applications" element={<ProtectedOwnerRoute><ApplicationsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/services" element={<ProtectedOwnerRoute><ServicesDashboardPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/visits" element={<ProtectedOwnerRoute><VisitsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/inquiries" element={<ProtectedOwnerRoute><InquiriesListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/reports" element={<ProtectedOwnerRoute><FinancialReportsPage /></ProtectedOwnerRoute>} />
@@ -234,6 +249,7 @@ export default function App() {
           <Route path="/superadmin/plans" element={<ProtectedAdminRoute><SuperAdminPlansPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/subscriptions" element={<ProtectedAdminRoute><SuperAdminSubscriptionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/payments" element={<ProtectedAdminRoute><SuperAdminPaymentsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/analytics" element={<ProtectedAdminRoute><SuperAdminAnalyticsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/settings" element={<ProtectedAdminRoute><SuperAdminSettingsPage /></ProtectedAdminRoute>} />
 

@@ -111,7 +111,7 @@ export function SupabaseConfigModal({ isOpen, onClose }: SupabaseConfigModalProp
 
   const handleCopySql = () => {
     const sqlScript = `-- Copiez ce script et collez-le dans Supabase SQL Editor
--- Schéma complet LoyerPro avec RLS et tables réelles :
+-- Schéma complet Daheemo avec RLS et tables réelles :
 -- profiles, properties, tenants, contracts, payments, expenses, visits, inquiries, subscriptions
 -- Voir le fichier /supabase/schema.sql pour l'intégralité du script`;
     navigator.clipboard.writeText(sqlScript);

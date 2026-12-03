@@ -13,6 +13,8 @@ const pages = [
   ['/', '1.0', 'weekly'],
   ['/properties', '0.9', 'daily'],
   ['/pricing', '0.7', 'monthly'],
+  ['/services', '0.8', 'monthly'],
+  ['/confier-mon-bien', '0.7', 'monthly'],
   ['/about', '0.6', 'monthly'],
   ['/contact', '0.6', 'monthly'],
   ['/conditions-generales', '0.3', 'yearly'],

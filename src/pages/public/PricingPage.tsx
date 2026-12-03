@@ -47,7 +47,7 @@ export function PricingPage() {
 
   return (
     <>
-      <Seo title="Tarifs" description="Découvrez les forfaits LoyerPro pour bailleurs et agences : gestion des biens, contrats, loyers et quittances. Paiement par Mobile Money ou carte." path="/pricing" />
+      <Seo title="Tarifs" description="Découvrez les forfaits Daheemo pour bailleurs et agences : gestion des biens, contrats, loyers et quittances. Paiement par Mobile Money ou carte." path="/pricing" />
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">

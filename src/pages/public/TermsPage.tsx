@@ -26,13 +26,13 @@ const sections: LegalSection[] = [
     title: 'Description du service',
     content: (
       <>
-        <p>LoyerPro est une plateforme qui propose :</p>
+        <p>Daheemo est une plateforme qui propose :</p>
         <ul>
           <li>aux <strong>locataires</strong> : la recherche gratuite d'annonces de chambres, studios et appartements, et la possibilité de contacter les bailleurs ou de demander une visite ;</li>
           <li>aux <strong>propriétaires et agences</strong> : la publication d'annonces et un espace de gestion locative (biens, locataires, contrats, loyers, dépenses, quittances, rapports), selon le forfait choisi.</li>
         </ul>
         <p>
-          LoyerPro est un intermédiaire technique. <strong>Nous ne sommes pas partie aux contrats de location</strong>{' '}
+          Daheemo est un intermédiaire technique. <strong>Nous ne sommes pas partie aux contrats de location</strong>{' '}
           conclus entre bailleurs et locataires, et nous n'agissons ni comme agent immobilier ni comme garant.
         </p>
       </>
@@ -120,7 +120,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          La marque LoyerPro, le logo, le design et le code du site sont protégés. Vous ne pouvez pas les reproduire sans notre accord.
+          La marque Daheemo, le logo, le design et le code du site sont protégés. Vous ne pouvez pas les reproduire sans notre accord.
         </p>
         <p>
           Vous restez propriétaire des contenus que vous publiez (textes, photos). Vous nous accordez une licence
@@ -140,7 +140,7 @@ const sections: LegalSection[] = [
           disponibilité continue ni l'absence d'erreur. Le service est fourni « en l'état ».
         </p>
         <p>
-          Dans les limites permises par la loi, LoyerPro n'est pas responsable de l'exactitude des annonces publiées
+          Dans les limites permises par la loi, Daheemo n'est pas responsable de l'exactitude des annonces publiées
           par des tiers, des relations contractuelles entre bailleurs et locataires, ni des dommages indirects (perte
           de revenus, d'opportunité ou de données). Rien dans ces CGU n'exclut une responsabilité qui ne peut l'être
           légalement.
@@ -202,7 +202,7 @@ export function TermsPage() {
   return (
     <LegalLayout
       title="Conditions générales d'utilisation"
-      intro="Les règles qui encadrent l'utilisation de LoyerPro par les locataires, les propriétaires et les agences."
+      intro="Les règles qui encadrent l'utilisation de Daheemo par les locataires, les propriétaires et les agences."
       path="/conditions-generales"
       sections={sections}
     />

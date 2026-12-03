@@ -146,7 +146,7 @@ export function SettingsPage() {
     openFedaPayCheckout({
       amount: rawPlan.price,
       currency: rawPlan.currency || 'XOF',
-      description: `Abonnement LoyerPro : ${rawPlan.name}`,
+      description: `Abonnement Daheemo : ${rawPlan.name}`,
       customerEmail: profile?.email,
       customerFirstname: profile?.full_name?.split(' ')[0],
       customerLastname: profile?.full_name?.split(' ').slice(1).join(' ') || profile?.full_name,

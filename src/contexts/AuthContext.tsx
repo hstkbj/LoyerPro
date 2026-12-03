@@ -24,6 +24,7 @@ interface AuthContextType {
     country?: string;
     city?: string;
     verificationDocuments?: VerificationDocument[];
+    referredBy?: string;
   }) => Promise<{ error?: string; requiresEmailConfirmation?: boolean }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<{ error?: string }>;
@@ -282,6 +283,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     country?: string;
     city?: string;
     verificationDocuments?: VerificationDocument[];
+    referredBy?: string;
   }): Promise<{ error?: string; requiresEmailConfirmation?: boolean }> => {
     const status: VerificationStatus = params.verificationDocuments && params.verificationDocuments.length > 0 
       ? 'pending' 
@@ -307,6 +309,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             agency_name: params.agencyName || null,
             country: params.country,
             city: params.city,
+            referred_by: params.referredBy ? params.referredBy.slice(0, 20) : undefined,
             // Les pièces d'identité ne doivent JAMAIS être placées dans ces
             // métadonnées : elles sont recopiées dans le jeton de connexion
             // (JWT) envoyé à chaque requête. Quelques centaines de Ko suffisent

@@ -39,6 +39,7 @@ export function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
     { label: 'Plans & Tarifs', path: '/superadmin/plans', icon: Tag },
     { label: 'Abonnements', path: '/superadmin/subscriptions', icon: CreditCard },
     { label: 'Transactions FedaPay', path: '/superadmin/payments', icon: DollarSign },
+    { label: 'Demandes & parrainage', path: '/superadmin/leads', icon: Users },
     { label: 'Analytique (Google)', path: '/superadmin/analytics', icon: BarChart3 },
     { label: 'Configuration & SQL', path: '/superadmin/settings', icon: Settings },
   ];
@@ -54,7 +55,7 @@ export function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
             </div>
             <div>
               <span className="text-sm font-bold tracking-tight text-white">SuperAdmin</span>
-              <span className="block text-[10px] text-slate-400 font-mono">LoyerPro Core</span>
+              <span className="block text-[10px] text-slate-400 font-mono">Daheemo Core</span>
             </div>
           </div>
         </div>

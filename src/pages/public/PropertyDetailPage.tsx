@@ -7,6 +7,7 @@ import { useGeo } from '../../contexts/GeoContext';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { VisitRequestModal } from '../../components/public/VisitRequestModal';
+import { ApplicationModal } from '../../components/public/ApplicationModal';
 import { InquiryModal } from '../../components/public/InquiryModal';
 import {
   MapPin,
@@ -36,6 +37,7 @@ export function PropertyDetailPage() {
 
   // Modals
   const [visitModalOpen, setVisitModalOpen] = useState(false);
+  const [applicationOpen, setApplicationOpen] = useState(false);
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export function PropertyDetailPage() {
   const currentPhoto = photos.length > 0 ? photos[selectedPhotoIndex] : null;
 
   const handleShareWhatsApp = () => {
-    const text = `Découvrez cette annonce : ${property.title} (${property.city}) pour ${formatPrice(property.price, property.currency)}/mois sur LoyerPro : https://loyerpro.vercel.app/`;
+    const text = `Découvrez cette annonce : ${property.title} (${property.city}) pour ${formatPrice(property.price, property.currency)}/mois sur Daheemo : https://loyerpro.vercel.app/`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -274,6 +276,22 @@ export function PropertyDetailPage() {
               )}
             </div>
 
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 pt-2 text-xs sm:grid-cols-3">
+              {property.rooms ? <div><dt className="text-slate-500">Pièces</dt><dd className="font-semibold text-slate-800">{property.rooms}</dd></div> : null}
+              {property.charges_amount ? <div><dt className="text-slate-500">Charges</dt><dd className="font-semibold text-slate-800">{formatPrice(property.charges_amount)} / mois</dd></div> : null}
+              {property.lease_duration_months ? <div><dt className="text-slate-500">Durée de bail</dt><dd className="font-semibold text-slate-800">{property.lease_duration_months} mois</dd></div> : null}
+              {property.available_from ? <div><dt className="text-slate-500">Disponible dès le</dt><dd className="font-semibold text-slate-800">{new Date(property.available_from).toLocaleDateString('fr-FR')}</dd></div> : null}
+              {property.rental_type === 'seasonal' ? <div><dt className="text-slate-500">Location</dt><dd className="font-semibold text-slate-800">Saisonnière</dd></div> : null}
+            </dl>
+
+            {property.videos && property.videos.length > 0 && (
+              <div className="space-y-2 pt-2">
+                {property.videos.map((src, i) => (
+                  <video key={src} src={src} controls preload="metadata" className="w-full rounded-lg bg-slate-100" aria-label={`Vidéo ${i + 1} du bien`} />
+                ))}
+              </div>
+            )}
+
             {property.amenities && property.amenities.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 text-xs">
                 {property.amenities.map((item, i) => (
@@ -320,10 +338,19 @@ export function PropertyDetailPage() {
                 onClick={() => setVisitModalOpen(true)}
                 variant="primary"
                 size="lg"
-                className="w-full justify-center bg-brand-600 hover:bg-brand-700 text-white font-bold"
+                className="w-full justify-center bg-brand-600 text-white font-bold"
               >
                 <Calendar className="mr-2 h-4 w-4" />
                 Demander une visite
+              </Button>
+
+              <Button
+                onClick={() => setApplicationOpen(true)}
+                variant="outline"
+                size="lg"
+                className="w-full justify-center text-xs font-semibold"
+              >
+                Déposer ma candidature
               </Button>
 
               <Button
@@ -355,7 +382,7 @@ export function PropertyDetailPage() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Identité et documents de propriété validés par l'équipe conformité LoyerPro.
+                  Identité et documents de propriété validés par l'équipe conformité Daheemo.
                 </p>
               </div>
 
@@ -374,6 +401,8 @@ export function PropertyDetailPage() {
         onClose={() => setVisitModalOpen(false)}
         property={property}
       />
+
+      <ApplicationModal isOpen={applicationOpen} onClose={() => setApplicationOpen(false)} property={property} />
 
       <InquiryModal
         isOpen={inquiryModalOpen}

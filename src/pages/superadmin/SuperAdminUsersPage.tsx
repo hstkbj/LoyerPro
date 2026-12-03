@@ -96,7 +96,7 @@ export function SuperAdminUsersPage() {
             Audit & Validation des Bailleurs
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Contrôle des pièces d'identité (CNI, Passeport, RCCM) et attribution du badge Certifié LoyerPro.
+            Contrôle des pièces d'identité (CNI, Passeport, RCCM) et attribution du badge Certifié Daheemo.
           </p>
         </div>
 
@@ -261,7 +261,7 @@ export function SuperAdminUsersPage() {
                           size="sm"
                           variant="primary"
                           onClick={() => handleApprove(u.id)}
-                          className="text-xs bg-brand-600 hover:bg-brand-700 py-1"
+                          className="text-xs bg-brand-600 hover:bg-brand-600 py-1"
                         >
                           <CheckCircle className="h-3.5 w-3.5 mr-1" />
                           Valider
@@ -395,7 +395,7 @@ export function SuperAdminUsersPage() {
                 variant="primary"
                 size="sm"
                 onClick={() => handleApprove(selectedDocUser.id)}
-                className="bg-brand-600 hover:bg-brand-700 font-bold"
+                className="bg-brand-600 hover:bg-brand-600 font-bold"
               >
                 <CheckCircle className="mr-1.5 h-4 w-4" />
                 Valider et Activer le Badge Certifié

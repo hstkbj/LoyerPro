@@ -24,13 +24,13 @@ export function CookieBanner() {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3 sm:flex-1">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
             <Cookie className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className="text-sm leading-relaxed text-slate-600">
             Nous utilisons des cookies indispensables au fonctionnement du site (connexion) et, avec votre accord,
             des cookies de mesure d'audience pour l'améliorer.{' '}
-            <Link to="/politique-de-confidentialite" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-800">
+            <Link to="/politique-de-confidentialite" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
               En savoir plus
             </Link>
           </p>
@@ -46,7 +46,7 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => setConsent(true)}
-            className="flex-1 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:flex-none"
+            className="flex-1 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 sm:flex-none"
           >
             Accepter
           </button>

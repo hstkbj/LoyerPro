@@ -1,4 +1,4 @@
-// LoyerPro - Service d'analytique (consommé par SuperAdminAnalyticsPage)
+// Daheemo - Service d'analytique (consommé par SuperAdminAnalyticsPage)
 // Interroge /api/analytics/overview (server.ts), qui lui-même interroge
 // l'API Google Analytics Data (GA4) côté serveur avec un compte de service.
 

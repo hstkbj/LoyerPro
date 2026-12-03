@@ -92,7 +92,7 @@ export function SuperAdminAnalyticsPage() {
           href={SITE.vercelAnalyticsUrl || 'https://vercel.com/holmes-projects-fcec4767/loyerpro/analytics'}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-800"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-700"
         >
           Ouvrir l'audience Vercel
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

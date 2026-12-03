@@ -10,16 +10,16 @@ function clean(value: string | undefined, fallback: string): string {
 }
 
 export const SITE = {
-  name: 'LoyerPro',
-  tagline: 'Gestion locative et logements vérifiés',
+  name: 'Daheemo',
+  tagline: 'La gestion locative réinventée',
   description:
-    "LoyerPro simplifie la location : trouvez un logement auprès de bailleurs vérifiés, ou gérez vos biens, contrats, loyers et quittances depuis un seul espace.",
+    "Daheemo simplifie la location : trouvez un logement auprès de bailleurs vérifiés, ou gérez vos biens, contrats, loyers et quittances depuis un seul espace.",
   // URL publique, sans slash final. Sert aux balises canoniques et au partage.
   url: clean(env.VITE_SITE_URL, typeof window !== 'undefined' ? window.location.origin : 'https://loyerpro.vercel.app').replace(/\/+$/, ''),
   locale: 'fr_FR',
-  themeColor: '#0f766e',
+  themeColor: '#EA5D6E',
   ogImage: '/og-image.png',
-  supportEmail: clean(env.VITE_SUPPORT_EMAIL, 'support@loyerpro.com'),
+  supportEmail: clean(env.VITE_SUPPORT_EMAIL, 'support@daheemo.com'),
   // Numéro WhatsApp au format international sans "+" (ex. 22997000000).
   whatsappNumber: clean(env.VITE_WHATSAPP_NUMBER, ''),
   phoneDisplay: clean(env.VITE_SUPPORT_PHONE, ''),
@@ -30,12 +30,12 @@ export const SITE = {
 // Informations légales affichées dans la politique de confidentialité et les
 // conditions générales. À COMPLÉTER avec la vraie raison sociale.
 export const LEGAL = {
-  companyName: clean(env.VITE_LEGAL_NAME, 'LoyerPro'),
+  companyName: clean(env.VITE_LEGAL_NAME, 'Daheemo'),
   legalForm: clean(env.VITE_LEGAL_FORM, ''),
   registration: clean(env.VITE_LEGAL_REGISTRATION, ''),
   address: clean(env.VITE_LEGAL_ADDRESS, 'Porto-Novo, Bénin'),
   country: 'République du Bénin',
-  dpoEmail: clean(env.VITE_DPO_EMAIL, clean(env.VITE_SUPPORT_EMAIL, 'support@loyerpro.com')),
+  dpoEmail: clean(env.VITE_DPO_EMAIL, clean(env.VITE_SUPPORT_EMAIL, 'support@daheemo.com')),
   lastUpdated: '20 novembre 2026',
 } as const;
 

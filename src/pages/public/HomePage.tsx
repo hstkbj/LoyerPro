@@ -8,6 +8,7 @@ import { LocationSelectorModal } from '../../components/layout/LocationSelectorM
 import { getPricingPlansList } from '../../services/currency/currencyService';
 import { planService } from '../../services/plans/planService';
 import { Seo } from '../../components/seo/Seo';
+import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
 import { SITE, absoluteUrl } from '../../lib/site';
 import {
   Search,
@@ -50,13 +51,15 @@ const FAQ = [
     a: 'Par Mobile Money ou carte bancaire via notre prestataire de paiement FedaPay. Un forfait gratuit est disponible pour démarrer avec un premier bien.',
   },
   {
-    q: 'Dans quels pays LoyerPro est-il disponible ?',
+    q: 'Dans quels pays Daheemo est-il disponible ?',
     a: "Le site est pensé pour l'Afrique de l'Ouest et centrale, avec des annonces et des devises adaptées à votre pays. Vous pouvez changer de pays et de devise à tout moment depuis le haut de la page.",
   },
 ];
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [searchRooms, setSearchRooms] = useState('');
+  const [searchComfort, setSearchComfort] = useState('');
   const { currentCountry, currentCity, currentCurrency, isLocalizedOnly } = useGeo();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,6 +115,8 @@ export function HomePage() {
     if (searchCity) params.set('city', searchCity);
     if (roomCategory) params.set('roomCategory', roomCategory);
     if (maxPrice && Number(maxPrice) > 0) params.set('maxPrice', maxPrice);
+    if (searchRooms) params.set('rooms', searchRooms);
+    if (searchComfort) params.append('amenity', searchComfort);
     navigate(`/properties?${params.toString()}`);
   };
 
@@ -158,7 +163,8 @@ export function HomePage() {
       <section className="relative overflow-hidden bg-sand-50">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-20">
           <div>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.1] text-slate-900 sm:text-5xl lg:text-5xl">
+            <p className="font-script text-2xl text-brand-600">Votre bien, au bon endroit</p>
+            <h1 className="mt-2 text-4xl font-bold leading-[1.1] text-slate-900 sm:text-5xl lg:text-5xl">
               Trouvez un logement auprès de bailleurs dont l'identité est vérifiée
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
@@ -202,10 +208,24 @@ export function HomePage() {
                     className={fieldControl}
                   />
                 </div>
-                <div className="flex items-end">
+                <div>
+                  <label htmlFor="home-rooms" className={fieldLabel}>Nombre de pièces</label>
+                  <select id="home-rooms" value={searchRooms} onChange={(e) => setSearchRooms(e.target.value)} className={fieldControl}>
+                    <option value="">Indifférent</option>
+                    {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} et plus</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="home-comfort" className={fieldLabel}>Confort</label>
+                  <select id="home-comfort" value={searchComfort} onChange={(e) => setSearchComfort(e.target.value)} className={fieldControl}>
+                    <option value="">Indifférent</option>
+                    {AMENITIES.map((a) => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </div>
+                <div className="flex items-end sm:col-span-2">
                   <button
                     type="submit"
-                    className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                    className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                   >
                     <Search className="h-4 w-4" aria-hidden="true" />
                     Rechercher
@@ -226,7 +246,7 @@ export function HomePage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-700 px-5 py-3 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-600 px-5 py-3 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
               >
                 Je suis propriétaire : publier mon bien
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -253,6 +273,27 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Catégories */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8" aria-labelledby="titre-categories">
+        <h2 id="titre-categories" className="text-2xl font-bold text-slate-900 sm:text-3xl">Parcourir par catégorie</h2>
+        <p className="font-script mt-1 text-xl text-brand-600">Des biens. Des services. Une seule marque.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {USAGE_CATEGORIES.map((u) => (
+            <Link
+              key={u.id}
+              to={`/properties?usage=${u.id}`}
+              className="group rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+            >
+              <h3 className="text-base font-semibold text-ink group-hover:text-brand-700">{u.label}</h3>
+              <p className="mt-1 text-sm text-slate-500">{u.hint}</p>
+              <p className="mt-3 text-xs text-slate-500">
+                {PROPERTY_TYPES.filter((t) => t.usage === u.id).slice(0, 4).map((t) => t.type).join(' · ')}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* 2. Atouts */}
       <section className="border-y border-slate-200 bg-white">
         <ul className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
@@ -262,7 +303,7 @@ export function HomePage() {
             { title: 'Quittances en PDF', text: 'Générées automatiquement pour chaque loyer.' },
             { title: 'Paiement simple', text: 'Mobile Money et cartes bancaires pour les abonnements.' },
           ].map(({ title, text }) => (
-            <li key={title} className="border-l-2 border-brand-700 pl-4">
+            <li key={title} className="border-l-2 border-brand-600 pl-4">
               <div>
                 <p className="text-sm font-bold text-slate-900">{title}</p>
                 <p className="mt-0.5 text-sm text-slate-600">{text}</p>
@@ -315,7 +356,7 @@ export function HomePage() {
               >
                 Changer de pays ou de ville
               </button>
-              <Link to="/register" className="rounded-md bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800">
+              <Link to="/register" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
                 Publier un bien
               </Link>
             </div>
@@ -353,7 +394,7 @@ export function HomePage() {
                   </li>
                 ))}
               </ol>
-              <Link to="/properties" className="mt-7 inline-flex items-center gap-2 rounded-md bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800">
+              <Link to="/properties" className="mt-7 inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
                 Parcourir les logements
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -406,7 +447,7 @@ export function HomePage() {
               <div
                 key={plan.id}
                 className={`relative flex flex-col justify-between rounded-lg border bg-white p-6 sm:p-8 ${
-                  isPro ? 'border-brand-700 border-2' : 'border-slate-200'
+                  isPro ? 'border-brand-600 border-2' : 'border-slate-200'
                 }`}
               >
                 {isPro && (
@@ -435,7 +476,7 @@ export function HomePage() {
                   to={`/register?plan=${plan.id}`}
                   className={`mt-8 inline-flex items-center justify-center rounded-md px-5 py-3 text-sm font-semibold transition-colors ${
                     isPro
-                      ? 'bg-brand-700 text-white hover:bg-brand-800'
+                      ? 'bg-brand-600 text-white hover:bg-brand-700'
                       : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >

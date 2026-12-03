@@ -1,3 +1,4 @@
+import { usageOf } from '../../lib/catalog';
 import { getSupabase } from '../supabase/client';
 import type { Property } from '../../types';
 
@@ -44,6 +45,20 @@ function toDbRow(property: Record<string, any>): Record<string, any> {
   return { ...rest, published };
 }
 
+type ExtraFilters = { usage?: string; rooms?: number; amenities?: string[] };
+
+// Filtres de la barre de recherche Daheemo (catégorie d'usage, pièces, confort).
+function applyExtraFilters(items: Property[], f?: ExtraFilters): Property[] {
+  if (!f) return items;
+  let r = items;
+  if (f.usage) r = r.filter(p => (p.usage_category ?? usageOf(p.type)) === f.usage);
+  if (f.rooms) r = r.filter(p => (p.rooms ?? p.bedrooms ?? 0) >= f.rooms!);
+  if (f.amenities && f.amenities.length > 0) {
+    r = r.filter(p => f.amenities!.every(a => (p.amenities || []).some(x => x.toLowerCase() === a.toLowerCase())));
+  }
+  return r;
+}
+
 function applyClientFilters(items: Property[], filters?: {
   country?: string;
   city?: string;
@@ -55,9 +70,13 @@ function applyClientFilters(items: Property[], filters?: {
   search?: string;
   chargesIncludedOnly?: boolean;
   verifiedOnly?: boolean;
+  usage?: string;
+  rooms?: number;
+  amenities?: string[];
 }): Property[] {
   let results = items;
   if (!filters) return results;
+  results = applyExtraFilters(results, filters);
 
   if (filters.country && filters.country !== 'International (Tous pays)' && filters.country !== 'GLOBAL') {
     results = results.filter(p => p.country?.toLowerCase() === filters.country!.toLowerCase());
@@ -100,6 +119,24 @@ function applyClientFilters(items: Property[], filters?: {
   return results;
 }
 
+
+// Colonnes ajoutées par la migration 0007. Tant qu'elle n'est pas appliquée,
+// Supabase refuse l'écriture : on réessaie alors sans ces colonnes.
+const MIGRATION_0007_COLUMNS = [
+  'rooms', 'charges_amount', 'lease_duration_months', 'rental_type',
+  'available_from', 'usage_category', 'videos', 'is_draft',
+];
+
+function isMissingColumnError(message?: string): boolean {
+  return !!message && /column|schema cache/i.test(message) && MIGRATION_0007_COLUMNS.some((c) => message.includes(c));
+}
+
+function withoutNewColumns<T extends Record<string, any>>(row: T): T {
+  const copy: Record<string, any> = { ...row };
+  for (const c of MIGRATION_0007_COLUMNS) delete copy[c];
+  return copy as T;
+}
+
 export const propertyService = {
   // Liste publique des biens publiés (portail public / recherche)
   async getPublishedProperties(filters?: Parameters<typeof applyClientFilters>[1]): Promise<Property[]> {
@@ -130,7 +167,7 @@ export const propertyService = {
           return applyClientFilters(localItems, filters);
         }
 
-        let results = (data || []) as Property[];
+        let results = applyExtraFilters((data || []) as Property[], filters);
         if (filters?.search) {
           const s = filters.search.toLowerCase();
           results = results.filter(
@@ -278,11 +315,14 @@ export const propertyService = {
         user_id: uid,
       });
 
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('properties')
         .insert(payload)
         .select()
         .single();
+      if (error && isMissingColumnError(error.message)) {
+        ({ data, error } = await supabase.from('properties').insert(withoutNewColumns(payload)).select().single());
+      }
 
       if (error) {
         console.error('[propertyService] createProperty error:', error.message);
@@ -329,12 +369,15 @@ export const propertyService = {
     if (supabase) {
       const payload = toDbRow({ ...updates, updated_at: new Date().toISOString() });
 
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('properties')
         .update(payload)
         .eq('id', id)
         .select()
         .single();
+      if (error && isMissingColumnError(error.message)) {
+        ({ data, error } = await supabase.from('properties').update(withoutNewColumns(payload)).eq('id', id).select().single());
+      }
 
       if (error) {
         console.error('[propertyService] updateProperty error:', error.message);

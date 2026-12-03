@@ -55,7 +55,7 @@ export function SuperAdminDashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          Vue Globale Plateforme SaaS LoyerPro
+          Vue Globale Plateforme SaaS Daheemo
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
           Surveillance des bailleurs, du parc immobilier réel et des transactions FedaPay.

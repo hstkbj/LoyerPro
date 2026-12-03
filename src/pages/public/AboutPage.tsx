@@ -22,7 +22,7 @@ export function AboutPage() {
 
   return (
     <>
-      <Seo title="À propos" description="Découvrez LoyerPro : une plateforme qui met en relation locataires et bailleurs vérifiés, et simplifie la gestion locative." path="/about" />
+      <Seo title="À propos" description="Découvrez Daheemo : une plateforme qui met en relation locataires et bailleurs vérifiés, et simplifie la gestion locative." path="/about" />
     <div className="space-y-20 pb-20">
       {/* 1. Hero Section with High-End Architecture Imagery */}
       <section className="relative overflow-hidden bg-slate-900 text-white py-20 lg:py-28 px-4 sm:px-6 lg:px-8">
@@ -46,13 +46,13 @@ export function AboutPage() {
           </h1>
 
           <p className="mx-auto max-w-3xl text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-            LoyerPro réinvente l'expérience de la location en Afrique et dans le monde :
+            Daheemo réinvente l'expérience de la location en Afrique et dans le monde :
             des chambres et logements vérifiés pour les locataires, et un outil tout-en-un certifié pour les propriétaires et cabinets de gestion.
           </p>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link to="/properties">
-              <Button size="lg" variant="primary" className="bg-brand-600 hover:bg-brand-700 text-white font-semibold">
+              <Button size="lg" variant="primary" className="bg-brand-600 hover:bg-brand-600 text-white font-semibold">
                 Explorer les chambres & logements
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -281,7 +281,7 @@ export function AboutPage() {
                   3
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">Attribution du Badge « Certifié LoyerPro »</h4>
+                  <h4 className="text-sm font-bold text-white">Attribution du Badge « Certifié Daheemo »</h4>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Une fois validé par nos modérateurs, le compte et ses biens affichent le badge vert de confiance visible par tous les candidats.
                   </p>
@@ -348,7 +348,7 @@ export function AboutPage() {
               Dans quelles devises s'effectuent les paiements ?
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed pl-6">
-              LoyerPro adapte automatiquement les prix selon votre pays de résidence : en Francs CFA (XOF / XAF) pour l'Afrique de l'Ouest et Centrale, en Euros (€) pour l'Europe, en Dollars ($) pour l'Amérique du Nord, ou en Dirhams (DH) pour le Maghreb.
+              Daheemo adapte automatiquement les prix selon votre pays de résidence : en Francs CFA (XOF / XAF) pour l'Afrique de l'Ouest et Centrale, en Euros (€) pour l'Europe, en Dollars ($) pour l'Amérique du Nord, ou en Dirhams (DH) pour le Maghreb.
             </p>
           </div>
         </div>
@@ -365,7 +365,7 @@ export function AboutPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link to="/properties">
-              <Button size="lg" variant="primary" className="bg-brand-600 hover:bg-brand-700 text-white">
+              <Button size="lg" variant="primary" className="bg-brand-600 hover:bg-brand-600 text-white">
                 Trouver une chambre
               </Button>
             </Link>

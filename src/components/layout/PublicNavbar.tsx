@@ -9,6 +9,7 @@ import { cn } from '../../lib/utils';
 
 const NAV_LINKS = [
   { to: '/properties', label: 'Logements' },
+  { to: '/services', label: 'Offres' },
   { to: '/pricing', label: 'Tarifs' },
   { to: '/about', label: 'À propos' },
   { to: '/contact', label: 'Contact' },
@@ -64,7 +65,7 @@ export function PublicNavbar() {
         )}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" aria-label="LoyerPro, retour à l'accueil" className="shrink-0">
+          <Link to="/" aria-label="Daheemo, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>
 
@@ -100,7 +101,7 @@ export function PublicNavbar() {
                 )}
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                 >
                   Mon espace
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -113,7 +114,7 @@ export function PublicNavbar() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                  className="inline-flex items-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                 >
                   Publier mon bien
                 </Link>
@@ -171,7 +172,7 @@ export function PublicNavbar() {
             <div className="mt-6 flex flex-col gap-3">
               {user ? (
                 <>
-                  <Link to="/dashboard" className="rounded-md bg-brand-700 px-4 py-3.5 text-center text-base font-semibold text-white">
+                  <Link to="/dashboard" className="rounded-md bg-brand-600 px-4 py-3.5 text-center text-base font-semibold text-white">
                     Mon espace
                   </Link>
                   {isSuperAdmin && (
@@ -182,7 +183,7 @@ export function PublicNavbar() {
                 </>
               ) : (
                 <>
-                  <Link to="/register" className="rounded-md bg-brand-700 px-4 py-3.5 text-center text-base font-semibold text-white">
+                  <Link to="/register" className="rounded-md bg-brand-600 px-4 py-3.5 text-center text-base font-semibold text-white">
                     Publier mon bien
                   </Link>
                   <Link to="/login" className="rounded-md border border-slate-300 px-4 py-3.5 text-center text-base font-semibold text-slate-800">

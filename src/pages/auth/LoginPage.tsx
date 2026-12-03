@@ -65,7 +65,7 @@ export function LoginPage() {
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Seo title="Connexion" path="/login" noindex />
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="mb-4 inline-flex" aria-label="LoyerPro, retour à l'accueil">
+        <Link to="/" className="mb-4 inline-flex" aria-label="Daheemo, retour à l'accueil">
           <Logo />
         </Link>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900">

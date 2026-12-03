@@ -188,7 +188,7 @@ export function DashboardOverviewPage() {
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs text-center sm:text-left sm:flex sm:items-center sm:justify-between gap-6">
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-900">
-              Bienvenue sur votre espace de gestion LoyerPro
+              Bienvenue sur votre espace de gestion Daheemo
             </h3>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
               Vous n'avez pas encore configuré votre première chambre ou logement. Ajoutez vos biens pour éditer vos baux, suivre vos encaissements et publier des annonces vérifiées.

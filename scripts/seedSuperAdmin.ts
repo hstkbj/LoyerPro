@@ -1,5 +1,5 @@
 /**
- * LoyerPro - Seeder du premier compte SuperAdmin
+ * Daheemo - Seeder du premier compte SuperAdmin
  * ------------------------------------------------------------------
  * Crée (ou promeut) le compte SuperAdmin qui gère le site : plans,
  * abonnements, validation des comptes propriétaires/agences, etc.
@@ -13,7 +13,7 @@
  *   SUPABASE_SERVICE_ROLE_KEY=eyJ... \
  *   SUPERADMIN_EMAIL=moi@example.com \
  *   SUPERADMIN_PASSWORD="MotDePasseTresSolide!" \
- *   SUPERADMIN_FULL_NAME="Admin LoyerPro" \
+ *   SUPERADMIN_FULL_NAME="Admin Daheemo" \
  *   npm run seed:superadmin
  *
  * Ces mêmes variables peuvent aussi être définies dans un fichier .env
