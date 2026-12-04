@@ -371,7 +371,7 @@ export function SettingsPage() {
                   aria-pressed={docType?.id === t.id}
                   onClick={() => setDocTypeId(t.id)}
                   className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                    docType?.id === t.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
+                    docType?.id === t.id ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 text-slate-700'
                   }`}
                 >
                   {t.label}
@@ -427,7 +427,7 @@ export function SettingsPage() {
                   isLoading={uploadLoading}
                   variant="primary"
                   size="md"
-                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs"
+                  className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs"
                 >
                   Envoyer ces documents pour validation
                 </Button>

@@ -129,7 +129,7 @@ export function DashboardOverviewPage() {
             size="sm"
             variant="primary"
             onClick={() => navigate('/dashboard/properties/create')}
-            className="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white"
+            className="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white"
           >
             <Plus className="mr-1 h-3.5 w-3.5" />
             Ajouter un logement
@@ -198,7 +198,7 @@ export function DashboardOverviewPage() {
             onClick={() => navigate('/dashboard/properties/create')}
             variant="primary"
             size="md"
-            className="mt-4 sm:mt-0 shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-bold"
+            className="mt-4 sm:mt-0 shrink-0 bg-brand-600 hover:bg-brand-700 text-white font-bold"
           >
             <Plus className="mr-1.5 h-4 w-4" />
             Ajouter mon premier logement

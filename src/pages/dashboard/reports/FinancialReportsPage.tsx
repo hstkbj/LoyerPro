@@ -187,7 +187,7 @@ export function FinancialReportsPage() {
                     </div>
                     <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-900 rounded-full"
+                        className="h-full bg-brand-500 rounded-full"
                         style={{ width: `${pct}%` }}
                       />
                     </div>

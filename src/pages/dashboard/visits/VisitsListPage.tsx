@@ -144,7 +144,7 @@ export function VisitsListPage() {
                       size="sm"
                       variant="primary"
                       onClick={() => handleUpdateStatus(visit.id, 'confirmed')}
-                      className="text-xs h-8 bg-slate-900"
+                      className="text-xs h-8"
                     >
                       <CheckCircle className="mr-1 h-3.5 w-3.5" />
                       Confirmer
