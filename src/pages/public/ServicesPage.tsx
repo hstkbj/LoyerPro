@@ -42,10 +42,11 @@ export function ServicesPage() {
             <p className="mt-1 text-sm text-slate-500">Vous gérez, nous vous équipons.</p>
             <p className="mt-5 text-3xl font-bold text-ink">Gratuit</p>
             <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700">
-              {['Logiciel de gestion : biens, locataires, contrats', 'Suivi des loyers et quittances', 'États des lieux, interventions et compteurs', 'Publication de vos annonces'].map((t) => (
+              {['Logiciel de gestion : biens, locataires, contrats', 'Suivi des loyers et quittances', 'États des lieux, interventions et compteurs', 'Publication de vos annonces', 'Rappels de loyer par WhatsApp, SMS et e-mail'].map((t) => (
                 <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />{t}</li>
               ))}
             </ul>
+            <p className="mt-4 text-xs text-slate-500">Une commission, dont le taux figure au contrat, s'applique à chaque nouveau locataire.</p>
             <Link to="/register" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer gratuitement</Link>
           </article>
 

@@ -84,11 +84,11 @@ export function SuperAdminDashboardPage() {
 
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Abonnements</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">Commissions</span>
             <CreditCard className="h-4 w-4 text-brand-600" />
           </div>
-          <div className="text-2xl font-extrabold text-slate-900">{activeSubscriptions}</div>
-          <p className="text-[11px] text-slate-400">Forfaits actifs réels</p>
+          <a href="/superadmin/commissions" className="block text-sm font-semibold text-brand-700 underline underline-offset-2">Voir les commissions et demandes de Gestion</a>
+          <p className="text-[11px] text-slate-400">Suivi par contrat</p>
         </div>
 
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-xs space-y-2">

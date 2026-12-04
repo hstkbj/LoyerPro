@@ -51,7 +51,7 @@ const sections: LegalSection[] = [
         <li>Créer et sécuriser votre compte, et vous authentifier.</li>
         <li>Fournir le service : publier des annonces, gérer contrats, loyers et quittances, mettre en relation locataires et bailleurs.</li>
         <li>Vérifier l'identité des bailleurs et agences pour limiter les fraudes et les fausses annonces.</li>
-        <li>Traiter les paiements d'abonnement et envoyer les e-mails liés à votre activité (confirmations, quittances, rappels).</li>
+        <li>Traiter les paiements (commissions, honoraires de gestion) et envoyer les e-mails liés à votre activité (confirmations, quittances, rappels).</li>
         <li>Répondre à vos demandes d'assistance.</li>
         <li>Mesurer l'audience et améliorer le site, avec votre accord pour les cookies non essentiels.</li>
         <li>Respecter nos obligations légales et prévenir les abus (protection anti-spam, journaux de sécurité).</li>

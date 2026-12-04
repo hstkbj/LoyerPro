@@ -131,8 +131,14 @@ export function ContractsListPage() {
                       {formatFCFA(contract.rent_amount)}
                     </span>
                     <span className="text-[10px] text-slate-500 block">
-                      Échéance le {contract.payment_due_day} du mois
+                      Échéance le {contract.payment_day ?? contract.payment_due_day} du mois
                     </span>
+                    {contract.commission_status && contract.commission_status !== 'none' && (
+                      <span className="text-[10px] text-slate-500 block">
+                        Commission Daheemo : {formatFCFA(contract.commission_amount ?? 0)} ({contract.commission_rate} %){' '}
+                        {contract.commission_status === 'paid' ? '· payée' : contract.commission_status === 'waived' ? '· offerte' : '· à régler'}
+                      </span>
+                    )}
                   </div>
                   <div>
                     <span className="text-[11px] text-slate-400 block">Caution versée</span>

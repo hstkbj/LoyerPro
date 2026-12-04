@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { propertyService } from '../../services/properties/propertyService';
-import type { Property, SubscriptionPlan } from '../../types';
+import type { Property } from '../../types';
 import { PropertyCard } from '../../components/public/PropertyCard';
 import { useGeo } from '../../contexts/GeoContext';
 import { LocationSelectorModal } from '../../components/layout/LocationSelectorModal';
-import { getPricingPlansList } from '../../services/currency/currencyService';
-import { planService } from '../../services/plans/planService';
 import { Seo } from '../../components/seo/Seo';
 import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
 import { SITE, absoluteUrl } from '../../lib/site';
@@ -48,7 +46,7 @@ const FAQ = [
   },
   {
     q: 'Comment payer un abonnement ?',
-    a: 'Par Mobile Money ou carte bancaire via notre prestataire de paiement FedaPay. Un forfait gratuit est disponible pour démarrer avec un premier bien.',
+    a: 'Daheemo Pilote est gratuit ; une commission peut s\'appliquer à chaque nouveau locataire selon le taux indiqué au contrat.',
   },
   {
     q: 'Dans quels pays Daheemo est-il disponible ?',
@@ -64,28 +62,11 @@ export function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
-  const [dbPlans, setDbPlans] = useState<SubscriptionPlan[] | undefined>(undefined);
 
   const [searchCity, setSearchCity] = useState(currentCity);
   const [roomCategory, setRoomCategory] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
-    planService
-      .getAllPlans(false)
-      .then((plans) => {
-        if (!cancelled) setDbPlans(plans);
-      })
-      .catch(() => {
-        if (!cancelled) setDbPlans(undefined);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const pricingPlans = getPricingPlansList(currentCurrency, dbPlans);
 
   useEffect(() => {
     setSearchCity(currentCity);
@@ -429,68 +410,23 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Tarifs */}
+      {/* 5. Offres */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="titre-tarifs">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 id="titre-tarifs" className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">
-            Un forfait pour chaque taille de parc
-          </h2>
-          <p className="mt-3 text-slate-600">
-            Commencez gratuitement, changez de forfait quand vous le souhaitez. Prix affichés en {currentCurrency}.
-          </p>
+        <h2 id="titre-tarifs" className="text-3xl font-bold text-slate-900 sm:text-4xl">Gérez vous-même, ou déléguez-nous</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <article className="rounded-xl border border-slate-200 bg-white p-7">
+            <h3 className="text-xl font-bold text-ink">Daheemo Pilote</h3>
+            <p className="mt-1 text-2xl font-bold text-ink">Gratuit</p>
+            <p className="mt-3 text-sm text-slate-600">Publiez vos biens, gérez contrats, loyers, quittances et rappels à votre rythme.</p>
+          </article>
+          <article className="rounded-xl border-2 border-brand-600 bg-white p-7">
+            <h3 className="text-xl font-bold text-ink">Daheemo Gestion</h3>
+            <p className="mt-1 text-2xl font-bold text-brand-700">5,9 % <span className="text-sm font-medium text-slate-500">HT des loyers encaissés</span></p>
+            <p className="mt-3 text-sm text-slate-600">Vous nous laissez la main : location rapide, recouvrement, administratif, protection juridique, entretien.</p>
+          </article>
         </div>
-
-        <div className="mx-auto mt-10 grid max-w-6xl items-stretch gap-6 md:grid-cols-3">
-          {pricingPlans.map((plan) => {
-            const isPro = plan.highlight;
-            return (
-              <div
-                key={plan.id}
-                className={`relative flex flex-col justify-between rounded-lg border bg-white p-6 sm:p-8 ${
-                  isPro ? 'border-brand-600 border-2' : 'border-slate-200'
-                }`}
-              >
-                {isPro && (
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Le plus choisi</p>
-                )}
-                <div>
-                  <h3 className="font-display text-xl font-bold text-slate-900">{plan.name}</h3>
-                  <p className="mt-1 min-h-[40px] text-sm text-slate-600">{plan.description}</p>
-                  <div className="mt-5 flex items-baseline gap-1.5">
-                    <span className="text-4xl font-extrabold text-slate-900">{plan.formattedPrice}</span>
-                    {plan.price > 0 && <span className="text-sm text-slate-500">/ {plan.period}</span>}
-                  </div>
-                  <p className="mt-2 inline-block rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                    {plan.max_properties > 1000 ? 'Biens et chambres illimités' : `Jusqu'à ${plan.max_properties} logements`}
-                  </p>
-                  <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
-                    {plan.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link
-                  to={`/register?plan=${plan.id}`}
-                  className={`mt-8 inline-flex items-center justify-center rounded-md px-5 py-3 text-sm font-semibold transition-colors ${
-                    isPro
-                      ? 'bg-brand-600 text-white hover:bg-brand-700'
-                      : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                  }`}
-                >
-                  {plan.price === 0 ? 'Commencer gratuitement' : `Choisir ${plan.name}`}
-                </Link>
-              </div>
-            );
-          })}
-        </div>
-
-        <p className="mt-8 text-center text-sm">
-          <Link to="/pricing" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">
-            Comparer tous les forfaits en détail
-          </Link>
+        <p className="mt-6 text-center text-sm">
+          <Link to="/services" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">Voir les offres et simuler mes frais</Link>
         </p>
       </section>
 

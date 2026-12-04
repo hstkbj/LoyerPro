@@ -340,7 +340,7 @@ export function SuperAdminUsersPage() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900 uppercase">
-                        {doc.document_type}
+                        {doc.type_label || doc.document_type}
                       </span>
                       <span className="text-[10px] text-slate-400">
                         {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}

@@ -5,7 +5,9 @@ export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'reject
 export interface VerificationDocument {
   id: string;
   name: string;
-  document_type: 'id_card' | 'passport' | 'business_register' | 'property_deed' | 'agency_mandate' | 'tax_certificate' | 'other';
+  document_type: string;
+  type_id?: string;
+  type_label?: string;
   file_url: string;
   uploaded_at: string;
   status: 'pending' | 'approved' | 'rejected';
@@ -21,6 +23,8 @@ export interface Profile {
   agency_name?: string;
   referral_code?: string;
   referred_by_code?: string;
+  auto_email_reminders?: boolean;
+  reminder_days_before?: number;
   country?: string;
   city?: string;
   is_suspended?: boolean;
@@ -89,6 +93,7 @@ export interface Property {
   available_from?: string;
   usage_category?: UsageCategory;
   is_draft?: boolean;
+  management_mode?: "pilot" | "managed";
   // Room-specific & tenant rental details
   room_category?: 'chambre_seule' | 'chambre_salon' | 'studio' | 'colocation' | 'appartement' | 'villa' | 'autre';
   deposit_months?: number; // Ex: 1 ou 2 mois de caution
@@ -149,6 +154,9 @@ export interface Contract {
   deposit_amount: number;
   payment_day?: number;
   payment_due_day?: number;
+  commission_rate?: number;
+  commission_amount?: number;
+  commission_status?: 'none' | 'due' | 'paid' | 'waived';
   terms?: string;
   status: ContractStatus;
   created_at?: string;
@@ -379,5 +387,17 @@ export interface Referral {
   code: string;
   source: 'signup' | 'management_request';
   status: 'pending' | 'converted' | 'rejected';
+  created_at: string;
+}
+
+export interface PaymentReminder {
+  id: string;
+  user_id: string;
+  contract_id?: string | null;
+  tenant_id?: string | null;
+  channel: 'whatsapp' | 'sms' | 'email';
+  kind: 'upcoming' | 'due' | 'late';
+  period_month: string;
+  automatic: boolean;
   created_at: string;
 }

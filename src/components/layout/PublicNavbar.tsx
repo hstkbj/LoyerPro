@@ -10,7 +10,6 @@ import { cn } from '../../lib/utils';
 const NAV_LINKS = [
   { to: '/properties', label: 'Logements' },
   { to: '/services', label: 'Offres' },
-  { to: '/pricing', label: 'Tarifs' },
   { to: '/about', label: 'À propos' },
   { to: '/contact', label: 'Contact' },
 ];

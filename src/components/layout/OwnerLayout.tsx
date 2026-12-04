@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, Wrench, Gauge, UserCheck, Sparkles } from 'lucide-react';
+import { BellRing, ClipboardCheck, Wrench, Gauge, UserCheck, Sparkles } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -40,6 +40,7 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
     { label: 'Contrats', path: '/dashboard/contracts', icon: FileText },
     { label: 'Paiements / Loyers', path: '/dashboard/payments', icon: CreditCard },
     { label: 'Dépenses', path: '/dashboard/expenses', icon: Receipt },
+    { label: 'Rappels de loyer', path: '/dashboard/reminders', icon: BellRing },
     { label: 'États des lieux', path: '/dashboard/inspections', icon: ClipboardCheck },
     { label: 'Interventions', path: '/dashboard/interventions', icon: Wrench },
     { label: 'Compteurs', path: '/dashboard/meters', icon: Gauge },
@@ -48,7 +49,7 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
     { label: 'Renseignements', path: '/dashboard/inquiries', icon: MessageSquare },
     { label: 'Services', path: '/dashboard/services', icon: Sparkles },
     { label: 'Rapports & Bilans', path: '/dashboard/reports', icon: BarChart3 },
-    { label: 'Paramètres & Forfait', path: '/dashboard/settings', icon: Settings },
+    { label: 'Paramètres', path: '/dashboard/settings', icon: Settings },
   ];
 
   const handleLogout = async () => {

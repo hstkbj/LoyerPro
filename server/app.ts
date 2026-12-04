@@ -888,6 +888,91 @@ export function createApp() {
     return res.json({ ok: true });
   });
 
+
+  // ---------------------------------------------------------------------------
+  // Rappels de loyer automatiques par e-mail (Vercel Cron, une fois par jour).
+  // Protégé par CRON_SECRET : Vercel envoie "Authorization: Bearer <CRON_SECRET>".
+  // ---------------------------------------------------------------------------
+  app.get('/api/cron/reminders', async (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret) return res.status(503).json({ error: 'CRON_SECRET non configuré.' });
+    const given = String(req.headers.authorization || '');
+    const expected = `Bearer ${secret}`;
+    const a = Buffer.from(given), b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: 'Non autorisé.' });
+
+    const admin = getSupabaseAdmin();
+    const transporter = getTransporter();
+    if (!admin) return res.status(503).json({ error: 'Base de données non configurée.' });
+    if (!transporter) return res.json({ ok: true, sent: 0, note: 'SMTP non configuré : aucun e-mail envoyé.' });
+
+    // Date du jour au Bénin (UTC+1).
+    const now = new Date(Date.now() + 3600 * 1000);
+    const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate();
+    const period = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const today0 = Date.UTC(y, m, d);
+    const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+    const { data: owners, error: oe } = await admin
+      .from('profiles').select('id, full_name, reminder_days_before').eq('auto_email_reminders', true);
+    if (oe) return res.status(500).json({ error: 'Lecture des propriétaires impossible.' });
+
+    let sent = 0, skipped = 0, failed = 0;
+    for (const owner of owners || []) {
+      const windowDays = Math.max(0, Math.min(15, Number(owner.reminder_days_before ?? 3)));
+      const { data: contracts } = await admin
+        .from('contracts').select('id, rent_amount, payment_day, start_date, end_date, tenant:tenants(id, full_name, email), property:properties(title)')
+        .eq('user_id', owner.id).eq('status', 'active');
+      const { data: pays } = await admin
+        .from('payments').select('contract_id, period_month, status').eq('user_id', owner.id).eq('period_month', period);
+      const paid = new Set((pays || []).filter((p: any) => ['completed', 'received', 'paid'].includes(String(p.status))).map((p: any) => p.contract_id));
+
+      for (const c of (contracts || []) as any[]) {
+        const email = c.tenant?.email;
+        if (!email || !EMAIL_PATTERN.test(email) || paid.has(c.id)) continue;
+        if (new Date(c.start_date).getTime() > Date.UTC(y, m + 1, 0)) continue;
+        if (c.end_date && new Date(c.end_date).getTime() < Date.UTC(y, m, 1)) continue;
+        const dueDay = Math.min(c.payment_day ?? 5, lastDay);
+        const diff = Math.round((Date.UTC(y, m, dueDay) - today0) / 86400000);
+        const kind = diff < 0 ? 'late' : diff === 0 ? 'due' : diff <= windowDays ? 'upcoming' : null;
+        if (!kind) continue;
+
+        // Réserve la ligne d'abord : l'index unique empêche tout doublon (relance de la tâche, deux exécutions).
+        const { error: ie } = await admin.from('payment_reminders').insert({
+          user_id: owner.id, contract_id: c.id, tenant_id: c.tenant.id, channel: 'email', kind, period_month: period, automatic: true,
+        });
+        if (ie) { skipped++; continue; }
+
+        const amount = `${Number(c.rent_amount).toLocaleString('fr-FR')} FCFA`;
+        const when = `${String(dueDay).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${y}`;
+        const mois = `${MOIS[m]} ${y}`;
+        const bien = c.property?.title ? ` (${c.property.title})` : '';
+        const line = kind === 'late'
+          ? `le loyer de ${mois}${bien}, soit ${amount}, prévu le ${when}, n'est pas encore réglé (${-diff} jour${-diff > 1 ? 's' : ''} de retard)`
+          : kind === 'due'
+            ? `le loyer de ${mois}${bien}, soit ${amount}, est à régler aujourd'hui`
+            : `le loyer de ${mois}${bien}, soit ${amount}, est à régler pour le ${when}`;
+        const subject = kind === 'late' ? `Loyer de ${mois} en retard` : `Rappel : loyer de ${mois}`;
+        try {
+          await transporter.sendMail({
+            from: `"${process.env.EMAIL_FROM_NAME || 'Daheemo'}" <${process.env.EMAIL_FROM || 'no-reply@daheemo.com'}>`,
+            to: email,
+            subject,
+            html: `<p>Bonjour ${escapeHtml(c.tenant.full_name)},</p><p>Petit rappel de la part de ${escapeHtml(owner.full_name || 'votre bailleur')} : ${escapeHtml(line)}.</p><p>Si vous avez déjà payé, merci d'ignorer ce message.</p>`,
+          });
+          await logEmail(email, subject, 'rent_reminder', 'sent');
+          sent++;
+        } catch (err: any) {
+          await logEmail(email, subject, 'rent_reminder', 'failed', err?.message);
+          await admin.from('payment_reminders').delete().eq('contract_id', c.id).eq('period_month', period).eq('kind', kind).eq('channel', 'email').eq('automatic', true);
+          failed++;
+        }
+      }
+    }
+    return res.json({ ok: true, sent, skipped, failed });
+  });
+
   app.get('/api/analytics/overview', async (req, res) => {
     try {
       const days = Math.min(90, Math.max(1, Number(req.query.days) || 30));

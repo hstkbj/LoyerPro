@@ -23,6 +23,7 @@ import { Logo } from '../../components/ui/Logo';
 import { Honeypot } from '../../components/ui/Honeypot';
 import { Seo } from '../../components/seo/Seo';
 import { checkSpam, createSpamGuard, recordSubmission } from '../../lib/antiSpam';
+import { documentTypeService, typesFor, DEFAULT_DOCUMENT_TYPES, type DocumentType } from '../../services/verification/documentTypeService';
 import { cleanReferralCode } from '../../lib/catalog';
 import * as v from '../../lib/validation';
 
@@ -31,17 +32,6 @@ export function RegisterPage() {
   const { signUp } = useAuth();
   const { currentCountry, availableCountries } = useGeo();
   const [searchParams] = useSearchParams();
-
-  // Forfait choisi depuis la page tarifs (/pricing?plan=X) : on le conserve
-  // pour que l'utilisateur soit invité à payer juste après confirmation de
-  // son compte, au lieu de rester silencieusement en forfait gratuit.
-  const selectedPlan = searchParams.get('plan');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && selectedPlan) {
-      localStorage.setItem('loyerpro_pending_plan', selectedPlan);
-    }
-  }, [selectedPlan]);
 
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [role, setRole] = useState<UserRole>('owner');
@@ -60,13 +50,17 @@ export function RegisterPage() {
   const guard = useMemo(() => createSpamGuard(), []);
 
   // Document verification states
-  const [docType, setDocType] = useState<'cni' | 'passport' | 'rccm'>('cni');
+  const [allTypes, setAllTypes] = useState<DocumentType[]>(DEFAULT_DOCUMENT_TYPES);
+  useEffect(() => {
+    documentTypeService.listActive().then(setAllTypes).catch(() => undefined);
+  }, []);
+  const requiredTypes = typesFor(allTypes, role);
   const [uploadedDocs, setUploadedDocs] = useState<VerificationDocument[]>([]);
   const [uploadError, setUploadError] = useState('');
 
   const activeCountryObj = availableCountries.find((c) => c.name === country) || currentCountry;
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, customType?: string) => {
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: DocumentType) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -80,13 +74,15 @@ export function RegisterPage() {
       .then((resultStr) => {
         const newDoc: VerificationDocument = {
           id: 'doc_' + Math.random().toString(36).substring(2, 9),
-          document_type: customType || docType,
+          document_type: type.id,
+          type_id: type.id,
+          type_label: type.label,
           name: file.name,
           file_url: resultStr,
           uploaded_at: new Date().toISOString(),
           status: 'pending',
         };
-        setUploadedDocs((prev) => [...prev, newDoc]);
+        setUploadedDocs((prev) => [...prev.filter((d) => d.type_id !== type.id), newDoc]);
       })
       .catch(() => setUploadError('Impossible de lire ce fichier. Essayez une autre image ou un PDF.'));
   };
@@ -116,8 +112,9 @@ export function RegisterPage() {
       return;
     }
 
-    if (uploadedDocs.length === 0) {
-      setError("Veuillez joindre au moins une pièce d'identité ou document officiel pour validation de votre compte.");
+    const missing = requiredTypes.filter((t) => t.required && !uploadedDocs.some((d) => d.type_id === t.id));
+    if (missing.length > 0) {
+      setError(`Document(s) manquant(s) : ${missing.map((t) => t.label).join(', ')}.`);
       return;
     }
 
@@ -144,8 +141,6 @@ export function RegisterPage() {
       setError(res.error);
     } else if (res.requiresEmailConfirmation) {
       setAwaitingConfirmation(true);
-    } else if (selectedPlan) {
-      navigate(`/dashboard/settings?tab=subscription&selectedPlan=${selectedPlan}`);
     } else {
       navigate('/dashboard');
     }
@@ -163,12 +158,6 @@ export function RegisterPage() {
             Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Cliquez dessus pour activer votre
             compte, puis connectez-vous.
           </p>
-          {selectedPlan && (
-            <p className="text-xs text-brand-700 bg-brand-50 border border-brand-200 rounded-lg p-2">
-              Une fois connecté(e), vous pourrez activer et régler le forfait que vous avez choisi depuis
-              Paramètres → Abonnement.
-            </p>
-          )}
           <p className="text-xs text-slate-400">
             Vous ne voyez rien ? Vérifiez vos courriers indésirables, ou patientez quelques minutes.
           </p>
@@ -357,58 +346,31 @@ export function RegisterPage() {
                 </span>
               </div>
 
-              {/* Document selection */}
+              {/* Un emplacement par document demandé par Daheemo */}
               <div className="space-y-2">
-                <div className="flex gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setDocType('cni')}
-                    className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                      docType === 'cni' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    Carte d'identité (CNI)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDocType('passport')}
-                    className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                      docType === 'passport' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    Passeport
-                  </button>
-                  {role === 'agency' && (
-                    <button
-                      type="button"
-                      onClick={() => setDocType('rccm')}
-                      className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                        docType === 'rccm' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                      }`}
+                {requiredTypes.map((t) => {
+                  const done = uploadedDocs.find((d) => d.type_id === t.id);
+                  return (
+                    <label
+                      key={t.id}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-md border-2 border-dashed p-3 transition-colors ${done ? 'border-brand-300 bg-brand-50/60' : 'border-slate-300 bg-slate-50/70 hover:border-slate-400'}`}
                     >
-                      RCCM / Registre du commerce
-                    </button>
-                  )}
-                </div>
-
-                {/* Upload zone */}
-                <label className="border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
-                  <Upload className="h-6 w-6 text-slate-400" />
-                  <div className="text-center">
-                    <span className="text-xs font-bold text-slate-800">
-                      Cliquez pour téléverser votre document ({docType.toUpperCase()})
-                    </span>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
-                      JPG, PNG ou PDF lisible (recto-verso pour CNI) jusqu'à 10 Mo
-                    </p>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*,application/pdf"
-                    className="hidden"
-                    onChange={handleFileUpload}
-                  />
-                </label>
+                      <div className="min-w-0">
+                        <span className="block text-xs font-bold text-slate-800">
+                          {t.label} {t.required && <span className="text-rose-600">*</span>}
+                        </span>
+                        <span className="block truncate text-[10px] text-slate-500">
+                          {done ? done.name : t.description || 'JPG, PNG ou PDF lisible, 10 Mo maximum'}
+                        </span>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-700">
+                        {done ? <FileCheck className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+                        {done ? 'Remplacer' : 'Téléverser'}
+                      </span>
+                      <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => handleFileUpload(e, t)} />
+                    </label>
+                  );
+                })}
 
                 {uploadError && <p className="text-xs text-rose-600">{uploadError}</p>}
 
@@ -428,7 +390,7 @@ export function RegisterPage() {
                             <FileCheck className="h-4 w-4 text-brand-600 shrink-0" />
                             <span className="font-semibold text-slate-900 truncate">{doc.name}</span>
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-brand-800 border border-brand-300 uppercase font-mono">
-                              {doc.document_type}
+                              {doc.type_label || doc.document_type}
                             </span>
                           </div>
                           <button

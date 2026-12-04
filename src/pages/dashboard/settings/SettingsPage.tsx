@@ -3,11 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useGeo } from '../../../contexts/GeoContext';
-import { getPricingPlansList } from '../../../services/currency/currencyService';
-import { planService } from '../../../services/plans/planService';
-import { subscriptionService } from '../../../services/subscriptions/subscriptionService';
-import { openFedaPayCheckout, verifyFedaPayTransaction } from '../../../services/payments/fedapayCheckout';
-import type { VerificationDocument, SubscriptionPlan, Subscription } from '../../../types';
+import type { VerificationDocument } from '../../../types';
+import { documentTypeService, typesFor, DEFAULT_DOCUMENT_TYPES, type DocumentType } from '../../../services/verification/documentTypeService';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -33,10 +30,8 @@ export function SettingsPage() {
   const { currentCountry, currentCurrency, availableCountries, formatPrice } = useGeo();
   const [searchParams] = useSearchParams();
 
-  const initialTab = (searchParams.get('tab') as 'profile' | 'verification' | 'subscription') || 'profile';
-  const [activeTab, setActiveTab] = useState<'profile' | 'verification' | 'subscription'>(initialTab);
-  const selectedPlanFromUrl = searchParams.get('selectedPlan');
-  const [autoTriggered, setAutoTriggered] = useState(false);
+  const initialTab = (searchParams.get('tab') as 'profile' | 'verification') || 'profile';
+  const [activeTab, setActiveTab] = useState<'profile' | 'verification'>(initialTab);
 
   // Profile form state
   const [fullName, setFullName] = useState(profile?.full_name || '');
@@ -48,163 +43,18 @@ export function SettingsPage() {
   const [profileSaved, setProfileSaved] = useState(false);
 
   // Verification state
-  const [docType, setDocType] = useState<'cni' | 'passport' | 'rccm' | 'deed'>('cni');
+  const [docTypes, setDocTypes] = useState<DocumentType[]>(DEFAULT_DOCUMENT_TYPES);
+  const [docTypeId, setDocTypeId] = useState('');
+  useEffect(() => {
+    documentTypeService.listActive().then(setDocTypes).catch(() => undefined);
+  }, []);
+  const availableTypes = typesFor(docTypes, profile?.role === 'agency' ? 'agency' : 'owner');
+  const docType = availableTypes.find((t) => t.id === docTypeId) ?? availableTypes[0];
   const [newDocs, setNewDocs] = useState<VerificationDocument[]>([]);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
-  // Abonnement : plans réels gérés par le SuperAdmin (/superadmin/plans) +
-  // abonnement réellement actif de l'utilisateur (plus de valeurs codées en dur).
-  const [dbPlans, setDbPlans] = useState<SubscriptionPlan[]>([]);
-  const [currentSubscription, setCurrentSubscription] = useState<Subscription | null>(null);
-  const [subLoading, setSubLoading] = useState(true);
-  const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
-  const [paymentError, setPaymentError] = useState('');
-  const [paymentNotice, setPaymentNotice] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadSubscriptionData() {
-      setSubLoading(true);
-      try {
-        const [plansRes, subRes] = await Promise.all([
-          planService.getAllPlans(false),
-          subscriptionService.getMySubscription(profile?.id),
-        ]);
-        if (!cancelled) {
-          setDbPlans(plansRes);
-          setCurrentSubscription(subRes);
-        }
-      } catch (err) {
-        console.error('Erreur de chargement des données d\'abonnement:', err);
-      } finally {
-        if (!cancelled) setSubLoading(false);
-      }
-    }
-    loadSubscriptionData();
-    return () => { cancelled = true; };
-  }, [profile?.id]);
-
-  const refreshSubscription = async () => {
-    try {
-      const sub = await subscriptionService.getMySubscription(profile?.id);
-      setCurrentSubscription(sub);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // Si l'utilisateur arrive ici avec ?selectedPlan=X (venant de /pricing puis
-  // inscription/connexion), on lui propose immédiatement le paiement de ce
-  // forfait au lieu de le laisser chercher le bon bouton lui-même.
-  useEffect(() => {
-    if (
-      !autoTriggered &&
-      selectedPlanFromUrl &&
-      !subLoading &&
-      dbPlans.length > 0 &&
-      (!currentSubscription || currentSubscription.plan_id !== selectedPlanFromUrl)
-    ) {
-      const rawPlan = dbPlans.find((p) => p.id === selectedPlanFromUrl);
-      if (rawPlan) {
-        setAutoTriggered(true);
-        handleChoosePlan(rawPlan);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPlanFromUrl, subLoading, dbPlans, currentSubscription, autoTriggered]);
-
-  const handleChoosePlan = async (rawPlan: SubscriptionPlan) => {
-    setPaymentError('');
-    setPaymentNotice('');
-
-    // Forfait gratuit : pas de paiement, activation immédiate.
-    if (!rawPlan.price || rawPlan.price === 0) {
-      setPayingPlanId(rawPlan.id);
-      try {
-        await subscriptionService.upgradeSubscription(rawPlan.id, 'Gratuit', profile?.id);
-        await refreshSubscription();
-      } catch (err: any) {
-        setPaymentError(err?.message || 'Erreur lors du passage au forfait gratuit.');
-      } finally {
-        setPayingPlanId(null);
-      }
-      return;
-    }
-
-    // Forfait payant : on ouvre le vrai module de paiement FedaPay.
-    // custom_metadata (user_id/plan_id) est lu directement par le serveur
-    // (webhook + verify-transaction) depuis la transaction FedaPay elle-même
-    // pour savoir quel abonnement activer — jamais depuis ce code client.
-    if (!profile?.id) {
-      setPaymentError('Votre session semble expirée. Reconnectez-vous puis réessayez.');
-      return;
-    }
-
-    setPayingPlanId(rawPlan.id);
-    openFedaPayCheckout({
-      amount: rawPlan.price,
-      currency: rawPlan.currency || 'XOF',
-      description: `Abonnement Daheemo : ${rawPlan.name}`,
-      customerEmail: profile?.email,
-      customerFirstname: profile?.full_name?.split(' ')[0],
-      customerLastname: profile?.full_name?.split(' ').slice(1).join(' ') || profile?.full_name,
-      customerPhone: profile?.phone,
-      customMetadata: { user_id: profile.id, plan_id: rawPlan.id },
-      onApproved: async (transactionId) => {
-        setPaymentNotice('Paiement reçu par FedaPay, vérification en cours...');
-        const verification = await verifyFedaPayTransaction(transactionId);
-
-        if (!verification.approved) {
-          setPayingPlanId(null);
-          setPaymentNotice('');
-          if (verification.pending) {
-            // Coupure réseau/timeout momentané : on ne bloque pas
-            // l'utilisateur, le webhook FedaPay confirmera l'activation
-            // automatiquement dès sa réception.
-            setPaymentNotice(
-              `Paiement en cours de confirmation (réf. ${transactionId}). Votre abonnement s'activera automatiquement d'ici quelques instants. Rechargez la page dans une minute.`
-            );
-          } else {
-            setPaymentError(
-              verification.error ||
-                "Le paiement n'a pas pu être confirmé. Si un montant a été débité, contactez le support avec votre référence de transaction."
-            );
-          }
-          return;
-        }
-
-        try {
-          // Le serveur a déjà vérifié le paiement auprès de FedaPay et activé
-          // l'abonnement : on utilise sa réponse directement, sans dépendre
-          // d'une relecture de Supabase depuis le navigateur.
-          if (verification.activated && verification.subscription) {
-            setCurrentSubscription(verification.subscription);
-          } else {
-            await subscriptionService.upgradeSubscription(rawPlan.id, 'FedaPay', profile?.id, String(transactionId));
-            await refreshSubscription();
-          }
-          setPaymentNotice(`Votre forfait ${rawPlan.name} est activé avec succès.`);
-        } catch (err: any) {
-          console.error('[SettingsPage] upgradeSubscription error:', err);
-          setPaymentNotice('');
-          setPaymentError(err?.message || "Le paiement a été confirmé mais l'activation de l'abonnement a rencontré un problème. Rechargez la page.");
-        } finally {
-          setPayingPlanId(null);
-        }
-      },
-      onDismissed: () => {
-        setPayingPlanId(null);
-      },
-      onError: (message) => {
-        setPayingPlanId(null);
-        setPaymentError(message);
-      },
-    });
-  };
-
-  const plans = getPricingPlansList(currentCurrency, dbPlans.length > 0 ? dbPlans : undefined);
   const verificationStatus = profile?.verification_status || 'unverified';
   const existingDocs = profile?.verification_documents || [];
 
@@ -244,7 +94,9 @@ export function SettingsPage() {
       .then((resultStr) => {
         const newDoc: VerificationDocument = {
           id: 'doc_' + Math.random().toString(36).substring(2, 9),
-          document_type: docType,
+          document_type: docType?.id ?? 'other',
+          type_id: docType?.id,
+          type_label: docType?.label,
           name: file.name,
           file_url: resultStr,
           uploaded_at: new Date().toISOString(),
@@ -321,18 +173,6 @@ export function SettingsPage() {
               En cours
             </span>
           )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('subscription')}
-          className={`pb-3 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'subscription'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <CreditCard className="h-3.5 w-3.5" />
-          <span>Abonnement ({currentCurrency})</span>
         </button>
       </div>
 
@@ -484,7 +324,7 @@ export function SettingsPage() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-900 uppercase">
-                        {doc.document_type}
+                        {doc.type_label || doc.document_type}
                       </span>
                       <span className="text-[10px] text-slate-400">
                         {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}
@@ -523,50 +363,27 @@ export function SettingsPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setDocType('cni')}
-                className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                  docType === 'cni' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                }`}
-              >
-                Carte d'identité (CNI)
-              </button>
-              <button
-                type="button"
-                onClick={() => setDocType('passport')}
-                className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                  docType === 'passport' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                }`}
-              >
-                Passeport
-              </button>
-              <button
-                type="button"
-                onClick={() => setDocType('rccm')}
-                className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                  docType === 'rccm' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                }`}
-              >
-                Registre du Commerce (RCCM)
-              </button>
-              <button
-                type="button"
-                onClick={() => setDocType('deed')}
-                className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                  docType === 'deed' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
-                }`}
-              >
-                Titre de propriété / Mandat
-              </button>
+            <div className="flex flex-wrap gap-2 text-xs" role="group" aria-label="Type de document">
+              {availableTypes.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={docType?.id === t.id}
+                  onClick={() => setDocTypeId(t.id)}
+                  className={`px-3 py-1.5 rounded-lg border font-semibold ${
+                    docType?.id === t.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             <label className="border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-md p-6 flex flex-col items-center justify-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100/80 transition-colors">
               <Upload className="h-6 w-6 text-slate-400" />
               <div className="text-center">
                 <span className="text-xs font-bold text-slate-800">
-                  Téléverser un document ({docType.toUpperCase()})
+                  Téléverser : {docType?.label ?? 'document'}
                 </span>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Format image (JPG, PNG) ou PDF lisible jusqu'à 10 Mo
@@ -592,7 +409,7 @@ export function SettingsPage() {
                       <FileText className="h-4 w-4 text-blue-600 shrink-0" />
                       <span className="font-semibold text-slate-900 truncate">{d.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-blue-800 border uppercase">
-                        {d.document_type}
+                        {d.type_label || d.document_type}
                       </span>
                     </div>
                     <button
@@ -620,127 +437,6 @@ export function SettingsPage() {
         </div>
       )}
 
-      {/* Subscription Tab */}
-      {activeTab === 'subscription' && (
-        <div className="space-y-6">
-          {!subLoading && !currentSubscription && (
-            <div className="rounded-md border border-amber-300 bg-amber-50 text-amber-900 text-sm p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Choisissez un forfait pour continuer</p>
-                <p className="text-xs mt-0.5">
-                  Le reste du tableau de bord (biens, locataires, contrats...) reste inaccessible tant que vous
-                  n'avez pas activé un forfait ci-dessous (même le forfait gratuit, en un clic).
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Formule active
-              </span>
-              <div className="flex items-center gap-2 mt-1">
-                <h2 className="text-lg font-bold text-slate-900">
-                  {subLoading ? 'Chargement...' : currentSubscription?.plan?.name || 'Aucun forfait actif'}
-                </h2>
-                {!subLoading && currentSubscription && (
-                  <Badge variant={currentSubscription?.status === 'active' ? 'success' : 'default'}>
-                    {currentSubscription?.status === 'active' ? 'Actif' : currentSubscription?.status || 'Actif'}
-                  </Badge>
-                )}
-                {!subLoading && !currentSubscription && (
-                  <Badge variant="warning">En attente de choix</Badge>
-                )}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Devise paramétrée : {currentCurrency} • Facturation sécurisée par FedaPay
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-md border border-slate-200">
-              <Smartphone className="h-4 w-4 text-brand-600" />
-              <span>Mobile Money & Cartes Bancaires</span>
-            </div>
-          </div>
-
-          {paymentError && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 text-rose-800 text-xs p-3 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{paymentError}</span>
-            </div>
-          )}
-          {paymentNotice && (
-            <div className="rounded-md border border-brand-200 bg-brand-50 text-brand-800 text-xs p-3 flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{paymentNotice}</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {plans.map((p) => {
-              const isRecommended = p.highlight;
-              const rawPlan = dbPlans.find((dp) => dp.id === p.id);
-              const isCurrentPlan = currentSubscription?.plan_id === p.id;
-              const isPaying = payingPlanId === p.id;
-
-              return (
-                <div
-                  key={p.id}
-                  className={`rounded-lg border p-6 bg-white space-y-4 flex flex-col justify-between ${
-                    isRecommended ? 'border-slate-900 ring-2 ring-slate-900 shadow-md' : 'border-slate-200'
-                  } ${isCurrentPlan ? 'ring-2 ring-brand-500' : ''}`}
-                >
-                  <div>
-                    <div className="flex justify-between items-start">
-                      <h3 className="font-extrabold text-slate-900 text-sm">{p.name}</h3>
-                      {isCurrentPlan ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">
-                          Votre forfait
-                        </span>
-                      ) : isRecommended ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">
-                          Recommandé
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-2 text-2xl font-black text-slate-900">
-                      {p.formattedPrice}
-                      {p.price > 0 && <span className="text-xs font-normal text-slate-500"> / {p.period}</span>}
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">{p.description}</p>
-                  </div>
-
-                  <ul className="space-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
-                    {p.features.map((f, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-brand-600 shrink-0" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Button
-                    variant={isRecommended ? 'primary' : 'outline'}
-                    size="sm"
-                    className="w-full font-bold text-xs"
-                    disabled={isCurrentPlan || isPaying || !rawPlan}
-                    isLoading={isPaying}
-                    onClick={() => rawPlan && handleChoosePlan(rawPlan)}
-                  >
-                    {isCurrentPlan ? 'Forfait Actif' : p.price === 0 ? 'Passer au Gratuit' : `Choisir ${p.name}`}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="text-[11px] text-slate-400 text-center">
-            Paiement sécurisé par FedaPay. En cas de souci de paiement, contactez le support avec la référence de transaction affichée après le paiement.
-          </p>
-        </div>
-      )}
     </div>
   );
 }

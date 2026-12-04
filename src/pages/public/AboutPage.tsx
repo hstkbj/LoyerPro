@@ -224,9 +224,9 @@ export function AboutPage() {
                   </li>
                 </ul>
               </div>
-              <Link to="/pricing">
+              <Link to="/services">
                 <Button variant="outline" size="sm" className="w-full text-xs font-semibold">
-                  Découvrir les offres Agences
+                  Découvrir les offres Pilote et Gestion
                 </Button>
               </Link>
             </div>

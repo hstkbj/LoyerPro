@@ -44,7 +44,6 @@ export function PublicFooter() {
               <li><Link to="/register" className={linkClass}>Créer un compte</Link></li>
               <li><Link to="/services" className={linkClass}>Offres Pilote et Gestion</Link></li>
               <li><Link to="/confier-mon-bien" className={linkClass}>Confier mon bien</Link></li>
-              <li><Link to="/pricing" className={linkClass}>Tarifs ({currentCurrency})</Link></li>
               <li><Link to="/about#verification" className={linkClass}>Vérification d'identité</Link></li>
               <li><Link to="/login" className={linkClass}>Connexion</Link></li>
             </ul>

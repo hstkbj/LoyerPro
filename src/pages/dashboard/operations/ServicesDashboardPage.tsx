@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Copy, Check } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Button } from '../../../components/ui/Button';
-import { PageHeader, Panel } from './shared';
+import { Badge } from '../../../components/ui/Badge';
+import { PageHeader, Panel, useMyProperties } from './shared';
 import { getSupabase } from '../../../services/supabase/client';
 
 export function ServicesDashboardPage() {
@@ -11,6 +12,28 @@ export function ServicesDashboardPage() {
   const code = profile?.referral_code;
   const [count, setCount] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const { properties } = useMyProperties();
+  const [pending, setPending] = useState<Record<string, boolean>>({});
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    supabase.from('property_management_requests').select('property_id').eq('status', 'pending').then(({ data, error }) => {
+      if (!error) setPending(Object.fromEntries((data || []).map((r: any) => [r.property_id, true])));
+    });
+  }, []);
+
+  const requestChange = async (propertyId: string, direction: 'to_managed' | 'to_pilot') => {
+    setErr(''); setMsg('');
+    const supabase = getSupabase();
+    if (!supabase || !profile) return setErr('Disponible une fois connecté à la base de données.');
+    const { error } = await supabase.from('property_management_requests').insert({ user_id: profile.id, property_id: propertyId, direction });
+    if (error) return setErr(error.code === '23505' ? 'Une demande est déjà en cours pour ce bien.' : `${error.message} (la migration 0008 est-elle appliquée ?)`);
+    setPending((p) => ({ ...p, [propertyId]: true }));
+    setMsg("Demande envoyée. L'équipe Daheemo vous répond rapidement.");
+  };
   const link = code ? `${window.location.origin}/register?ref=${code}` : '';
 
   useEffect(() => {
@@ -42,6 +65,33 @@ export function ServicesDashboardPage() {
           <Link to="/confier-mon-bien"><Button>Confier mon bien</Button></Link>
           <Link to="/services"><Button variant="outline">Voir l'offre et simuler</Button></Link>
         </div>
+      </Panel>
+      <Panel title="Mes biens : Pilote ou Gestion">
+        <p className="text-xs text-slate-500">En Pilote, vous gérez vous-même. En Gestion, Daheemo prend la main sur le bien (5,9 % HT des loyers encaissés). Le passage est validé par l'équipe Daheemo.</p>
+        {err && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700">{err}</div>}
+        {msg && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-800">{msg}</div>}
+        {properties.length === 0 ? <p className="text-xs text-slate-500">Aucun bien pour le moment.</p> : (
+          <ul className="divide-y divide-slate-100">
+            {properties.map((p) => {
+              const managed = p.management_mode === 'managed';
+              return (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="font-medium text-slate-900">{p.title}</span>
+                  <span className="flex items-center gap-3">
+                    <Badge variant={managed ? 'success' : 'default'}>{managed ? 'Daheemo Gestion' : 'Daheemo Pilote'}</Badge>
+                    {pending[p.id] ? (
+                      <span className="text-xs text-slate-500">Demande en cours</span>
+                    ) : (
+                      <Button size="sm" variant="outline" onClick={() => requestChange(p.id, managed ? 'to_pilot' : 'to_managed')}>
+                        {managed ? 'Revenir en Pilote' : 'Passer en Gestion'}
+                      </Button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Panel>
       <Panel title="Parrainage">
         {code ? (

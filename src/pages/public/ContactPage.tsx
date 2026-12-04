@@ -365,7 +365,7 @@ export function ContactPage() {
               </div>
               <div>
                 <dt className="font-semibold text-slate-900">Quels moyens de paiement ?</dt>
-                <dd className="mt-1 text-slate-600">Mobile Money et cartes bancaires pour les abonnements, via FedaPay.</dd>
+                <dd className="mt-1 text-slate-600">Les loyers et les commissions peuvent se régler par Mobile Money ou carte bancaire, via FedaPay.</dd>
               </div>
             </dl>
           </div>

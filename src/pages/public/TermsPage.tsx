@@ -93,7 +93,7 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>La recherche d'annonces est gratuite pour les locataires.</li>
-          <li>Les forfaits destinés aux bailleurs et agences, leurs fonctionnalités et leurs prix sont présentés sur la page <Link to="/pricing">Tarifs</Link>. Les prix sont affichés dans la devise sélectionnée, à titre indicatif ; le montant exact est confirmé avant le paiement.</li>
+          <li>Daheemo Pilote (logiciel de gestion utilisé par le propriétaire) et Daheemo Gestion (gestion déléguée à Daheemo) sont présentés sur la page <Link to="/services">Offres</Link>. Une commission, dont le taux est indiqué au contrat, peut s'appliquer à chaque nouveau locataire ; en Daheemo Gestion, des honoraires de 5,9 % HT des loyers encaissés s'appliquent.</li>
           <li>Les paiements sont traités par notre prestataire FedaPay (Mobile Money, carte). Nous ne conservons pas vos données de paiement sensibles.</li>
           <li>Sauf mention contraire au moment de la souscription, un forfait payé est dû pour la période choisie. Les conditions de résiliation et de remboursement éventuel vous sont indiquées avant la validation de l'achat.</li>
         </ul>

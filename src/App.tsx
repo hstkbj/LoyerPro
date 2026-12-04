@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { GeoProvider } from './contexts/GeoContext';
 import { trackPageView } from './lib/gtag';
-import { subscriptionService } from './services/subscriptions/subscriptionService';
 
 // Layouts
 import { PublicNavbar } from './components/layout/PublicNavbar';
@@ -17,7 +16,6 @@ import { VercelInsights } from './components/analytics/VercelInsights';
 import { HomePage } from './pages/public/HomePage';
 import { PropertiesPage } from './pages/public/PropertiesPage';
 import { PropertyDetailPage } from './pages/public/PropertyDetailPage';
-import { PricingPage } from './pages/public/PricingPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { ContactPage } from './pages/public/ContactPage';
 import { PrivacyPage } from './pages/public/PrivacyPage';
@@ -44,9 +42,12 @@ const InspectionsPage = lazy(() => import('./pages/dashboard/operations/Inspecti
 const InterventionsPage = lazy(() => import('./pages/dashboard/operations/InterventionsPage').then((m) => ({ default: m.InterventionsPage })));
 const MetersPage = lazy(() => import('./pages/dashboard/operations/MetersPage').then((m) => ({ default: m.MetersPage })));
 const ApplicationsPage = lazy(() => import('./pages/dashboard/operations/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage })));
+const RemindersPage = lazy(() => import('./pages/dashboard/operations/RemindersPage').then((m) => ({ default: m.RemindersPage })));
 const ServicesDashboardPage = lazy(() => import('./pages/dashboard/operations/ServicesDashboardPage').then((m) => ({ default: m.ServicesDashboardPage })));
 const ManagementRequestPage = lazy(() => import('./pages/public/ManagementRequestPage').then((m) => ({ default: m.ManagementRequestPage })));
 const ServicesPage = lazy(() => import('./pages/public/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const SuperAdminDocumentTypesPage = lazy(() => import('./pages/superadmin/SuperAdminDocumentTypesPage').then((m) => ({ default: m.SuperAdminDocumentTypesPage })));
+const SuperAdminCommissionsPage = lazy(() => import('./pages/superadmin/SuperAdminCommissionsPage').then((m) => ({ default: m.SuperAdminCommissionsPage })));
 const SuperAdminLeadsPage = lazy(() => import('./pages/superadmin/SuperAdminLeadsPage').then((m) => ({ default: m.SuperAdminLeadsPage })));
 const VisitsListPage = lazy(() => import('./pages/dashboard/visits/VisitsListPage').then((m) => ({ default: m.VisitsListPage })));
 const InquiriesListPage = lazy(() => import('./pages/dashboard/inquiries/InquiriesListPage').then((m) => ({ default: m.InquiriesListPage })));
@@ -57,10 +58,8 @@ const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage'
 const SuperAdminDashboardPage = lazy(() => import('./pages/superadmin/SuperAdminDashboardPage').then((m) => ({ default: m.SuperAdminDashboardPage })));
 const SuperAdminUsersPage = lazy(() => import('./pages/superadmin/SuperAdminUsersPage').then((m) => ({ default: m.SuperAdminUsersPage })));
 const SuperAdminPropertiesPage = lazy(() => import('./pages/superadmin/SuperAdminPropertiesPage').then((m) => ({ default: m.SuperAdminPropertiesPage })));
-const SuperAdminSubscriptionsPage = lazy(() => import('./pages/superadmin/SuperAdminSubscriptionsPage').then((m) => ({ default: m.SuperAdminSubscriptionsPage })));
 const SuperAdminPaymentsPage = lazy(() => import('./pages/superadmin/SuperAdminPaymentsPage').then((m) => ({ default: m.SuperAdminPaymentsPage })));
 const SuperAdminSettingsPage = lazy(() => import('./pages/superadmin/SuperAdminSettingsPage').then((m) => ({ default: m.SuperAdminSettingsPage })));
-const SuperAdminPlansPage = lazy(() => import('./pages/superadmin/SuperAdminPlansPage').then((m) => ({ default: m.SuperAdminPlansPage })));
 const SuperAdminAnalyticsPage = lazy(() => import('./pages/superadmin/SuperAdminAnalyticsPage').then((m) => ({ default: m.SuperAdminAnalyticsPage })));
 
 // Envoie un événement page_view à Google Analytics à chaque changement de route
@@ -113,32 +112,7 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
   const { user, isSuperAdmin, loading, isSupabaseConfigured } = useAuth();
   const location = useLocation();
 
-  // Tant que l'utilisateur n'a pas explicitement choisi un forfait (même
-  // gratuit) depuis Paramètres > Abonnement, on bloque l'accès au reste du
-  // tableau de bord et on l'y redirige. La page Paramètres elle-même reste
-  // toujours accessible, sinon personne ne pourrait jamais choisir de plan.
-  const [subCheckDone, setSubCheckDone] = useState(false);
-  const [hasPlan, setHasPlan] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!isSupabaseConfigured || !user || isSuperAdmin) {
-      setSubCheckDone(true);
-      return;
-    }
-    setSubCheckDone(false);
-    subscriptionService.getMySubscription(user.id).then((sub) => {
-      if (!cancelled) {
-        setHasPlan(Boolean(sub));
-        setSubCheckDone(true);
-      }
-    }).catch(() => {
-      if (!cancelled) setSubCheckDone(true); // en cas d'erreur réseau, on ne bloque pas indéfiniment
-    });
-    return () => { cancelled = true; };
-  }, [user?.id, isSuperAdmin, isSupabaseConfigured]);
-
-  if (loading || !subCheckDone) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-xs text-slate-500 font-medium">Chargement de votre session...</div>
@@ -155,11 +129,6 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
   // Le superadmin garde son propre espace dédié
   if (isSuperAdmin) {
     return <Navigate to="/superadmin/dashboard" replace />;
-  }
-
-  const isSettingsPage = location.pathname.startsWith('/dashboard/settings');
-  if (isSupabaseConfigured && hasPlan === false && !isSettingsPage) {
-    return <Navigate to="/dashboard/settings?tab=subscription" replace />;
   }
 
   return <OwnerLayout>{children}</OwnerLayout>;
@@ -204,7 +173,7 @@ export default function App() {
             <Route path="/properties" element={<PublicLayout><PropertiesPage /></PublicLayout>} />
             <Route path="/properties/:id" element={<PublicLayout><PropertyDetailPage /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
-            <Route path="/pricing" element={<PublicLayout><PricingPage /></PublicLayout>} />
+            <Route path="/pricing" element={<Navigate to="/services" replace />} />
             <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
             <Route path="/politique-de-confidentialite" element={<PublicLayout><PrivacyPage /></PublicLayout>} />
             <Route path="/conditions-generales" element={<PublicLayout><TermsPage /></PublicLayout>} />
@@ -235,6 +204,7 @@ export default function App() {
           <Route path="/dashboard/interventions" element={<ProtectedOwnerRoute><InterventionsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/meters" element={<ProtectedOwnerRoute><MetersPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/applications" element={<ProtectedOwnerRoute><ApplicationsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/reminders" element={<ProtectedOwnerRoute><RemindersPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/services" element={<ProtectedOwnerRoute><ServicesDashboardPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/visits" element={<ProtectedOwnerRoute><VisitsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/inquiries" element={<ProtectedOwnerRoute><InquiriesListPage /></ProtectedOwnerRoute>} />
@@ -246,9 +216,9 @@ export default function App() {
           <Route path="/superadmin/dashboard" element={<ProtectedAdminRoute><SuperAdminDashboardPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/users" element={<ProtectedAdminRoute><SuperAdminUsersPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/properties" element={<ProtectedAdminRoute><SuperAdminPropertiesPage /></ProtectedAdminRoute>} />
-          <Route path="/superadmin/plans" element={<ProtectedAdminRoute><SuperAdminPlansPage /></ProtectedAdminRoute>} />
-          <Route path="/superadmin/subscriptions" element={<ProtectedAdminRoute><SuperAdminSubscriptionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/payments" element={<ProtectedAdminRoute><SuperAdminPaymentsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/documents" element={<ProtectedAdminRoute><SuperAdminDocumentTypesPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/commissions" element={<ProtectedAdminRoute><SuperAdminCommissionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/analytics" element={<ProtectedAdminRoute><SuperAdminAnalyticsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/settings" element={<ProtectedAdminRoute><SuperAdminSettingsPage /></ProtectedAdminRoute>} />
