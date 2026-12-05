@@ -14,6 +14,9 @@ import {
   Menu,
   X,
   BarChart3,
+  Send,
+  Plug,
+  HardDrive,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Logo } from '../ui/Logo';
@@ -49,8 +52,18 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: 'Communication',
+    items: [
+      { label: 'Communications', path: '/superadmin/communications', icon: Send },
+      { label: 'Intégrations', path: '/superadmin/integrations', icon: Plug },
+    ],
+  },
+  {
     title: 'Système',
-    items: [{ label: 'Configuration & SQL', path: '/superadmin/settings', icon: Settings }],
+    items: [
+      { label: 'Gestion des données', path: '/superadmin/data', icon: HardDrive },
+      { label: 'Configuration & SQL', path: '/superadmin/settings', icon: Settings },
+    ],
   },
 ];
 

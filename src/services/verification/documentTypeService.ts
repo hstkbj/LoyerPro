@@ -13,12 +13,11 @@ export interface DocumentType {
 /** Valeurs utilisées tant que la table n'existe pas ou que Supabase n'est pas joignable. */
 export const DEFAULT_DOCUMENT_TYPES: DocumentType[] = [
   { id: 'default-id', label: "Pièce d'identité (CNI ou passeport)", description: 'Recto-verso lisible, en cours de validité', applies_to: 'both', required: true, active: true, sort_order: 1 },
-  { id: 'default-rccm', label: 'Registre du commerce (RCCM)', description: 'Obligatoire pour une agence', applies_to: 'agency', required: true, active: true, sort_order: 2 },
 ];
 
 export function typesFor(types: DocumentType[], role: string): DocumentType[] {
-  const kind = role === 'agency' ? 'agency' : 'owner';
-  return types.filter((t) => t.active && (t.applies_to === 'both' || t.applies_to === kind)).sort((a, b) => a.sort_order - b.sort_order);
+  void role; // propriétaires et agences : mêmes documents
+  return types.filter((t) => t.active).sort((a, b) => a.sort_order - b.sort_order);
 }
 
 export const documentTypeService = {

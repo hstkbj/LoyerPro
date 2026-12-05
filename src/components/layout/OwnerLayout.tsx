@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -23,10 +23,13 @@ import {
   Gauge,
   UserCheck,
   Sparkles,
+  Bell,
+  BellOff,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
 import { Logo } from '../ui/Logo';
+import { pushSupported, isPushEnabled, enablePush, disablePush } from '../../services/push/pushClient';
 
 interface OwnerLayoutProps {
   children: React.ReactNode;
@@ -87,17 +90,33 @@ const NAV_GROUPS: NavGroup[] = [
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 export function OwnerLayout({ children }: OwnerLayoutProps) {
-  const { profile, signOut, isSuperAdmin, isAgency } = useAuth();
+  const { profile, signOut, isSuperAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushMsg, setPushMsg] = useState('');
+
+  useEffect(() => {
+    isPushEnabled().then(setPushOn).catch(() => undefined);
+  }, []);
+
+  const togglePush = async () => {
+    setPushMsg('');
+    try {
+      if (pushOn) { await disablePush(); setPushOn(false); setPushMsg('Notifications désactivées sur cet appareil.'); }
+      else if (await enablePush()) { setPushOn(true); setPushMsg('Notifications activées sur cet appareil.'); }
+      else setPushMsg("Les notifications ne sont pas encore disponibles sur Daheemo.");
+    } catch (e: any) { setPushMsg(e.message || 'Activation impossible.'); }
+    window.setTimeout(() => setPushMsg(''), 5000);
+  };
 
   const handleLogout = async () => {
     await signOut();
     navigate('/auth/login');
   };
 
-  const roleLabel = isAgency ? 'Espace Agence' : 'Espace Bailleur';
+  const roleLabel = 'Espace Propriétaire';
   const isActive = (path: string) => location.pathname === path;
   const current = ALL_ITEMS.find((n) => isActive(n.path));
   const initial = (profile?.full_name || profile?.email || 'U').charAt(0).toUpperCase();
@@ -212,6 +231,19 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
             </div>
           </div>
 
+          <div className="flex items-center gap-2">
+          {pushSupported() && (
+            <button
+              type="button"
+              onClick={togglePush}
+              title={pushOn ? 'Désactiver les notifications' : 'Activer les notifications'}
+              aria-label={pushOn ? 'Désactiver les notifications' : 'Activer les notifications'}
+              aria-pressed={pushOn}
+              className={`relative h-9 w-9 rounded-lg border transition-colors flex items-center justify-center ${pushOn ? 'border-brand-200 bg-brand-50 text-brand-600' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+            >
+              {pushOn ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+            </button>
+          )}
           <Button
             size="sm"
             variant="primary"
@@ -221,7 +253,11 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
             <Plus className="mr-1 h-3.5 w-3.5" />
             <span>Nouveau bien</span>
           </Button>
+          </div>
         </header>
+        {pushMsg && (
+          <div role="status" className="border-b border-brand-100 bg-brand-50 px-4 py-2 text-xs text-brand-800 sm:px-6">{pushMsg}</div>
+        )}
 
         {mobileOpen && (
           <div className="md:hidden border-b border-slate-200 bg-white px-3 py-3 max-h-[70vh] overflow-y-auto space-y-4">

@@ -154,7 +154,7 @@ export function SuperAdminUsersPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Rechercher nom, agence, email..."
+            placeholder="Rechercher nom, e-mail..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-slate-200 bg-white focus:outline-none focus:border-slate-900"
@@ -173,7 +173,7 @@ export function SuperAdminUsersPage() {
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
             <thead className="bg-slate-50 font-bold text-slate-600">
               <tr>
-                <th className="px-4 py-3.5">Bailleur / Agence</th>
+                <th className="px-4 py-3.5">Propriétaire</th>
                 <th className="px-4 py-3.5">Contact & Pays</th>
                 <th className="px-4 py-3.5">Statut Conformité</th>
                 <th className="px-4 py-3.5">Pièces Jointes</th>
@@ -196,7 +196,7 @@ export function SuperAdminUsersPage() {
                         </div>
                       )}
                       <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                        {u.role === 'agency' ? 'Agence Immobilière' : 'Propriétaire Individuel'}
+                        Propriétaire
                       </div>
                     </td>
 

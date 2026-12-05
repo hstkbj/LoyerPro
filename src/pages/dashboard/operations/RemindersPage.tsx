@@ -24,6 +24,7 @@ export function RemindersPage() {
   const [autoEmail, setAutoEmail] = useState(Boolean(profile?.auto_email_reminders));
   const [days, setDays] = useState(String(profile?.reminder_days_before ?? 3));
   const [notice, setNotice] = useState('');
+  const [caps, setCaps] = useState<{ sms: boolean; whatsapp: boolean }>({ sms: false, whatsapp: false });
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -31,6 +32,17 @@ export function RemindersPage() {
       .then(([c, p]) => { setContracts(c); setPayments(p); })
       .catch((e) => setError(e.message));
     reminderLog.list().then(setLog).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data } = (await getSupabase()?.auth.getSession()) || { data: { session: null } };
+        const t = data.session?.access_token;
+        if (!t) return;
+        const r = await fetch('/api/messages/capabilities', { headers: { Authorization: `Bearer ${t}` } });
+        if (r.ok) setCaps(await r.json());
+      } catch { /* envoi automatique indisponible : lien manuel */ }
+    })();
   }, []);
   useEffect(() => {
     setAutoEmail(Boolean(profile?.auto_email_reminders));
@@ -56,7 +68,23 @@ export function RemindersPage() {
       daysLate: s.daysLate,
       propertyTitle: s.contract.property?.title,
     });
-    window.open(channel === 'whatsapp' ? whatsappLink(t.phone, text) : smsLink(t.phone, text), '_blank', 'noopener');
+    setError(''); setNotice('');
+    if (caps[channel]) {
+      // Envoi direct par Daheemo (Twilio), sans ouvrir d'application.
+      try {
+        const { data } = (await getSupabase()?.auth.getSession()) || { data: { session: null } };
+        const r = await fetch('/api/messages/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` },
+          body: JSON.stringify({ tenant_id: t.id, channel, body: text }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return setError(j.error || "Envoi impossible.");
+        setNotice(`Message ${channel === 'sms' ? 'SMS' : 'WhatsApp'} envoyé à ${t.full_name}.`);
+      } catch { return setError('Envoi impossible : réseau indisponible.'); }
+    } else {
+      window.open(channel === 'whatsapp' ? whatsappLink(t.phone, text) : smsLink(t.phone, text), '_blank', 'noopener');
+    }
     try {
       const row = await reminderLog.create({ contract_id: s.contract.id, tenant_id: t.id, channel, kind: s.kind, period_month: s.period, automatic: false });
       setLog((l) => [row, ...l]);
@@ -115,8 +143,8 @@ export function RemindersPage() {
                       {done.length > 0 && <p className="mt-1 text-[11px] text-slate-500">Déjà relancé : {done.map((d) => `${d.channel === 'email' ? 'e-mail' : d.channel} le ${new Date(d.created_at).toLocaleDateString('fr-FR')}`).join(', ')}</p>}
                     </div>
                     <div className="flex gap-2">
-                      <button disabled={!t?.phone} onClick={() => send(s, 'whatsapp')} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"><MessageCircle className="h-4 w-4" />WhatsApp</button>
-                      <button disabled={!t?.phone} onClick={() => send(s, 'sms')} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"><MessageSquare className="h-4 w-4" />SMS</button>
+                      <button disabled={!t?.phone} onClick={() => send(s, 'whatsapp')} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"><MessageCircle className="h-4 w-4" />WhatsApp{caps.whatsapp ? ' (envoi direct)' : ''}</button>
+                      <button disabled={!t?.phone} onClick={() => send(s, 'sms')} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"><MessageSquare className="h-4 w-4" />SMS{caps.sms ? ' (envoi direct)' : ''}</button>
                     </div>
                   </div>
                 </li>

@@ -49,6 +49,9 @@ const ServicesPage = lazy(() => import('./pages/public/ServicesPage').then((m) =
 const SuperAdminDocumentTypesPage = lazy(() => import('./pages/superadmin/SuperAdminDocumentTypesPage').then((m) => ({ default: m.SuperAdminDocumentTypesPage })));
 const SuperAdminCommissionsPage = lazy(() => import('./pages/superadmin/SuperAdminCommissionsPage').then((m) => ({ default: m.SuperAdminCommissionsPage })));
 const SuperAdminLeadsPage = lazy(() => import('./pages/superadmin/SuperAdminLeadsPage').then((m) => ({ default: m.SuperAdminLeadsPage })));
+const SuperAdminIntegrationsPage = lazy(() => import('./pages/superadmin/SuperAdminIntegrationsPage').then((m) => ({ default: m.SuperAdminIntegrationsPage })));
+const SuperAdminCommunicationsPage = lazy(() => import('./pages/superadmin/SuperAdminCommunicationsPage').then((m) => ({ default: m.SuperAdminCommunicationsPage })));
+const SuperAdminDataPage = lazy(() => import('./pages/superadmin/SuperAdminDataPage').then((m) => ({ default: m.SuperAdminDataPage })));
 const VisitsListPage = lazy(() => import('./pages/dashboard/visits/VisitsListPage').then((m) => ({ default: m.VisitsListPage })));
 const InquiriesListPage = lazy(() => import('./pages/dashboard/inquiries/InquiriesListPage').then((m) => ({ default: m.InquiriesListPage })));
 const FinancialReportsPage = lazy(() => import('./pages/dashboard/reports/FinancialReportsPage').then((m) => ({ default: m.FinancialReportsPage })));
@@ -221,6 +224,9 @@ export default function App() {
           <Route path="/superadmin/commissions" element={<ProtectedAdminRoute><SuperAdminCommissionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/analytics" element={<ProtectedAdminRoute><SuperAdminAnalyticsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/integrations" element={<ProtectedAdminRoute><SuperAdminIntegrationsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/communications" element={<ProtectedAdminRoute><SuperAdminCommunicationsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/data" element={<ProtectedAdminRoute><SuperAdminDataPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/settings" element={<ProtectedAdminRoute><SuperAdminSettingsPage /></ProtectedAdminRoute>} />
 
           {/* Page 404 personnalisée */}

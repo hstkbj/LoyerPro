@@ -48,7 +48,7 @@ export function SettingsPage() {
   useEffect(() => {
     documentTypeService.listActive().then(setDocTypes).catch(() => undefined);
   }, []);
-  const availableTypes = typesFor(docTypes, profile?.role === 'agency' ? 'agency' : 'owner');
+  const availableTypes = typesFor(docTypes, 'owner');
   const docType = availableTypes.find((t) => t.id === docTypeId) ?? availableTypes[0];
   const [newDocs, setNewDocs] = useState<VerificationDocument[]>([]);
   const [uploadLoading, setUploadLoading] = useState(false);
@@ -194,14 +194,12 @@ export function SettingsPage() {
               required
             />
 
-            {profile?.role === 'agency' && (
-              <Input
-                label="Nom de l'Agence Immobilière"
-                value={agencyName}
-                onChange={(e) => setAgencyName(e.target.value)}
-                required
-              />
-            )}
+            <Input
+              label="Nom commercial / agence (facultatif)"
+              placeholder="Apparaît sur vos quittances"
+              value={agencyName}
+              onChange={(e) => setAgencyName(e.target.value)}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5 text-left">

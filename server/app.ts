@@ -1,8 +1,8 @@
 import express from 'express';
 import { createHmac, timingSafeEqual, randomInt } from 'crypto';
-import nodemailer from 'nodemailer';
 import { createClient } from '@supabase/supabase-js';
 import { GoogleAuth } from 'google-auth-library';
+import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRoutes } from './integrations.js';
 
 // ------------------------------------------------------------------
 // Supabase Admin client (service role) - used server-side only, NEVER
@@ -28,7 +28,7 @@ async function logEmail(toEmail: string, subject: string, template: string, stat
 const EMAIL_TEMPLATES: Record<string, (p: any) => { subject: string; html: string }> = {
   welcome: (p) => ({
     subject: `Bienvenue sur Daheemo`,
-    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte Daheemo (${p.role === 'agency' ? 'Agence' : 'Propriétaire'}) a bien été créé.</p><p>Vous êtes actuellement sur le plan <strong>${p.planName || 'Starter Gratuit'}</strong>. Connectez-vous pour ajouter vos premiers biens.</p><p>— L'équipe Daheemo</p>`,
+    html: `<p>Bonjour ${p.fullName},</p><p>Votre compte Daheemo (Propriétaire) a bien été créé.</p><p>Vous êtes actuellement sur le plan <strong>${p.planName || 'Starter Gratuit'}</strong>. Connectez-vous pour ajouter vos premiers biens.</p><p>— L'équipe Daheemo</p>`,
   }),
   account_verified: (p) => ({
     subject: `Votre compte Daheemo est vérifié`,
@@ -106,32 +106,8 @@ function newTicketId(): string {
   return 'LP-' + randomInt(100000, 1000000);
 }
 
-function getTransporter() {
-  const host = (process.env.SMTP_HOST || '').trim();
-  const port = Number(process.env.SMTP_PORT || 587);
-  const user = (process.env.SMTP_USER || '').trim();
-  const pass = (process.env.SMTP_PASS || '').trim();
-
-  // Ne pas tenter d'ouvrir de socket si les identifiants sont manquants ou des exemples .env
-  if (
-    !host || !user || !pass ||
-    host.includes('votre-fournisseur') ||
-    host.includes('example.com') ||
-    user.includes('votre-utilisateur') ||
-    pass.includes('votre-mot-de-passe')
-  ) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-    connectionTimeout: 3500, // 3.5s max pour ne JAMAIS dépasser la limite Vercel de 10s
-    greetingTimeout: 3500,
-    socketTimeout: 3500,
-  });
+async function getTransporter() {
+  return getMailTransport();
 }
 
 // ------------------------------------------------------------------
@@ -301,9 +277,8 @@ async function activatePaidSubscriptionFromTransaction(tx: any): Promise<{
         interval: plan.interval,
         transactionId: tx.id,
       });
-      const transporter = getTransporter();
-      const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
-      const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
+      const transporter = await getTransporter();
+      const { email: fromEmail, name: fromName } = await getMailFrom();
       if (transporter) {
         await transporter.sendMail({ from: `"${fromName}" <${fromEmail}>`, to: prof.email, subject, html });
         await logEmail(prof.email, subject, 'subscription_confirmed', 'sent');
@@ -649,6 +624,8 @@ export function createApp() {
     }
   });
 
+  registerIntegrationRoutes(app, rateLimit);
+
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {
     try {
       const { to, template, params } = req.body || {};
@@ -659,9 +636,8 @@ export function createApp() {
       // Toutes les valeurs fournies par le client sont échappées : un visiteur ne peut pas injecter de HTML ou de liens.
       const { subject: rawSubject, html } = EMAIL_TEMPLATES[template](escapeParams(params || {}));
       const subject = rawSubject.replace(/[\r\n]+/g, ' ');
-      const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
-      const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
-      const transporter = getTransporter();
+      const { email: fromEmail, name: fromName } = await getMailFrom();
+      const transporter = await getTransporter();
 
       if (!transporter) {
         console.log(`[EMAIL SIMULÉ] à ${to} — sujet: "${subject}" (configurez SMTP_HOST/SMTP_USER/SMTP_PASS pour un envoi réel)`);
@@ -720,7 +696,7 @@ export function createApp() {
       return res.status(400).json({ error: 'Certains champs sont invalides.', fields });
     }
 
-    const transporter = getTransporter();
+    const transporter = await getTransporter();
     const to = (process.env.CONTACT_TO_EMAIL || process.env.SUPPORT_EMAIL || process.env.EMAIL_FROM || '').trim();
     if (!transporter || !to) {
       // On refuse plutôt que de faire croire à l'utilisateur que son message est parti.
@@ -728,8 +704,7 @@ export function createApp() {
     }
 
     const ticket = newTicketId();
-    const fromEmail = process.env.EMAIL_FROM || 'no-reply@daheemo.com';
-    const fromName = process.env.EMAIL_FROM_NAME || 'Daheemo';
+    const { email: fromEmail, name: fromName } = await getMailFrom();
     const mailSubject = `[Contact ${ticket}] ${subject}`.slice(0, 200);
     const html =
       `<p><strong>Ticket ${ticket}</strong></p>` +
@@ -821,13 +796,13 @@ export function createApp() {
 
     const ticket = newTicketId();
     // Notification interne : facultative, n'empêche jamais la confirmation.
-    const transporter = getTransporter();
+    const transporter = await getTransporter();
     const to = (process.env.CONTACT_TO_EMAIL || process.env.SUPPORT_EMAIL || process.env.EMAIL_FROM || '').trim();
     if (transporter && to) {
       const subject = `[Confier un bien ${ticket}] ${fullName}`.slice(0, 200);
       try {
         await transporter.sendMail({
-          from: `"${process.env.EMAIL_FROM_NAME || 'Daheemo'}" <${process.env.EMAIL_FROM || 'no-reply@daheemo.com'}>`,
+          from: await getMailFromHeader(),
           to,
           replyTo: email,
           subject,
@@ -902,7 +877,7 @@ export function createApp() {
     if (a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: 'Non autorisé.' });
 
     const admin = getSupabaseAdmin();
-    const transporter = getTransporter();
+    const transporter = await getTransporter();
     if (!admin) return res.status(503).json({ error: 'Base de données non configurée.' });
     if (!transporter) return res.json({ ok: true, sent: 0, note: 'SMTP non configuré : aucun e-mail envoyé.' });
 
@@ -956,7 +931,7 @@ export function createApp() {
         const subject = kind === 'late' ? `Loyer de ${mois} en retard` : `Rappel : loyer de ${mois}`;
         try {
           await transporter.sendMail({
-            from: `"${process.env.EMAIL_FROM_NAME || 'Daheemo'}" <${process.env.EMAIL_FROM || 'no-reply@daheemo.com'}>`,
+            from: await getMailFromHeader(),
             to: email,
             subject,
             html: `<p>Bonjour ${escapeHtml(c.tenant.full_name)},</p><p>Petit rappel de la part de ${escapeHtml(owner.full_name || 'votre bailleur')} : ${escapeHtml(line)}.</p><p>Si vous avez déjà payé, merci d'ignorer ce message.</p>`,

@@ -9,6 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { VisitRequestModal } from '../../components/public/VisitRequestModal';
 import { ApplicationModal } from '../../components/public/ApplicationModal';
 import { InquiryModal } from '../../components/public/InquiryModal';
+import { ShareProperty } from '../../components/public/ShareProperty';
 import {
   MapPin,
   Bed,
@@ -16,7 +17,6 @@ import {
   Maximize2,
   Calendar,
   MessageSquare,
-  Share2,
   ArrowLeft,
   Building,
   Check,
@@ -82,11 +82,6 @@ export function PropertyDetailPage() {
 
   const photos = property.photos || [];
   const currentPhoto = photos.length > 0 ? photos[selectedPhotoIndex] : null;
-
-  const handleShareWhatsApp = () => {
-    const text = `Découvrez cette annonce : ${property.title} (${property.city}) pour ${formatPrice(property.price, property.currency)}/mois sur Daheemo : https://loyerpro.vercel.app/`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  };
 
   const isVerified = property.owner_verified || property.owner?.is_verified || property.owner?.verification_status === 'verified';
 
@@ -363,13 +358,11 @@ export function PropertyDetailPage() {
                 Poser une question au bailleur
               </Button>
 
-              <button
-                onClick={handleShareWhatsApp}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold text-brand-800 bg-brand-50 hover:bg-brand-100 rounded-md transition-colors border border-brand-200"
-              >
-                <Share2 className="h-4 w-4 text-brand-600" />
-                Partager cette chambre sur WhatsApp
-              </button>
+              <ShareProperty
+                title={property.title}
+                summary={`${property.city} · ${formatPrice(property.price, property.currency)}/mois`}
+                path={`/properties/${property.slug || property.id}`}
+              />
             </div>
 
             {/* Landlord / Agency Info & Verification Badge */}

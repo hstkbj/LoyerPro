@@ -34,19 +34,18 @@ export function RegisterPage() {
   const [searchParams] = useSearchParams();
 
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
-  const [role, setRole] = useState<UserRole>('owner');
+  const role: UserRole = 'owner'; // propriétaires et agences : un seul type de compte
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [agencyName, setAgencyName] = useState('');
   const [country, setCountry] = useState(currentCountry.name);
   const [city, setCity] = useState(currentCountry.cities[0] || 'Abidjan');
   const [referral, setReferral] = useState(() => cleanReferralCode(searchParams.get('ref') || ''));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const [fe, setFe] = useState<v.Errors<'agencyName' | 'fullName' | 'phone' | 'email' | 'password'>>({});
+  const [fe, setFe] = useState<v.Errors<'fullName' | 'phone' | 'email' | 'password'>>({});
   const guard = useMemo(() => createSpamGuard(), []);
 
   // Document verification states
@@ -94,7 +93,6 @@ export function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = v.compact({
-      agencyName: role === 'agency' ? v.required(agencyName, "Le nom de l'agence") : '',
       fullName: v.fullName(fullName),
       phone: v.phone(phone),
       email: v.email(email),
@@ -127,7 +125,6 @@ export function RegisterPage() {
       fullName: fullName.trim(),
       phone: phone.trim(),
       role,
-      agencyName: role === 'agency' ? agencyName.trim() : undefined,
       country,
       city,
       verificationDocuments: uploadedDocs,
@@ -177,7 +174,7 @@ export function RegisterPage() {
           <Logo />
         </Link>
         <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-          Enregistrement Bailleur & Agence
+          Créer mon compte propriétaire
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
           Votre pièce d’identité est examinée par notre équipe avant validation, pour garantir la sécurité et la confiance des locataires.
@@ -195,48 +192,6 @@ export function RegisterPage() {
 
           <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
             <Honeypot value={honeypot} onChange={setHoneypot} />
-            {/* Account Type Selector */}
-            <div className="space-y-1.5 text-left">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Profil de gestion
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setRole('owner')}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-md border text-center transition-all ${
-                    role === 'owner'
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  Propriétaire Bailleur
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('agency')}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-md border text-center transition-all ${
-                    role === 'agency'
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  Agence / Cabinet Immobilier
-                </button>
-              </div>
-            </div>
-
-            {role === 'agency' && (
-              <Input
-                label="Raison sociale de l'Agence"
-  error={fe.agencyName}
-                required
-                placeholder="Ex: Agence Immobilière Horizon"
-                value={agencyName}
-                onChange={(e) => setAgencyName(e.target.value)}
-              />
-            )}
-
             <Input
               label="Nom & Prénom du titulaire"
  autoComplete="name" error={fe.fullName}
@@ -337,7 +292,7 @@ export function RegisterPage() {
                       Validation d'Identité & Accréditation (Obligatoire)
                     </h3>
                     <p className="text-[11px] text-slate-500">
-                      Envoyez votre pièce d'identité {role === 'agency' ? 'et votre Registre de Commerce' : 'officielle'}
+                      Envoyez votre pièce d'identité officielle
                     </p>
                   </div>
                 </div>
