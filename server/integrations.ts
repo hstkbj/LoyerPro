@@ -1,6 +1,6 @@
 import type express from 'express';
 import nodemailer from 'nodemailer';
-import webpush from 'web-push';
+import * as webpushModule from 'web-push';
 import { createClient } from '@supabase/supabase-js';
 
 // ------------------------------------------------------------------
@@ -9,6 +9,9 @@ import { createClient } from '@supabase/supabase-js';
 // `integration_settings` (jamais lisible par le navigateur) ; à défaut, les
 // variables d'environnement sont utilisées. Les secrets ne sont jamais renvoyés.
 // ------------------------------------------------------------------
+
+// web-push est un module CommonJS : on accepte les deux formes d'import (ESM natif ou bundle).
+const webpush: typeof webpushModule = (webpushModule as any).default ?? webpushModule;
 
 type Key = 'smtp' | 'twilio' | 'push';
 type Settings = Record<string, any>;

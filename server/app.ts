@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual, randomInt } from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { GoogleAuth } from 'google-auth-library';
 import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRoutes } from './integrations.js';
+import { registerShareRoutes } from './shareMeta.js';
 
 // ------------------------------------------------------------------
 // Supabase Admin client (service role) - used server-side only, NEVER
@@ -625,6 +626,7 @@ export function createApp() {
   });
 
   registerIntegrationRoutes(app, rateLimit);
+  registerShareRoutes(app);
 
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {
     try {
@@ -755,7 +757,7 @@ export function createApp() {
     const message = str(b.message, 2000);
     const referral = str(b.referralCode, 20).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     const occupancy = ['vacant', 'occupied', 'soon_vacant'].includes(b.occupancy) ? b.occupancy : null;
-    const propertyTypes = list(b.propertyTypes, ['Chambre seule', 'Chambre & Salon', 'Entrée personnelle', 'Studio', 'Appartement', 'Maison', 'Villa', 'Colocation', 'Bureau', 'Boutique', 'Magasin / Entrepôt', 'Bar / Restaurant', 'Immeuble', 'Salle de fête', 'Terrain', 'Espace publicitaire', 'Rooftop']);
+    const propertyTypes = list(b.propertyTypes, ['Entrée coucher', 'Chambre & Salon', 'Entrée personnelle', 'Studio', 'Appartement', 'Maison personnelle', 'Villa', 'Bureau', 'Hall', 'Boutique', 'Magasin / Entrepôt', 'Bar / Restaurant', 'Immeuble', 'Salle de fête', 'Terrain', 'Espace publicitaire', 'Rooftop']);
     const usages = list(b.usages, ['residential', 'professional', 'commercial', 'special']);
     const motivations = list(b.motivations, ['find_tenant', 'collect_rent', 'admin', 'legal', 'maintenance', 'support']);
 

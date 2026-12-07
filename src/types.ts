@@ -38,17 +38,16 @@ export interface Profile {
 
 export type UserProfile = Profile;
 
-export type PropertyType = 
-  | 'Chambre seule'
+export type PropertyType =
+  | 'Entrée coucher'
+  | 'Entrée personnelle'
   | 'Chambre & Salon'
   | 'Studio'
-  | 'Colocation'
   | 'Appartement'
+  | 'Maison personnelle'
   | 'Villa'
-  | 'Maison'
-  | 'Bureau / Commerce'
-  | 'Entrée personnelle'
   | 'Bureau'
+  | 'Hall'
   | 'Boutique'
   | 'Magasin / Entrepôt'
   | 'Bar / Restaurant'
@@ -57,6 +56,8 @@ export type PropertyType =
   | 'Terrain'
   | 'Espace publicitaire'
   | 'Rooftop';
+
+export type PropertyCondition = 'new_build' | 'recent_build' | 'renovated' | 'good';
 
 export type UsageCategory = 'residential' | 'professional' | 'commercial' | 'special';
 export type RentalType = 'long_term' | 'seasonal';
@@ -92,10 +93,13 @@ export interface Property {
   rental_type?: RentalType;
   available_from?: string;
   usage_category?: UsageCategory;
+  /** Un bien peut relever de plusieurs types et de plusieurs usages. `type` et `usage_category` gardent le premier. */
+  types?: string[];
+  usage_categories?: UsageCategory[];
+  property_condition?: PropertyCondition;
   is_draft?: boolean;
   management_mode?: "pilot" | "managed";
   // Room-specific & tenant rental details
-  room_category?: 'chambre_seule' | 'chambre_salon' | 'studio' | 'colocation' | 'appartement' | 'villa' | 'autre';
   deposit_months?: number; // Ex: 1 ou 2 mois de caution
   charges_included?: boolean;
   utilities_included?: string[]; // e.g. ['Eau', 'Électricité', 'Wi-Fi haut débit', 'Ménage', 'Gardiennage']

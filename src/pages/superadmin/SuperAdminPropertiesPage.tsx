@@ -74,8 +74,8 @@ export function SuperAdminPropertiesPage() {
                     {formatFCFA(p.price)}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant={p.is_published ? 'success' : 'default'}>
-                      {p.is_published ? 'En ligne' : 'Brouillon'}
+                    <Badge variant={p.published ? 'success' : 'default'}>
+                      {p.published ? 'En ligne' : 'Brouillon'}
                     </Badge>
                   </td>
                   <td className="px-4 py-3">

@@ -34,7 +34,6 @@ export function PropertiesPage() {
   const [selectedCountry, setSelectedCountry] = useState(searchParams.get('country') || (isLocalizedOnly ? currentCountry.name : ''));
   const [city, setCity] = useState(searchParams.get('city') || (isLocalizedOnly ? currentCity : ''));
   const [type, setType] = useState(searchParams.get('type') || '');
-  const [roomCategory, setRoomCategory] = useState(searchParams.get('roomCategory') || '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [verifiedOnly, setVerifiedOnly] = useState(searchParams.get('verifiedOnly') === 'true');
@@ -58,7 +57,6 @@ export function PropertiesPage() {
         country: selectedCountry || undefined,
         city: city || undefined,
         type: type || undefined,
-        roomCategory: roomCategory || undefined,
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
         verifiedOnly: verifiedOnly || undefined,
@@ -85,7 +83,7 @@ export function PropertiesPage() {
 
   useEffect(() => {
     fetchProperties();
-  }, [selectedCountry, city, type, roomCategory, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
+  }, [selectedCountry, city, type, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,7 +95,7 @@ export function PropertiesPage() {
     setSelectedCountry('');
     setCity('');
     setType('');
-    setRoomCategory('');
+    
     setMinPrice('');
     setMaxPrice('');
     setVerifiedOnly(false);
@@ -113,7 +111,7 @@ export function PropertiesPage() {
 
   return (
     <>
-      <Seo title="Logements à louer" description="Chambres, studios, appartements et colocations proposés par des bailleurs vérifiés. Filtrez par ville, budget et type de logement." path="/properties" />
+      <Seo title="Logements à louer" description="Entrées coucher, studios, appartements, bureaux et commerces proposés par des bailleurs vérifiés. Filtrez par ville, budget et type de logement." path="/properties" />
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header & Localized Toggle */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -156,7 +154,7 @@ export function PropertiesPage() {
           <Button type="submit" variant="primary" size="md">
             Rechercher
           </Button>
-          {(search || selectedCountry || city || type || roomCategory || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
+          {(search || selectedCountry || city || type || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
             <Button
               type="button"
               variant="outline"
@@ -223,27 +221,14 @@ export function PropertiesPage() {
 
           {/* Type / Room Category */}
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Type de Logement</label>
+            <label className="block font-bold text-slate-700 mb-1">Type de bien</label>
             <select
-              value={roomCategory || type}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (['chambre_seule', 'chambre_salon', 'studio', 'colocation'].includes(val)) {
-                  setRoomCategory(val);
-                  setType('');
-                } else {
-                  setType(val);
-                  setRoomCategory('');
-                }
-              }}
+              value={type}
+              onChange={(e) => setType(e.target.value)}
               className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
             >
               <option value="">Tous les types</option>
-              <option value="chambre_seule">Chambre individuelle</option>
-              <option value="chambre_salon">Chambre & Salon</option>
-              <option value="studio">Studio meublé / autonome</option>
-              <option value="colocation">Colocation</option>
-              {PROPERTY_TYPES.filter((t) => !['Chambre seule', 'Chambre & Salon', 'Studio', 'Colocation'].includes(t.type)).map((t) => (
+              {PROPERTY_TYPES.map((t) => (
                 <option key={t.type} value={t.type}>{t.type}</option>
               ))}
             </select>

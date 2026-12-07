@@ -17,6 +17,7 @@ import {
   Send,
   Plug,
   HardDrive,
+  Briefcase,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Logo } from '../ui/Logo';
@@ -32,8 +33,15 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Plateforme',
     items: [
       { label: 'Vue Globale', path: '/superadmin/dashboard', icon: LayoutDashboard },
-      { label: 'Gestion Utilisateurs', path: '/superadmin/users', icon: Users },
       { label: 'Tous les Biens', path: '/superadmin/properties', icon: Building },
+    ],
+  },
+  {
+    title: 'Daheemo Gestion',
+    items: [
+      { label: 'Biens confiés', path: '/superadmin/gestion', icon: Briefcase },
+      { label: 'Propriétaires & validation', path: '/superadmin/users', icon: Users },
+      { label: 'Documents requis', path: '/superadmin/documents', icon: FileCheck },
     ],
   },
   {
@@ -44,9 +52,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: 'Conformité & croissance',
+    title: 'Croissance',
     items: [
-      { label: 'Documents requis', path: '/superadmin/documents', icon: FileCheck },
       { label: 'Demandes & parrainage', path: '/superadmin/leads', icon: Megaphone },
       { label: 'Analytique (Google)', path: '/superadmin/analytics', icon: BarChart3 },
     ],

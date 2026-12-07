@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
+import { typesOf } from '../../../lib/catalog';
 import type { Property } from '../../../types';
 import { formatFCFA } from '../../../lib/utils';
 import { Button } from '../../../components/ui/Button';
@@ -45,7 +46,7 @@ export function PropertiesListPage() {
   const handleTogglePublish = async (prop: Property) => {
     try {
       await propertyService.updateProperty(prop.id, {
-        is_published: !prop.is_published,
+        published: !prop.published,
       });
       await loadProperties();
     } catch (err) {
@@ -164,7 +165,7 @@ export function PropertiesListPage() {
 
                   <div className="absolute top-2 left-2 flex gap-1">
                     <Badge variant="default" className="bg-white/90 text-slate-800 text-[10px]">
-                      {property.type}
+                      {typesOf(property).join(' · ')}
                     </Badge>
                   </div>
 
@@ -200,13 +201,13 @@ export function PropertiesListPage() {
                     <button
                       onClick={() => handleTogglePublish(property)}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
-                        property.is_published
+                        property.published
                           ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
-                      title={property.is_published ? 'Cliquez pour dépublier' : 'Cliquez pour publier'}
+                      title={property.published ? 'Cliquez pour dépublier' : 'Cliquez pour publier'}
                     >
-                      {property.is_published ? (
+                      {property.published ? (
                         <>
                           <Globe className="h-3 w-3" />
                           <span>Publié</span>
@@ -220,7 +221,7 @@ export function PropertiesListPage() {
                     </button>
 
                     <div className="flex items-center gap-1">
-                      {property.is_published && (
+                      {property.published && (
                         <Link
                           to={`/properties/${property.slug || property.id}`}
                           target="_blank"

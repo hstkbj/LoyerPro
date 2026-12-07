@@ -7,8 +7,8 @@ export const storageService = {
   },
 
   async uploadPropertyImage(original: File, propertyId: string): Promise<string> {
-    // Les photos sont redimensionnées et converties en WebP avant l'envoi.
-    const file = await compressImage(original);
+    // Photos redimensionnées et converties en JPEG (lisible par tous les aperçus de réseaux sociaux).
+    const file = await compressImage(original, { format: 'jpeg' });
     const supabase = getSupabase();
     const fileExt = file.name.split('.').pop() || 'jpg';
     const fileName = `${propertyId}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;

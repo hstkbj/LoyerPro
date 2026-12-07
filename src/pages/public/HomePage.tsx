@@ -21,15 +21,7 @@ import {
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1100&q=70&fm=webp';
 
-const ROOM_CATEGORIES = [
-  { value: '', label: 'Tous les types' },
-  { value: 'chambre_seule', label: 'Chambre individuelle' },
-  { value: 'chambre_salon', label: 'Chambre et salon' },
-  { value: 'studio', label: 'Studio' },
-  { value: 'colocation', label: 'Colocation' },
-  { value: 'appartement', label: 'Appartement' },
-  { value: 'villa', label: 'Villa ou maison' },
-];
+const TYPE_OPTIONS = [{ value: '', label: 'Tous les types' }, ...PROPERTY_TYPES.map((t) => ({ value: t.type as string, label: t.type as string }))];
 
 const FAQ = [
   {
@@ -64,7 +56,7 @@ export function HomePage() {
   const [locationModalOpen, setLocationModalOpen] = useState(false);
 
   const [searchCity, setSearchCity] = useState(currentCity);
-  const [roomCategory, setRoomCategory] = useState('');
+  const [propType, setPropType] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
 
@@ -94,7 +86,7 @@ export function HomePage() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (searchCity) params.set('city', searchCity);
-    if (roomCategory) params.set('roomCategory', roomCategory);
+    if (propType) params.set('type', propType);
     if (maxPrice && Number(maxPrice) > 0) params.set('maxPrice', maxPrice);
     if (searchRooms) params.set('rooms', searchRooms);
     if (searchComfort) params.append('amenity', searchComfort);
@@ -169,9 +161,9 @@ export function HomePage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="home-type" className={fieldLabel}>Type de logement</label>
-                  <select id="home-type" value={roomCategory} onChange={(e) => setRoomCategory(e.target.value)} className={fieldControl}>
-                    {ROOM_CATEGORIES.map((c) => (
+                  <label htmlFor="home-type" className={fieldLabel}>Type de bien</label>
+                  <select id="home-type" value={propType} onChange={(e) => setPropType(e.target.value)} className={fieldControl}>
+                    {TYPE_OPTIONS.map((c) => (
                       <option key={c.value} value={c.value}>{c.label}</option>
                     ))}
                   </select>

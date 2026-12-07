@@ -10,6 +10,9 @@ import { VisitRequestModal } from '../../components/public/VisitRequestModal';
 import { ApplicationModal } from '../../components/public/ApplicationModal';
 import { InquiryModal } from '../../components/public/InquiryModal';
 import { ShareProperty } from '../../components/public/ShareProperty';
+import { PropertyUnavailable } from '../../components/public/PropertyUnavailable';
+import { useAuth } from '../../contexts/AuthContext';
+import { typesOf, conditionLabel } from '../../lib/catalog';
 import {
   MapPin,
   Bed,
@@ -30,6 +33,7 @@ export function PropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { formatPrice } = useGeo();
+  const { user, isSuperAdmin } = useAuth();
 
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,18 +70,12 @@ export function PropertyDetailPage() {
     );
   }
 
-  if (!property) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">Bien ou chambre introuvable</h2>
-        <p className="text-xs text-slate-500">
-          Cette annonce n'est plus disponible ou a été archivée par son gestionnaire.
-        </p>
-        <Button onClick={() => navigate('/properties')} variant="primary" size="md">
-          Voir les logements disponibles
-        </Button>
-      </div>
-    );
+  // Retirée, non publiée (brouillon), louée ou inexistante : le public voit « bien indisponible ».
+  // Le propriétaire et l'équipe Daheemo gardent l'accès pour prévisualiser leur annonce.
+  const canPreview = Boolean(property && (isSuperAdmin || (user && user.id === property.user_id)));
+  const hiddenFromPublic = !property || !property.published || property.status === 'rented';
+  if (!property || (hiddenFromPublic && !canPreview)) {
+    return <PropertyUnavailable city={property?.city} excludeId={property?.id} />;
   }
 
   const photos = property.photos || [];
@@ -87,8 +85,13 @@ export function PropertyDetailPage() {
 
   return (
     <>
-      <Seo title={`${property.title} – ${property.city}`} description={`${property.title} à ${property.city}. ${(property.description || '').slice(0, 140)}`} path={`/properties/${property.slug || property.id}`} image={property.photos?.[0]?.startsWith("http") ? property.photos[0] : undefined} />
+      <Seo title={`${property.title} – ${property.city}`} noindex={hiddenFromPublic} description={`${property.title} à ${property.city}. ${(property.description || '').slice(0, 140)}`} path={`/properties/${property.slug || property.id}`} image={property.photos?.[0]?.startsWith("http") ? property.photos[0] : undefined} />
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+      {hiddenFromPublic && (
+        <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          Aperçu réservé : {!property.published ? "cette annonce est un brouillon" : 'ce bien est marqué loué'}, les visiteurs voient « Ce bien n'est plus disponible ».
+        </div>
+      )}
       {/* Back button */}
       <div>
         <Link
@@ -123,9 +126,18 @@ export function PropertyDetailPage() {
               )}
 
               <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                <Badge variant="default" className="bg-white/95 text-slate-900 shadow-sm font-bold text-xs">
-                  {property.type}
-                </Badge>
+                {typesOf(property).map((t) => (
+                  <React.Fragment key={t}>
+                    <Badge variant="default" className="bg-white/95 text-slate-900 shadow-sm font-bold text-xs">
+                      {t}
+                    </Badge>
+                  </React.Fragment>
+                ))}
+                {property.property_condition && (
+                  <Badge variant="default" className="bg-brand-600 text-white shadow-sm font-bold text-xs">
+                    {conditionLabel(property.property_condition)}
+                  </Badge>
+                )}
                 {isVerified && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-600 text-white shadow-xs">
                     <ShieldCheck className="h-3.5 w-3.5" />

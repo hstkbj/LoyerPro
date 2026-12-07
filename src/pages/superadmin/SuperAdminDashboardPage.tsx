@@ -27,7 +27,7 @@ export function SuperAdminDashboardPage() {
         if (supabase) {
           const { count: uCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
           const { count: pCount } = await supabase.from('properties').select('*', { count: 'exact', head: true });
-          const { count: pubCount } = await supabase.from('properties').select('*', { count: 'exact', head: true }).eq('is_published', true);
+          const { count: pubCount } = await supabase.from('properties').select('*', { count: 'exact', head: true }).eq('published', true);
           const { count: sCount } = await supabase.from('subscriptions').select('*', { count: 'exact', head: true });
 
           setTotalUsers(uCount || 0);
@@ -108,7 +108,7 @@ export function SuperAdminDashboardPage() {
           <span>Protection des données des bailleurs & Politiques RLS</span>
         </div>
         <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
-          Toutes les requêtes Supabase sont protégées par le système Row Level Security (RLS) : chaque propriétaire ne peut lire ou modifier que ses propres biens, contrats, locataires et paiements. Les visiteurs publics accèdent uniquement aux biens marqués <code className="bg-slate-100 px-1 py-0.5 rounded">is_published = true</code>.
+          Toutes les requêtes Supabase sont protégées par le système Row Level Security (RLS) : chaque propriétaire ne peut lire ou modifier que ses propres biens, contrats, locataires et paiements. Les visiteurs publics accèdent uniquement aux biens marqués <code className="bg-slate-100 px-1 py-0.5 rounded">published = true</code>.
         </p>
       </div>
     </div>

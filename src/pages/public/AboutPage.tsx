@@ -143,7 +143,7 @@ export function AboutPage() {
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">Pour les Locataires</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Trouvez la chambre idéale (chambre seule, chambre-salon, colocation meublée ou studio) dans votre ville.
+                  Trouvez la chambre idéale (entrée coucher, chambre-salon ou studio) dans votre ville.
                 </p>
                 <ul className="space-y-2.5 text-xs text-slate-600">
                   <li className="flex items-start gap-2">

@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
 import { storageService } from '../../../services/storage/storageService';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
-import { PROPERTY_TYPES, USAGE_CATEGORIES, AMENITIES, usageOf } from '../../../lib/catalog';
+import { PROPERTY_TYPES, USAGE_CATEGORIES, PROPERTY_CONDITIONS, AMENITIES, typesOf, usagesOf } from '../../../lib/catalog';
 import { useGeo } from '../../../contexts/GeoContext';
-import type { PropertyType, PropertyStatus, RentalType } from '../../../types';
-import { ArrowLeft, ArrowRight, UploadCloud, X, Check, Building, MapPin, Video } from 'lucide-react';
+import type { PropertyType, PropertyStatus, RentalType, UsageCategory, PropertyCondition } from '../../../types';
+import { ArrowLeft, ArrowRight, UploadCloud, X, Check, Building, MapPin, Video, Globe, EyeOff } from 'lucide-react';
 
 const STEPS = ['Bien', 'Détails', 'Photos', 'Publication'] as const;
 const CITIES = ['Cotonou', 'Abomey-Calavi', 'Porto-Novo', 'Ouidah', 'Parakou', 'Bohicon', 'Autre'];
@@ -18,7 +18,11 @@ const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-sl
 
 export function PropertyFormPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Le même formulaire sert à l'équipe Daheemo pour les biens confiés en Gestion.
+  const fromAdmin = location.pathname.startsWith('/superadmin');
   const { id } = useParams<{ id: string }>();
+  const backPath = fromAdmin && id ? `/superadmin/gestion/${id}` : '/dashboard/properties';
   const isEditing = Boolean(id);
   const { formatPrice } = useGeo();
 
@@ -28,7 +32,9 @@ export function PropertyFormPage() {
   const [error, setError] = useState('');
 
   const [title, setTitle] = useState('');
-  const [type, setType] = useState<PropertyType>('Appartement');
+  const [types, setTypes] = useState<PropertyType[]>(['Appartement']);
+  const [usages, setUsages] = useState<UsageCategory[]>(['residential']);
+  const [condition, setCondition] = useState<PropertyCondition | ''>('');
   const [status, setStatus] = useState<PropertyStatus>('available');
   const [rentalType, setRentalType] = useState<RentalType>('long_term');
   const [price, setPrice] = useState('');
@@ -47,7 +53,8 @@ export function PropertyFormPage() {
   const [amenities, setAmenities] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
-  const [isPublished, setIsPublished] = useState(true);
+  const [isPublished, setIsPublished] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
@@ -57,7 +64,9 @@ export function PropertyFormPage() {
         const f = await propertyService.getPropertyById(id);
         if (f) {
           setTitle(f.title);
-          setType(f.type);
+          setTypes(typesOf(f) as PropertyType[]);
+          setUsages(usagesOf(f));
+          setCondition((f.property_condition as PropertyCondition) || '');
           setStatus(f.status);
           setRentalType(f.rental_type || 'long_term');
           setPrice(String(f.price));
@@ -76,7 +85,7 @@ export function PropertyFormPage() {
           setAmenities(f.amenities || []);
           setPhotos(f.photos || []);
           setVideos(f.videos || []);
-          setIsPublished(Boolean(f.published ?? f.is_published));
+          setIsPublished(Boolean(f.published));
         }
       } catch (err) {
         console.error('Error fetching property:', err);
@@ -90,22 +99,52 @@ export function PropertyFormPage() {
   const toggleAmenity = (item: string) =>
     setAmenities((a) => (a.includes(item) ? a.filter((x) => x !== item) : [...a, item]));
 
-  const handlePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const toggleType = (t: PropertyType, defaultUsage: UsageCategory) => {
+    setTypes((cur) => {
+      if (cur.includes(t)) return cur.filter((x) => x !== t);
+      return [...cur, t];
+    });
+    // Coche l'usage habituel du type choisi (sans jamais en retirer un).
+    setUsages((cur) => (cur.includes(defaultUsage) ? cur : [...cur, defaultUsage]));
+  };
+  const toggleUsage = (u: UsageCategory) =>
+    setUsages((cur) => (cur.includes(u) ? cur.filter((x) => x !== u) : [...cur, u]));
+
+  const uploadPhotos = async (list: File[]) => {
+    const images = list.filter((f) => f.type.startsWith('image/'));
+    if (images.length === 0) return;
     setUploading(true);
     setError('');
     try {
-      const urls: string[] = [];
-      for (const file of Array.from(files) as File[]) urls.push(await storageService.uploadPropertyPhoto(file));
-      setPhotos((p) => [...p, ...urls]);
-    } catch (err) {
-      console.error('Upload failed:', err);
-      setError('Erreur lors du chargement des photos');
+      // Plusieurs photos choisies d'un coup : envoi par lots de 3 en parallèle, ordre conservé.
+      const urls: string[] = new Array(images.length).fill('');
+      let failed = 0;
+      for (let i = 0; i < images.length; i += 3) {
+        await Promise.all(
+          images.slice(i, i + 3).map(async (file, k) => {
+            try { urls[i + k] = await storageService.uploadPropertyPhoto(file); } catch { failed++; }
+          })
+        );
+      }
+      const ok = urls.filter(Boolean);
+      setPhotos((p) => [...p, ...ok]);
+      if (failed) setError(`${failed} photo(s) n'ont pas pu être envoyées. Réessayez avec celles-ci.`);
     } finally {
       setUploading(false);
-      e.target.value = '';
     }
+  };
+
+  const handlePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []) as File[];
+    e.target.value = '';
+    await uploadPhotos(files);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    if (uploading) return;
+    await uploadPhotos(Array.from(e.dataTransfer.files) as File[]);
   };
 
   const handleVideos = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,6 +167,8 @@ export function PropertyFormPage() {
   const validateStep = (n: number): string => {
     if (n === 0) {
       if (!title.trim()) return "Indiquez le titre de l'annonce.";
+      if (types.length === 0) return 'Choisissez au moins un type de bien.';
+      if (usages.length === 0) return 'Choisissez au moins un usage.';
       if (!city.trim()) return 'Indiquez la ville.';
     }
     if (n === 1) {
@@ -143,7 +184,9 @@ export function PropertyFormPage() {
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
-  const save = async (asDraft: boolean) => {
+  /** publish : true = en ligne, false = brouillon (invisible du public). */
+  const save = async (publish: boolean) => {
+    const asDraft = !publish;
     for (let n = 0; n <= 1; n++) {
       const msg = validateStep(n);
       if (msg) {
@@ -156,10 +199,13 @@ export function PropertyFormPage() {
     try {
       const payload = {
         title: title.trim(),
-        type,
+        type: types[0],
+        types,
+        usage_categories: usages,
+        property_condition: condition || null,
         status,
         rental_type: rentalType,
-        usage_category: usageOf(type),
+        usage_category: usages[0],
         price: Number(price),
         charges_amount: chargesAmount ? Number(chargesAmount) : 0,
         lease_duration_months: leaseMonths ? Number(leaseMonths) : undefined,
@@ -178,11 +224,11 @@ export function PropertyFormPage() {
         videos,
         is_draft: asDraft,
         // Un brouillon n'est jamais visible sur le site public.
-        is_published: asDraft ? false : isPublished,
+        is_published: publish,
       };
       if (isEditing && id) await propertyService.updateProperty(id, payload);
       else await propertyService.createProperty(payload);
-      navigate('/dashboard/properties');
+      navigate(backPath);
     } catch (err: any) {
       console.error('Save failed:', err);
       setError(err.message || "Une erreur est survenue lors de l'enregistrement.");
@@ -201,7 +247,7 @@ export function PropertyFormPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate('/dashboard/properties')} aria-label="Retour" className="rounded p-1 text-slate-400 hover:text-slate-900">
+        <button onClick={() => navigate(backPath)} aria-label="Retour" className="rounded p-1 text-slate-400 hover:text-slate-900">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
@@ -238,7 +284,7 @@ export function PropertyFormPage() {
           onSubmit={(e) => {
             e.preventDefault();
             if (step < STEPS.length - 1) next();
-            else save(false);
+            else save(isPublished);
           }}
           className="space-y-5"
         >
@@ -247,25 +293,62 @@ export function PropertyFormPage() {
               <>
                 <Input label="Titre de l'annonce" required placeholder="ex. Appartement 3 pièces meublé à Cadjehoun" value={title} onChange={(e) => setTitle(e.target.value)} />
                 <div className="space-y-1.5">
-                  <span className={labelClass}>Type de bien</span>
-                  {USAGE_CATEGORIES.map((u) => (
-                    <div key={u.id}>
-                      <p className="mb-1 mt-2 text-[11px] font-semibold text-slate-500">{u.label}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {PROPERTY_TYPES.filter((t) => t.usage === u.id).map((t) => (
-                          <button
-                            key={t.type}
-                            type="button"
-                            aria-pressed={type === t.type}
-                            onClick={() => setType(t.type)}
-                            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${type === t.type ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
-                          >
-                            {t.type}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                  <span className={labelClass}>Type de bien <span className="font-normal normal-case text-slate-500">(un ou plusieurs)</span></span>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {PROPERTY_TYPES.map((t) => {
+                      const on = types.includes(t.type);
+                      return (
+                        <button
+                          key={t.type}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleType(t.type, t.usage)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50'}`}
+                        >
+                          {on && <Check className="mr-1 inline h-3 w-3" />}{t.type}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <span className={labelClass}>Usage <span className="font-normal normal-case text-slate-500">(un ou plusieurs)</span></span>
+                  <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+                    {USAGE_CATEGORIES.map((u) => {
+                      const on = usages.includes(u.id);
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleUsage(u.id)}
+                          className={`rounded-lg border px-3 py-2.5 text-center text-xs font-semibold transition-colors ${on ? 'border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50'}`}
+                        >
+                          {u.label}
+                          <span className="mt-0.5 block text-[10px] font-normal text-slate-500">{u.hint}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <span className={labelClass}>État du bien</span>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {PROPERTY_CONDITIONS.map((c) => {
+                      const on = condition === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setCondition(on ? '' : c.id)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50'}`}
+                        >
+                          {c.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
@@ -333,19 +416,28 @@ export function PropertyFormPage() {
 
             {step === 2 && (
               <>
-                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-6 text-center">
-                  <UploadCloud className="mb-2 h-8 w-8 text-slate-400" />
-                  <label className="cursor-pointer text-xs font-semibold text-brand-700 hover:underline">
-                    <span>{uploading ? 'Chargement en cours...' : 'Ajouter des photos'}</span>
-                    <input type="file" multiple accept="image/*" onChange={handlePhotos} disabled={uploading} className="sr-only" />
-                  </label>
-                  <p className="mt-1 text-[11px] text-slate-500">PNG, JPG, WebP. Compressées automatiquement.</p>
-                </div>
+                <label
+                  htmlFor="pf-photos"
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={handleDrop}
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors focus-within:ring-2 focus-within:ring-brand-600 ${dragging ? 'border-brand-600 bg-brand-50' : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'} ${uploading ? 'pointer-events-none opacity-70' : ''}`}
+                >
+                  <UploadCloud className="mb-2 h-9 w-9 text-brand-500" />
+                  <span className="text-sm font-semibold text-brand-700">{uploading ? 'Chargement en cours…' : 'Touchez ici pour ajouter vos photos'}</span>
+                  <span className="mt-1 text-[11px] text-slate-500">Sélectionnez toutes les photos voulues d'un seul coup dans votre galerie, ou glissez-les ici.</span>
+                  <span className="mt-0.5 text-[11px] text-slate-500">La première photo sert d'image de couverture. Compressées automatiquement.</span>
+                  <input id="pf-photos" type="file" multiple accept="image/*" onChange={handlePhotos} disabled={uploading} className="sr-only" />
+                </label>
+                {photos.length > 0 && (
+                  <p className="text-[11px] text-slate-500">{photos.length} photo(s). La première (« Couverture ») s'affiche en tête de l'annonce et dans les partages.</p>
+                )}
                 {photos.length > 0 && (
                   <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                     {photos.map((url, idx) => (
                       <div key={url.slice(-24) + idx} className="relative aspect-16/10 overflow-hidden rounded-lg border border-slate-200">
                         <img src={url} alt={`Photo ${idx + 1} du bien`} className="h-full w-full object-cover" />
+                        {idx === 0 && <span className="absolute left-1 top-1 rounded bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Couverture</span>}
                         <button type="button" onClick={() => setPhotos(photos.filter((_, i) => i !== idx))} aria-label={`Supprimer la photo ${idx + 1}`} className="absolute right-1 top-1 rounded-full bg-rose-600 p-1 text-white">
                           <X className="h-3 w-3" />
                         </button>
@@ -379,37 +471,52 @@ export function PropertyFormPage() {
               <>
                 <h2 className="text-sm font-semibold text-slate-900">Vérifiez puis publiez</h2>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                  <dt className="text-slate-500">Bien</dt><dd className="font-medium text-slate-900">{title || '-'} ({type})</dd>
+                  <dt className="text-slate-500">Bien</dt><dd className="font-medium text-slate-900">{title || '-'} ({types.join(', ')})</dd>
                   <dt className="text-slate-500">Lieu</dt><dd className="font-medium text-slate-900">{[neighborhood, city].filter(Boolean).join(', ')}</dd>
                   <dt className="text-slate-500">Loyer</dt><dd className="font-medium text-slate-900">{priceNum ? formatPrice(priceNum) : '-'}{chargesNum ? ` + ${formatPrice(chargesNum)} de charges` : ''}</dd>
                   <dt className="text-slate-500">Médias</dt><dd className="font-medium text-slate-900">{photos.length} photo(s), {videos.length} vidéo(s)</dd>
                 </dl>
-                <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div className={`flex items-start gap-3 rounded-lg border p-3 ${isPublished ? 'border-brand-200 bg-brand-50' : 'border-slate-200 bg-slate-50'}`}>
+                  {isPublished ? <Globe className="mt-0.5 h-4 w-4 text-brand-600" /> : <EyeOff className="mt-0.5 h-4 w-4 text-slate-500" />}
                   <div>
-                    <label htmlFor="pf-pub" className="text-xs font-semibold text-slate-900">Publier sur le site public Daheemo</label>
-                    <p className="text-[11px] text-slate-500">Le bien sera visible des visiteurs et pourra recevoir des demandes de visite et des candidatures.</p>
+                    <p className="text-xs font-semibold text-slate-900">{isPublished ? 'Cette annonce est en ligne' : 'Cette annonce est un brouillon'}</p>
+                    <p className="text-[11px] text-slate-600">
+                      {isPublished
+                        ? 'Elle est visible sur le site public. Vous pouvez la retirer à tout moment.'
+                        : "Elle n'est visible que de vous. Enregistrez-la tranquillement, puis publiez-la quand vous voulez, ou publiez-la tout de suite."}
+                    </p>
                   </div>
-                  <input id="pf-pub" type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-brand-600" />
                 </div>
               </>
             )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button type="button" variant="ghost" onClick={() => (step === 0 ? navigate('/dashboard/properties') : setStep(step - 1))}>
+            <Button type="button" variant="ghost" onClick={() => (step === 0 ? navigate(backPath) : setStep(step - 1))}>
               {step === 0 ? 'Annuler' : 'Précédent'}
             </Button>
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="outline" isLoading={loading} onClick={() => save(true)}>
-                Enregistrer comme brouillon
-              </Button>
+              {!isEditing && (
+                <Button type="button" variant="outline" isLoading={loading} onClick={() => save(false)}>
+                  Enregistrer en brouillon
+                </Button>
+              )}
               {step < STEPS.length - 1 ? (
                 <Button type="submit" variant="primary">
                   Suivant <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
+              ) : isEditing ? (
+                <>
+                  <Button type="button" variant="outline" isLoading={loading} onClick={() => save(isPublished)}>
+                    Enregistrer
+                  </Button>
+                  <Button type="button" variant="primary" isLoading={loading} onClick={() => save(!isPublished)}>
+                    {isPublished ? 'Retirer du site (brouillon)' : 'Publier maintenant'}
+                  </Button>
+                </>
               ) : (
-                <Button type="submit" variant="primary" isLoading={loading}>
-                  {isEditing ? 'Mettre à jour' : isPublished ? 'Publier le bien' : 'Enregistrer le bien'}
+                <Button type="button" variant="primary" isLoading={loading} onClick={() => save(true)}>
+                  Publier maintenant
                 </Button>
               )}
             </div>
@@ -431,7 +538,7 @@ export function PropertyFormPage() {
               )}
             </div>
             <div className="space-y-2 p-4">
-              <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{type}</span>
+              <div className="flex flex-wrap gap-1">{types.map((t) => <span key={t} className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{t}</span>)}</div>
               <h3 className="text-sm font-semibold text-ink">{title || "Titre de l'annonce"}</h3>
               <p className="flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" />{[neighborhood, city].filter(Boolean).join(', ') || 'Lieu'}</p>
               <p className="text-base font-bold text-brand-700">

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { typesOf } from '../../lib/catalog';
 import type { Property } from '../../types';
 import { useGeo } from '../../contexts/GeoContext';
 import { MapPin, Bed, Bath, Maximize2, Building, ShieldCheck, Check } from 'lucide-react';
@@ -61,7 +62,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
         {/* Badges on image */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <Badge variant="default" className="bg-white/95 text-slate-900 font-bold text-[11px] shadow-2xs">
-            {property.type}
+            {typesOf(property).join(' · ')}
           </Badge>
           {isVerified && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white shadow-xs">

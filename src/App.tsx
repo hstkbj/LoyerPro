@@ -49,6 +49,8 @@ const ServicesPage = lazy(() => import('./pages/public/ServicesPage').then((m) =
 const SuperAdminDocumentTypesPage = lazy(() => import('./pages/superadmin/SuperAdminDocumentTypesPage').then((m) => ({ default: m.SuperAdminDocumentTypesPage })));
 const SuperAdminCommissionsPage = lazy(() => import('./pages/superadmin/SuperAdminCommissionsPage').then((m) => ({ default: m.SuperAdminCommissionsPage })));
 const SuperAdminLeadsPage = lazy(() => import('./pages/superadmin/SuperAdminLeadsPage').then((m) => ({ default: m.SuperAdminLeadsPage })));
+const SuperAdminGestionPage = lazy(() => import('./pages/superadmin/SuperAdminGestionPage').then((m) => ({ default: m.SuperAdminGestionPage })));
+const SuperAdminGestionPropertyPage = lazy(() => import('./pages/superadmin/SuperAdminGestionPropertyPage').then((m) => ({ default: m.SuperAdminGestionPropertyPage })));
 const SuperAdminIntegrationsPage = lazy(() => import('./pages/superadmin/SuperAdminIntegrationsPage').then((m) => ({ default: m.SuperAdminIntegrationsPage })));
 const SuperAdminCommunicationsPage = lazy(() => import('./pages/superadmin/SuperAdminCommunicationsPage').then((m) => ({ default: m.SuperAdminCommunicationsPage })));
 const SuperAdminDataPage = lazy(() => import('./pages/superadmin/SuperAdminDataPage').then((m) => ({ default: m.SuperAdminDataPage })));
@@ -223,6 +225,9 @@ export default function App() {
           <Route path="/superadmin/documents" element={<ProtectedAdminRoute><SuperAdminDocumentTypesPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/commissions" element={<ProtectedAdminRoute><SuperAdminCommissionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/gestion" element={<ProtectedAdminRoute><SuperAdminGestionPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/gestion/:id" element={<ProtectedAdminRoute><SuperAdminGestionPropertyPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/gestion/:id/edit" element={<ProtectedAdminRoute><PropertyFormPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/analytics" element={<ProtectedAdminRoute><SuperAdminAnalyticsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/integrations" element={<ProtectedAdminRoute><SuperAdminIntegrationsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/communications" element={<ProtectedAdminRoute><SuperAdminCommunicationsPage /></ProtectedAdminRoute>} />

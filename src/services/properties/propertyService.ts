@@ -1,4 +1,4 @@
-import { usageOf } from '../../lib/catalog';
+import { usagesOf, typesOf } from '../../lib/catalog';
 import { getSupabase } from '../supabase/client';
 import type { Property } from '../../types';
 
@@ -41,7 +41,11 @@ function saveLocalProperties(items: Property[]) {
  */
 function toDbRow(property: Record<string, any>): Record<string, any> {
   const { is_published, ...rest } = property;
-  const published = property.published ?? is_published ?? true;
+  // Sans indication, un bien n'est PAS publié : il faut le décider explicitement.
+  const published = property.published ?? is_published ?? false;
+  // `type` / `usage_category` gardent le premier choix (compatibilité filtres et exports).
+  if (Array.isArray(rest.types) && rest.types.length > 0) rest.type = rest.types[0];
+  if (Array.isArray(rest.usage_categories) && rest.usage_categories.length > 0) rest.usage_category = rest.usage_categories[0];
   return { ...rest, published };
 }
 
@@ -51,7 +55,7 @@ type ExtraFilters = { usage?: string; rooms?: number; amenities?: string[] };
 function applyExtraFilters(items: Property[], f?: ExtraFilters): Property[] {
   if (!f) return items;
   let r = items;
-  if (f.usage) r = r.filter(p => (p.usage_category ?? usageOf(p.type)) === f.usage);
+  if (f.usage) r = r.filter(p => usagesOf(p).includes(f.usage as any));
   if (f.rooms) r = r.filter(p => (p.rooms ?? p.bedrooms ?? 0) >= f.rooms!);
   if (f.amenities && f.amenities.length > 0) {
     r = r.filter(p => f.amenities!.every(a => (p.amenities || []).some(x => x.toLowerCase() === a.toLowerCase())));
@@ -63,7 +67,6 @@ function applyClientFilters(items: Property[], filters?: {
   country?: string;
   city?: string;
   type?: string;
-  roomCategory?: string;
   minPrice?: number;
   maxPrice?: number;
   bedrooms?: number;
@@ -85,10 +88,7 @@ function applyClientFilters(items: Property[], filters?: {
     results = results.filter(p => p.city?.toLowerCase() === filters.city!.toLowerCase());
   }
   if (filters.type) {
-    results = results.filter(p => p.type?.toLowerCase() === filters.type!.toLowerCase());
-  }
-  if (filters.roomCategory) {
-    results = results.filter(p => p.room_category === filters.roomCategory);
+    results = results.filter(p => typesOf(p).some(t => t.toLowerCase() === filters.type!.toLowerCase()));
   }
   if (filters.chargesIncludedOnly) {
     results = results.filter(p => p.charges_included);
@@ -125,6 +125,7 @@ function applyClientFilters(items: Property[], filters?: {
 const MIGRATION_0007_COLUMNS = [
   'rooms', 'charges_amount', 'lease_duration_months', 'rental_type',
   'available_from', 'usage_category', 'videos', 'is_draft',
+  'types', 'usage_categories', 'property_condition',
 ];
 
 function isMissingColumnError(message?: string): boolean {
@@ -155,7 +156,7 @@ export const propertyService = {
         if (filters?.city && filters.city !== 'Toutes les villes') {
           query = query.eq('city', filters.city);
         }
-        if (filters?.type) query = query.eq('type', filters.type);
+        if (filters?.type) query = query.contains('types', [filters.type]);
         if (filters?.minPrice) query = query.gte('price', filters.minPrice);
         if (filters?.maxPrice) query = query.lte('price', filters.maxPrice);
         if (filters?.bedrooms) query = query.gte('bedrooms', filters.bedrooms);
@@ -303,7 +304,7 @@ export const propertyService = {
       const slug = property.slug || property.title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Math.random().toString(36).substring(2, 6);
 
       const payload = toDbRow({
-        type: 'Chambre seule',
+        type: 'Entrée coucher',
         bedrooms: 1,
         bathrooms: 1,
         surface: 20,
@@ -343,7 +344,7 @@ export const propertyService = {
     const { is_published, ...rest } = property as any;
     const isPub = property.published ?? is_published ?? true;
     const newProperty: Property = {
-      type: 'Chambre seule',
+      type: 'Entrée coucher',
       bedrooms: 1,
       bathrooms: 1,
       surface: 20,

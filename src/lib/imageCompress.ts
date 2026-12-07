@@ -7,6 +7,8 @@ export interface CompressOptions {
   maxSize?: number;
   /** Qualité 0-1 (par défaut 0.82). */
   quality?: number;
+  /** webp (par défaut) ou jpeg : JPEG est lu partout, y compris par les aperçus Facebook et WhatsApp. */
+  format?: 'webp' | 'jpeg';
 }
 
 const COMPRESSIBLE = /^image\/(jpeg|jpg|png|webp|heic|heif)$/i;
@@ -35,7 +37,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number):
  * Retourne un fichier compressé, ou le fichier d'origine si la compression
  * échoue ou n'apporte aucun gain (on ne dégrade jamais un fichier déjà léger).
  */
-export async function compressImage(file: File, { maxSize = 1600, quality = 0.82 }: CompressOptions = {}): Promise<File> {
+export async function compressImage(file: File, { maxSize = 1600, quality = 0.82, format = 'webp' }: CompressOptions = {}): Promise<File> {
   if (typeof document === 'undefined' || !COMPRESSIBLE.test(file.type)) return file;
 
   try {
@@ -49,13 +51,19 @@ export async function compressImage(file: File, { maxSize = 1600, quality = 0.82
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return file;
+    if (format === 'jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
     ctx.drawImage(img, 0, 0, width, height);
 
-    const blob = await canvasToBlob(canvas, 'image/webp', quality);
-    if (!blob || blob.size >= file.size) return file;
+    const mime = format === 'jpeg' ? 'image/jpeg' : 'image/webp';
+    const ext = format === 'jpeg' ? 'jpg' : 'webp';
+    const blob = await canvasToBlob(canvas, mime, quality);
+    if (!blob || (blob.size >= file.size && /^image\/jpe?g$/i.test(file.type))) return file;
 
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
-    return new File([blob], `${baseName}.webp`, { type: 'image/webp', lastModified: Date.now() });
+    return new File([blob], `${baseName}.${ext}`, { type: mime, lastModified: Date.now() });
   } catch {
     return file;
   }

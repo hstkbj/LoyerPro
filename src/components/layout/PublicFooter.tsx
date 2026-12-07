@@ -30,8 +30,7 @@ export function PublicFooter() {
           <nav aria-label="Locataires">
             <h2 className="mb-4 font-sans text-xs font-semibold uppercase tracking-wider text-white">Locataires</h2>
             <ul className="space-y-2.5">
-              <li><Link to="/properties?roomCategory=chambre_seule" className={linkClass}>Chambres meublées</Link></li>
-              <li><Link to="/properties?roomCategory=colocation" className={linkClass}>Colocations</Link></li>
+              <li><Link to="/properties?type=Entr%C3%A9e%20coucher" className={linkClass}>Entrées coucher</Link></li>
               <li><Link to="/properties?type=Studio" className={linkClass}>Studios</Link></li>
               <li><Link to="/properties?type=Appartement" className={linkClass}>Appartements et villas</Link></li>
               <li><Link to="/properties?verifiedOnly=true" className={linkClass}>Bailleurs vérifiés</Link></li>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getSupabase } from '../../services/supabase/client';
 import type { UserProfile, VerificationDocument } from '../../types';
 import { Badge } from '../../components/ui/Badge';
@@ -25,7 +26,11 @@ export function SuperAdminUsersPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'verified' | 'unverified'>('all');
+  const [searchParams] = useSearchParams();
+  const initialFilter = searchParams.get('filter');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'verified' | 'unverified'>(
+    initialFilter === 'pending' || initialFilter === 'verified' || initialFilter === 'unverified' ? initialFilter : 'all'
+  );
   const [selectedDocUser, setSelectedDocUser] = useState<UserProfile | null>(null);
 
   const loadUsers = async () => {
