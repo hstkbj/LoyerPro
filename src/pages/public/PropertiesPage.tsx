@@ -381,42 +381,6 @@ export function PropertiesPage() {
                     })}
                   </div>
                 </fieldset>
-                <fieldset className="min-w-0 border-t border-slate-100 pt-4">
-                  <legend className="mb-2 text-xs font-semibold text-slate-700">Type de logement</legend>
-                  <div
-                    role="group"
-                    aria-label="Type de logement"
-                    className="-mx-1 flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin] lg:flex-wrap lg:overflow-visible"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={type === ''}
-                      onClick={() => setType('')}
-                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        type === ''
-                          ? 'border-brand-600 bg-brand-600 text-white'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
-                      }`}
-                    >
-                      Tous
-                    </button>
-                    {PROPERTY_TYPES.map((propertyType) => (
-                      <button
-                        key={propertyType.type}
-                        type="button"
-                        aria-pressed={type === propertyType.type}
-                        onClick={() => setType(type === propertyType.type ? '' : propertyType.type)}
-                        className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          type === propertyType.type
-                            ? 'border-brand-600 bg-brand-600 text-white'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
-                        }`}
-                      >
-                        {propertyType.type}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
                 <Button type="submit" variant="primary" size="md" className="w-full lg:hidden">
                   Afficher {properties.length} logement{properties.length > 1 ? 's' : ''}
                 </Button>
@@ -426,6 +390,43 @@ export function PropertiesPage() {
         </div>
 
         <section aria-label="Résultats des logements" className="min-w-0 space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-xs font-semibold text-slate-700">Type de logement</h2>
+            <div
+              role="group"
+              aria-label="Type de logement"
+              className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]"
+            >
+              <button
+                type="button"
+                aria-pressed={type === ''}
+                onClick={() => setType('')}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  type === ''
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
+                }`}
+              >
+                Tous
+              </button>
+              {PROPERTY_TYPES.map((propertyType) => (
+                <button
+                  key={propertyType.type}
+                  type="button"
+                  aria-pressed={type === propertyType.type}
+                  onClick={() => setType(type === propertyType.type ? '' : propertyType.type)}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    type === propertyType.type
+                      ? 'border-brand-600 bg-brand-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
+                  }`}
+                >
+                  {propertyType.type}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600" aria-live="polite">
               <span className="font-bold text-slate-900">{properties.length}</span> logement{properties.length > 1 ? 's' : ''} disponible{properties.length > 1 ? 's' : ''}
