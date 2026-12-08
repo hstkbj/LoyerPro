@@ -17,13 +17,18 @@ import {
   ShieldCheck,
   Bed,
   Bath,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+
+const PAGE_SIZE = 15;
 
 export function PropertiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentCurrency } = useGeo();
 
   const [properties, setProperties] = useState<Property[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [allNeighborhoods, setAllNeighborhoods] = useState<{ city: string; neighborhood: string }[]>([]);
 
@@ -59,6 +64,7 @@ export function PropertiesPage() {
 
   const fetchProperties = async () => {
     setLoading(true);
+    setCurrentPage(1);
     try {
       const list = await propertyService.getPublishedProperties({
         search: search.trim() || undefined,
@@ -93,6 +99,21 @@ export function PropertiesPage() {
   useEffect(() => {
     fetchProperties();
   }, [city, neighborhood, newBuildOnly, type, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
+
+  const totalPages = Math.ceil(properties.length / PAGE_SIZE);
+  const firstVisibleIndex = (currentPage - 1) * PAGE_SIZE;
+  const visibleProperties = properties.slice(firstVisibleIndex, firstVisibleIndex + PAGE_SIZE);
+  const pageItems: Array<number | 'start-ellipsis' | 'end-ellipsis'> = [];
+
+  if (totalPages <= 7) {
+    for (let page = 1; page <= totalPages; page += 1) pageItems.push(page);
+  } else if (currentPage <= 4) {
+    pageItems.push(1, 2, 3, 4, 5, 'end-ellipsis', totalPages);
+  } else if (currentPage >= totalPages - 3) {
+    pageItems.push(1, 'start-ellipsis', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+  } else {
+    pageItems.push(1, 'start-ellipsis', currentPage - 1, currentPage, currentPage + 1, 'end-ellipsis', totalPages);
+  }
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -332,7 +353,7 @@ export function PropertiesPage() {
         </div>
       ) : properties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {properties.map((property) => (
+          {visibleProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>
@@ -344,6 +365,60 @@ export function PropertiesPage() {
           actionLabel="Réinitialiser les filtres"
           onAction={handleResetFilters}
         />
+      )}
+
+      {!loading && properties.length > 0 && (
+        <div className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-center text-sm text-slate-500 sm:text-left" aria-live="polite">
+            Affichage de {firstVisibleIndex + 1} à {Math.min(firstVisibleIndex + PAGE_SIZE, properties.length)} sur {properties.length} logement{properties.length > 1 ? 's' : ''}
+          </p>
+          {totalPages > 1 && (
+            <nav aria-label="Pagination des logements" className="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={currentPage === 1}
+                aria-label="Page précédente"
+                className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Précédent</span>
+              </button>
+              {pageItems.map((item) => (
+                typeof item === 'number' ? (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setCurrentPage(item)}
+                    aria-label={`Page ${item}`}
+                    aria-current={currentPage === item ? 'page' : undefined}
+                    className={`h-9 min-w-9 rounded-md border px-2 text-sm font-semibold transition ${
+                      currentPage === item
+                        ? 'border-brand-600 bg-brand-600 text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ) : (
+                  <span key={item} aria-hidden="true" className="px-1 text-slate-400">
+                    ...
+                  </span>
+                )
+              ))}
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                disabled={currentPage === totalPages}
+                aria-label="Page suivante"
+                className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span className="hidden sm:inline">Suivant</span>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </nav>
+          )}
+        </div>
       )}
 
     </div>
