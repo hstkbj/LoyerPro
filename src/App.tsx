@@ -9,6 +9,7 @@ import { PublicNavbar } from './components/layout/PublicNavbar';
 import { PublicFooter } from './components/layout/PublicFooter';
 import { OwnerLayout } from './components/layout/OwnerLayout';
 import { SuperAdminLayout } from './components/layout/SuperAdminLayout';
+import { ManagerLayout } from './components/layout/ManagerLayout';
 import { CookieBanner } from './components/layout/CookieBanner';
 import { VercelInsights } from './components/analytics/VercelInsights';
 
@@ -51,6 +52,9 @@ const SuperAdminCommissionsPage = lazy(() => import('./pages/superadmin/SuperAdm
 const SuperAdminLeadsPage = lazy(() => import('./pages/superadmin/SuperAdminLeadsPage').then((m) => ({ default: m.SuperAdminLeadsPage })));
 const SuperAdminGestionPage = lazy(() => import('./pages/superadmin/SuperAdminGestionPage').then((m) => ({ default: m.SuperAdminGestionPage })));
 const SuperAdminGestionPropertyPage = lazy(() => import('./pages/superadmin/SuperAdminGestionPropertyPage').then((m) => ({ default: m.SuperAdminGestionPropertyPage })));
+const SuperAdminManagersPage = lazy(() => import('./pages/superadmin/SuperAdminManagersPage').then((m) => ({ default: m.SuperAdminManagersPage })));
+const ManagerTenantsPage = lazy(() => import('./pages/gestion/ManagerTenantsPage').then((m) => ({ default: m.ManagerTenantsPage })));
+const NotificationsPage = lazy(() => import('./pages/gestion/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const SuperAdminIntegrationsPage = lazy(() => import('./pages/superadmin/SuperAdminIntegrationsPage').then((m) => ({ default: m.SuperAdminIntegrationsPage })));
 const SuperAdminCommunicationsPage = lazy(() => import('./pages/superadmin/SuperAdminCommunicationsPage').then((m) => ({ default: m.SuperAdminCommunicationsPage })));
 const SuperAdminDataPage = lazy(() => import('./pages/superadmin/SuperAdminDataPage').then((m) => ({ default: m.SuperAdminDataPage })));
@@ -114,7 +118,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 
 // Protected Route wrapper for Owner/Dashboard
 function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
-  const { user, isSuperAdmin, loading, isSupabaseConfigured } = useAuth();
+  const { user, isSuperAdmin, isManager, loading, isSupabaseConfigured } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -136,12 +140,35 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/superadmin/dashboard" replace />;
   }
 
+  // Le gestionnaire (équipe Daheemo Gestion) a son propre espace, distinct du superadmin.
+  if (isManager) {
+    return <Navigate to="/gestion" replace />;
+  }
+
   return <OwnerLayout>{children}</OwnerLayout>;
+}
+
+// Protected Route wrapper for Gestionnaire
+function ProtectedManagerRoute({ children }: { children: React.ReactNode }) {
+  const { user, isSuperAdmin, isManager, loading, isSupabaseConfigured } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-xs text-slate-500 font-medium">Chargement de votre session...</div>
+      </div>
+    );
+  }
+  if (isSupabaseConfigured && !user) return <Navigate to="/login" replace />;
+  if (isSuperAdmin) return <Navigate to="/superadmin/gestion" replace />;
+  if (isSupabaseConfigured && !isManager) return <Navigate to="/dashboard" replace />;
+
+  return <ManagerLayout>{children}</ManagerLayout>;
 }
 
 // Protected Route wrapper for SuperAdmin
 function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
-  const { user, isSuperAdmin, loading, isSupabaseConfigured } = useAuth();
+  const { user, isSuperAdmin, isManager, loading, isSupabaseConfigured } = useAuth();
 
   if (loading) {
     return (
@@ -156,7 +183,7 @@ function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (isSupabaseConfigured && !isSuperAdmin) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={isManager ? '/gestion' : '/dashboard'} replace />;
   }
 
   return <SuperAdminLayout>{children}</SuperAdminLayout>;
@@ -226,8 +253,19 @@ export default function App() {
           <Route path="/superadmin/commissions" element={<ProtectedAdminRoute><SuperAdminCommissionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/gestion" element={<ProtectedAdminRoute><SuperAdminGestionPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/gestionnaires" element={<ProtectedAdminRoute><SuperAdminManagersPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/gestion/properties/create" element={<ProtectedAdminRoute><PropertyFormPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/gestion/:id" element={<ProtectedAdminRoute><SuperAdminGestionPropertyPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/gestion/:id/edit" element={<ProtectedAdminRoute><PropertyFormPage /></ProtectedAdminRoute>} />
+          {/* Espace Gestionnaire */}
+          <Route path="/gestion" element={<ProtectedManagerRoute><SuperAdminGestionPage mode="manager" /></ProtectedManagerRoute>} />
+          <Route path="/gestion/properties/create" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/tenants" element={<ProtectedManagerRoute><ManagerTenantsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/owners" element={<ProtectedManagerRoute><SuperAdminUsersPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/documents" element={<ProtectedManagerRoute><SuperAdminDocumentTypesPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/notifications" element={<ProtectedManagerRoute><NotificationsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/:id" element={<ProtectedManagerRoute><SuperAdminGestionPropertyPage mode="manager" /></ProtectedManagerRoute>} />
+          <Route path="/gestion/:id/edit" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
           <Route path="/superadmin/analytics" element={<ProtectedAdminRoute><SuperAdminAnalyticsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/integrations" element={<ProtectedAdminRoute><SuperAdminIntegrationsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/communications" element={<ProtectedAdminRoute><SuperAdminCommunicationsPage /></ProtectedAdminRoute>} />

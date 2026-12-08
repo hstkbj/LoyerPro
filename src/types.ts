@@ -1,4 +1,4 @@
-export type UserRole = 'owner' | 'agency' | 'superadmin';
+export type UserRole = 'owner' | 'agency' | 'superadmin' | 'gestionnaire';
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
@@ -99,8 +99,14 @@ export interface Property {
   property_condition?: PropertyCondition;
   is_draft?: boolean;
   management_mode?: "pilot" | "managed";
+  manager_id?: string | null;
   // Room-specific & tenant rental details
-  deposit_months?: number; // Ex: 1 ou 2 mois de caution
+  deposit_months?: number | null; // caution en mois
+  advance_months?: number | null; // avance en mois
+  commission_months?: number | null; // commission en mois
+  utilities_deposit?: number | null; // caution eau & électricité (montant)
+  living_rooms?: number | null; // salons
+  special_usage?: string | null; // précision de l'usage spécial (ex. église)
   charges_included?: boolean;
   utilities_included?: string[]; // e.g. ['Eau', 'Électricité', 'Wi-Fi haut débit', 'Ménage', 'Gardiennage']
   bathroom_type?: 'private' | 'shared';

@@ -45,7 +45,7 @@ export function ShareProperty({ title, summary, path }: ShareProps) {
   const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer,width=640,height=600');
 
   const whatsapp = () => open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`);
-  const facebook = () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`);
+  const facebook = () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(title)}`);
 
   // Instagram n'offre pas de lien de partage web : sur mobile on ouvre le menu de partage du
   // téléphone (Instagram y figure), sinon on copie le lien à coller dans une story, un message ou la bio.

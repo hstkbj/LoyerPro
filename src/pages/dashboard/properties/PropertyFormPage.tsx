@@ -3,11 +3,13 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
 import { storageService } from '../../../services/storage/storageService';
 import { Input } from '../../../components/ui/Input';
+import { MoneyInput } from '../../../components/ui/MoneyInput';
+import { getSupabase } from '../../../services/supabase/client';
 import { Button } from '../../../components/ui/Button';
 import { PROPERTY_TYPES, USAGE_CATEGORIES, PROPERTY_CONDITIONS, AMENITIES, typesOf, usagesOf } from '../../../lib/catalog';
 import { useGeo } from '../../../contexts/GeoContext';
 import type { PropertyType, PropertyStatus, RentalType, UsageCategory, PropertyCondition } from '../../../types';
-import { ArrowLeft, ArrowRight, UploadCloud, X, Check, Building, MapPin, Video, Globe, EyeOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, UploadCloud, X, Check, Building, MapPin, Video, Globe, EyeOff, Star } from 'lucide-react';
 
 const STEPS = ['Bien', 'Détails', 'Photos', 'Publication'] as const;
 const CITIES = ['Cotonou', 'Abomey-Calavi', 'Porto-Novo', 'Ouidah', 'Parakou', 'Bohicon', 'Autre'];
@@ -21,8 +23,11 @@ export function PropertyFormPage() {
   const location = useLocation();
   // Le même formulaire sert à l'équipe Daheemo pour les biens confiés en Gestion.
   const fromAdmin = location.pathname.startsWith('/superadmin');
+  const fromManager = location.pathname.startsWith('/gestion');
+  const fromStaff = fromAdmin || fromManager;
   const { id } = useParams<{ id: string }>();
-  const backPath = fromAdmin && id ? `/superadmin/gestion/${id}` : '/dashboard/properties';
+  const staffBase = fromManager ? '/gestion' : '/superadmin/gestion';
+  const backPath = fromStaff ? (id ? `${staffBase}/${id}` : staffBase) : '/dashboard/properties';
   const isEditing = Boolean(id);
   const { formatPrice } = useGeo();
 
@@ -45,11 +50,19 @@ export function PropertyFormPage() {
   const [neighborhood, setNeighborhood] = useState('');
   const [address, setAddress] = useState('');
   const [rooms, setRooms] = useState('');
-  const [bedrooms, setBedrooms] = useState('2');
-  const [bathrooms, setBathrooms] = useState('1');
+  const [bedrooms, setBedrooms] = useState('');
+  const [livingRooms, setLivingRooms] = useState('');
+  const [bathrooms, setBathrooms] = useState('');
   const [surface, setSurface] = useState('');
   const [description, setDescription] = useState('');
-  const [conditions, setConditions] = useState("3 mois de caution + 3 mois d'avance");
+  const [conditions, setConditions] = useState('');
+  const [depositMonths, setDepositMonths] = useState('');
+  const [advanceMonths, setAdvanceMonths] = useState('');
+  const [commissionMonths, setCommissionMonths] = useState('');
+  const [utilitiesDeposit, setUtilitiesDeposit] = useState('');
+  const [specialUsage, setSpecialUsage] = useState('');
+  const [ownerId, setOwnerId] = useState('');
+  const [owners, setOwners] = useState<{ id: string; full_name: string; phone?: string }[]>([]);
   const [amenities, setAmenities] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
@@ -69,16 +82,22 @@ export function PropertyFormPage() {
           setCondition((f.property_condition as PropertyCondition) || '');
           setStatus(f.status);
           setRentalType(f.rental_type || 'long_term');
-          setPrice(String(f.price));
-          setChargesAmount(f.charges_amount ? String(f.charges_amount) : '');
+          setPrice(String(Math.round(f.price)));
+          setChargesAmount(f.charges_amount ? String(Math.round(f.charges_amount)) : '');
           setLeaseMonths(f.lease_duration_months ? String(f.lease_duration_months) : '');
           setAvailableFrom(f.available_from || '');
           setCity(f.city);
           setNeighborhood(f.neighborhood || '');
           setAddress(f.address || '');
           setRooms(f.rooms ? String(f.rooms) : '');
-          setBedrooms(String(f.bedrooms));
-          setBathrooms(String(f.bathrooms));
+          setBedrooms(f.bedrooms ? String(f.bedrooms) : '');
+          setLivingRooms(f.living_rooms ? String(f.living_rooms) : '');
+          setBathrooms(f.bathrooms ? String(f.bathrooms) : '');
+          setDepositMonths(f.deposit_months ? String(f.deposit_months) : '');
+          setAdvanceMonths(f.advance_months ? String(f.advance_months) : '');
+          setCommissionMonths(f.commission_months ? String(f.commission_months) : '');
+          setUtilitiesDeposit(f.utilities_deposit ? String(f.utilities_deposit) : '');
+          setSpecialUsage(f.special_usage || '');
           setSurface(f.surface ? String(f.surface) : '');
           setDescription(f.description || '');
           setConditions(f.conditions || '');
@@ -95,6 +114,71 @@ export function PropertyFormPage() {
     }
     loadExisting();
   }, [id]);
+
+  // Équipe Daheemo : choix du propriétaire du bien à la création.
+  useEffect(() => {
+    if (!fromStaff || isEditing) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    supabase.from('profiles').select('id, full_name, phone').in('role', ['owner', 'agency']).order('full_name')
+      .then(({ data }) => setOwners((data || []) as any));
+  }, [fromStaff, isEditing]);
+
+  // Brouillon local (nouvelle annonce) : rien n'est perdu en revenant en arrière ou en rechargeant la page.
+  const DRAFT_KEY = 'daheemo_property_form_draft';
+  const draftReady = React.useRef(false);
+  useEffect(() => {
+    if (isEditing) { draftReady.current = true; return; }
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.title !== undefined) setTitle(d.title);
+        if (d.types) setTypes(d.types);
+        if (d.usages) setUsages(d.usages);
+        if (d.condition !== undefined) setCondition(d.condition);
+        if (d.status) setStatus(d.status);
+        if (d.rentalType) setRentalType(d.rentalType);
+        if (d.price !== undefined) setPrice(d.price);
+        if (d.chargesAmount !== undefined) setChargesAmount(d.chargesAmount);
+        if (d.leaseMonths !== undefined) setLeaseMonths(d.leaseMonths);
+        if (d.availableFrom !== undefined) setAvailableFrom(d.availableFrom);
+        if (d.city) setCity(d.city);
+        if (d.neighborhood !== undefined) setNeighborhood(d.neighborhood);
+        if (d.address !== undefined) setAddress(d.address);
+        if (d.rooms !== undefined) setRooms(d.rooms);
+        if (d.bedrooms !== undefined) setBedrooms(d.bedrooms);
+        if (d.livingRooms !== undefined) setLivingRooms(d.livingRooms);
+        if (d.bathrooms !== undefined) setBathrooms(d.bathrooms);
+        if (d.surface !== undefined) setSurface(d.surface);
+        if (d.description !== undefined) setDescription(d.description);
+        if (d.conditions !== undefined) setConditions(d.conditions);
+        if (d.depositMonths !== undefined) setDepositMonths(d.depositMonths);
+        if (d.advanceMonths !== undefined) setAdvanceMonths(d.advanceMonths);
+        if (d.commissionMonths !== undefined) setCommissionMonths(d.commissionMonths);
+        if (d.utilitiesDeposit !== undefined) setUtilitiesDeposit(d.utilitiesDeposit);
+        if (d.specialUsage !== undefined) setSpecialUsage(d.specialUsage);
+        if (d.amenities) setAmenities(d.amenities);
+        if (d.photos) setPhotos(d.photos);
+        if (d.videos) setVideos(d.videos);
+        if (d.ownerId) setOwnerId(d.ownerId);
+        if (typeof d.step === 'number') setStep(d.step);
+      }
+    } catch { /* stockage indisponible : on continue sans brouillon local */ }
+    draftReady.current = true;
+  }, [isEditing]);
+  useEffect(() => {
+    if (isEditing || !draftReady.current) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        step, title, types, usages, condition, status, rentalType, price, chargesAmount, leaseMonths, availableFrom, city,
+        neighborhood, address, rooms, bedrooms, livingRooms, bathrooms, surface, description, conditions, depositMonths,
+        advanceMonths, commissionMonths, utilitiesDeposit, specialUsage, amenities, photos, videos, ownerId,
+      }));
+    } catch { /* quota atteint : ignoré */ }
+  });
+
+  const makeCover = (idx: number) => setPhotos((p) => [p[idx], ...p.filter((_, i) => i !== idx)]);
 
   const toggleAmenity = (item: string) =>
     setAmenities((a) => (a.includes(item) ? a.filter((x) => x !== item) : [...a, item]));
@@ -170,6 +254,7 @@ export function PropertyFormPage() {
       if (types.length === 0) return 'Choisissez au moins un type de bien.';
       if (usages.length === 0) return 'Choisissez au moins un usage.';
       if (!city.trim()) return 'Indiquez la ville.';
+      if (fromStaff && !isEditing && !ownerId) return 'Choisissez le propriétaire de ce bien.';
     }
     if (n === 1) {
       if (!price || Number(price) <= 0) return 'Indiquez un loyer supérieur à 0.';
@@ -215,7 +300,13 @@ export function PropertyFormPage() {
         address: address.trim() || undefined,
         rooms: rooms ? Number(rooms) : undefined,
         bedrooms: Number(bedrooms) || 0,
+        living_rooms: livingRooms ? Number(livingRooms) : null,
         bathrooms: Number(bathrooms) || 0,
+        deposit_months: depositMonths ? Number(depositMonths) : null,
+        advance_months: advanceMonths ? Number(advanceMonths) : null,
+        commission_months: commissionMonths ? Number(commissionMonths) : null,
+        utilities_deposit: utilitiesDeposit ? Number(utilitiesDeposit) : null,
+        special_usage: usages.includes('special') && specialUsage.trim() ? specialUsage.trim() : null,
         surface: surface ? Number(surface) : undefined,
         description: description.trim() || undefined,
         conditions: conditions.trim() || undefined,
@@ -227,7 +318,11 @@ export function PropertyFormPage() {
         is_published: publish,
       };
       if (isEditing && id) await propertyService.updateProperty(id, payload);
-      else await propertyService.createProperty(payload);
+      else {
+        // Équipe Daheemo : le bien est créé au nom du propriétaire choisi, en gestion confiée.
+        await propertyService.createProperty(fromStaff ? { ...payload, user_id: ownerId, management_mode: 'managed' } as any : payload);
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
+      }
       navigate(backPath);
     } catch (err: any) {
       console.error('Save failed:', err);
@@ -284,13 +379,22 @@ export function PropertyFormPage() {
           onSubmit={(e) => {
             e.preventDefault();
             if (step < STEPS.length - 1) next();
-            else save(isPublished);
+            else if (isEditing) save(isPublished);
           }}
           className="space-y-5"
         >
           <div className="space-y-4 rounded-md border border-slate-200 bg-white p-5 shadow-xs">
             {step === 0 && (
               <>
+                {fromStaff && !isEditing && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="pf-owner" className={labelClass}>Propriétaire du bien <span className="text-rose-500">*</span></label>
+                    <select id="pf-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={selectClass}>
+                      <option value="">Choisir le propriétaire…</option>
+                      {owners.map((o) => <option key={o.id} value={o.id}>{o.full_name}{o.phone ? ` — ${o.phone}` : ''}</option>)}
+                    </select>
+                  </div>
+                )}
                 <Input label="Titre de l'annonce" required placeholder="ex. Appartement 3 pièces meublé à Cadjehoun" value={title} onChange={(e) => setTitle(e.target.value)} />
                 <div className="space-y-1.5">
                   <span className={labelClass}>Type de bien <span className="font-normal normal-case text-slate-500">(un ou plusieurs)</span></span>
@@ -331,6 +435,9 @@ export function PropertyFormPage() {
                     })}
                   </div>
                 </div>
+                {usages.includes('special') && (
+                  <Input label="Précisez l'usage spécial" placeholder="ex. Église, salle de prière…" value={specialUsage} onChange={(e) => setSpecialUsage(e.target.value)} />
+                )}
                 <div className="space-y-1.5">
                   <span className={labelClass}>État du bien</span>
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -381,14 +488,21 @@ export function PropertyFormPage() {
                       <option value="maintenance">En travaux</option>
                     </select>
                   </div>
-                  <Input label="Loyer mensuel (FCFA)" type="number" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} />
-                  <Input label="Charges mensuelles (FCFA)" type="number" min="0" helperText="Laissez vide si aucune" value={chargesAmount} onChange={(e) => setChargesAmount(e.target.value)} />
+                  <MoneyInput label="Loyer mensuel (FCFA)" required placeholder="ex. 1 100 000" value={price} onValueChange={setPrice} />
+                  <MoneyInput label="Charges mensuelles (FCFA)" helperText="Laissez vide si aucune" value={chargesAmount} onValueChange={setChargesAmount} />
                   <Input label="Durée de bail souhaitée (mois)" type="number" min="1" value={leaseMonths} onChange={(e) => setLeaseMonths(e.target.value)} />
                   <Input label="Disponible à partir du" type="date" value={availableFrom} onChange={(e) => setAvailableFrom(e.target.value)} />
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <Input label="Pièces" type="number" min="0" value={rooms} onChange={(e) => setRooms(e.target.value)} />
-                  <Input label="Chambres" type="number" min="0" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} />
+                <div className="space-y-1.5">
+                  <span className={labelClass}>Pièces du bien <span className="font-normal normal-case text-slate-500">(tous les champs sont facultatifs)</span></span>
+                  <div className="grid grid-cols-3 gap-3">
+                    <Input label="Chambres" type="number" min="0" placeholder="ex. 3" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} />
+                    <Input label="Salons" type="number" min="0" placeholder="ex. 1" value={livingRooms} onChange={(e) => setLivingRooms(e.target.value)} />
+                    <Input label="Pièces (total)" type="number" min="0" placeholder="ex. 4" value={rooms} onChange={(e) => setRooms(e.target.value)} />
+                  </div>
+                  <p className="text-[11px] text-slate-500">Le total compte aussi débarras, petit magasin… (ex. 3 chambres + 1 salon + 1 débarras = 5 pièces). Entrée coucher ou studio : indiquez simplement 1 pièce.</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                   <Input label="Salles d'eau" type="number" min="0" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} />
                   <Input label="Surface (m²)" type="number" min="0" value={surface} onChange={(e) => setSurface(e.target.value)} />
                 </div>
@@ -410,7 +524,16 @@ export function PropertyFormPage() {
                   <label htmlFor="pf-desc" className={labelClass}>Description</label>
                   <textarea id="pf-desc" rows={4} placeholder="Luminosité, état général, proximité des axes principaux, écoles…" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-lg border border-slate-300 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
                 </div>
-                <Input label="Conditions financières (caution, avance)" value={conditions} onChange={(e) => setConditions(e.target.value)} />
+                <div className="space-y-1.5">
+                  <span className={labelClass}>Conditions d'entrée <span className="font-normal normal-case text-slate-500">(affichées dans l'annonce)</span></span>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Input label="Caution (mois)" type="number" min="0" step="0.5" placeholder="ex. 3" value={depositMonths} onChange={(e) => setDepositMonths(e.target.value)} />
+                    <Input label="Avance (mois)" type="number" min="0" step="0.5" placeholder="ex. 3" value={advanceMonths} onChange={(e) => setAdvanceMonths(e.target.value)} />
+                    <Input label="Commission (mois)" type="number" min="0" step="0.5" placeholder="ex. 1" value={commissionMonths} onChange={(e) => setCommissionMonths(e.target.value)} />
+                    <MoneyInput label="Caution eau & électricité" placeholder="montant FCFA" value={utilitiesDeposit} onValueChange={setUtilitiesDeposit} />
+                  </div>
+                </div>
+                <Input label="Autres conditions (facultatif)" placeholder="ex. Paiement par trimestre possible" value={conditions} onChange={(e) => setConditions(e.target.value)} />
               </>
             )}
 
@@ -426,7 +549,7 @@ export function PropertyFormPage() {
                   <UploadCloud className="mb-2 h-9 w-9 text-brand-500" />
                   <span className="text-sm font-semibold text-brand-700">{uploading ? 'Chargement en cours…' : 'Touchez ici pour ajouter vos photos'}</span>
                   <span className="mt-1 text-[11px] text-slate-500">Sélectionnez toutes les photos voulues d'un seul coup dans votre galerie, ou glissez-les ici.</span>
-                  <span className="mt-0.5 text-[11px] text-slate-500">La première photo sert d'image de couverture. Compressées automatiquement.</span>
+                  <span className="mt-0.5 text-[11px] text-slate-500">Choisissez d'abord la photo qui résume le mieux le bien : la première sélectionnée devient la couverture, la 2e vient ensuite, etc.</span>
                   <input id="pf-photos" type="file" multiple accept="image/*" onChange={handlePhotos} disabled={uploading} className="sr-only" />
                 </label>
                 {photos.length > 0 && (
@@ -437,7 +560,13 @@ export function PropertyFormPage() {
                     {photos.map((url, idx) => (
                       <div key={url.slice(-24) + idx} className="relative aspect-16/10 overflow-hidden rounded-lg border border-slate-200">
                         <img src={url} alt={`Photo ${idx + 1} du bien`} className="h-full w-full object-cover" />
-                        {idx === 0 && <span className="absolute left-1 top-1 rounded bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Couverture</span>}
+                        {idx === 0 ? (
+                          <span className="absolute left-1 top-1 rounded bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Couverture</span>
+                        ) : (
+                          <button type="button" onClick={() => makeCover(idx)} aria-label={`Mettre la photo ${idx + 1} en couverture`} className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-black/80">
+                            <Star className="h-3 w-3" /> Couverture
+                          </button>
+                        )}
                         <button type="button" onClick={() => setPhotos(photos.filter((_, i) => i !== idx))} aria-label={`Supprimer la photo ${idx + 1}`} className="absolute right-1 top-1 rounded-full bg-rose-600 p-1 text-white">
                           <X className="h-3 w-3" />
                         </button>
@@ -479,11 +608,13 @@ export function PropertyFormPage() {
                 <div className={`flex items-start gap-3 rounded-lg border p-3 ${isPublished ? 'border-brand-200 bg-brand-50' : 'border-slate-200 bg-slate-50'}`}>
                   {isPublished ? <Globe className="mt-0.5 h-4 w-4 text-brand-600" /> : <EyeOff className="mt-0.5 h-4 w-4 text-slate-500" />}
                   <div>
-                    <p className="text-xs font-semibold text-slate-900">{isPublished ? 'Cette annonce est en ligne' : 'Cette annonce est un brouillon'}</p>
+                    <p className="text-xs font-semibold text-slate-900">{isPublished ? 'Cette annonce est en ligne' : isEditing ? 'Cette annonce est un brouillon' : "Cette annonce n'est pas encore en ligne"}</p>
                     <p className="text-[11px] text-slate-600">
                       {isPublished
                         ? 'Elle est visible sur le site public. Vous pouvez la retirer à tout moment.'
-                        : "Elle n'est visible que de vous. Enregistrez-la tranquillement, puis publiez-la quand vous voulez, ou publiez-la tout de suite."}
+                        : isEditing
+                          ? "Elle n'est visible que de vous. Publiez-la quand vous voulez."
+                          : "Cliquez sur « Publier maintenant » pour la mettre en ligne, ou sur « Enregistrer en brouillon » pour la publier plus tard. Rien n'est publié tant que vous n'avez pas cliqué."}
                     </p>
                   </div>
                 </div>

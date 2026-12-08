@@ -49,13 +49,15 @@ function toDbRow(property: Record<string, any>): Record<string, any> {
   return { ...rest, published };
 }
 
-type ExtraFilters = { usage?: string; rooms?: number; amenities?: string[] };
+type ExtraFilters = { usage?: string; rooms?: number; amenities?: string[]; neighborhood?: string; condition?: string };
 
 // Filtres de la barre de recherche Daheemo (catégorie d'usage, pièces, confort).
 function applyExtraFilters(items: Property[], f?: ExtraFilters): Property[] {
   if (!f) return items;
   let r = items;
   if (f.usage) r = r.filter(p => usagesOf(p).includes(f.usage as any));
+  if (f.neighborhood) r = r.filter(p => (p.neighborhood || '').trim().toLowerCase() === f.neighborhood!.trim().toLowerCase());
+  if (f.condition) r = r.filter(p => p.property_condition === f.condition);
   if (f.rooms) r = r.filter(p => (p.rooms ?? p.bedrooms ?? 0) >= f.rooms!);
   if (f.amenities && f.amenities.length > 0) {
     r = r.filter(p => f.amenities!.every(a => (p.amenities || []).some(x => x.toLowerCase() === a.toLowerCase())));
@@ -76,6 +78,8 @@ function applyClientFilters(items: Property[], filters?: {
   usage?: string;
   rooms?: number;
   amenities?: string[];
+  neighborhood?: string;
+  condition?: string;
 }): Property[] {
   let results = items;
   if (!filters) return results;
@@ -126,6 +130,7 @@ const MIGRATION_0007_COLUMNS = [
   'rooms', 'charges_amount', 'lease_duration_months', 'rental_type',
   'available_from', 'usage_category', 'videos', 'is_draft',
   'types', 'usage_categories', 'property_condition',
+  'living_rooms', 'special_usage', 'advance_months', 'commission_months', 'utilities_deposit',
 ];
 
 function isMissingColumnError(message?: string): boolean {
@@ -157,6 +162,7 @@ export const propertyService = {
           query = query.eq('city', filters.city);
         }
         if (filters?.type) query = query.contains('types', [filters.type]);
+        if (filters?.condition) query = query.eq('property_condition', filters.condition);
         if (filters?.minPrice) query = query.gte('price', filters.minPrice);
         if (filters?.maxPrice) query = query.lte('price', filters.maxPrice);
         if (filters?.bedrooms) query = query.gte('bedrooms', filters.bedrooms);

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { GoogleAuth } from 'google-auth-library';
 import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRoutes } from './integrations.js';
 import { registerShareRoutes } from './shareMeta.js';
+import { registerGestionRoutes } from './gestion.js';
 
 // ------------------------------------------------------------------
 // Supabase Admin client (service role) - used server-side only, NEVER
@@ -626,6 +627,7 @@ export function createApp() {
   });
 
   registerIntegrationRoutes(app, rateLimit);
+  registerGestionRoutes(app, rateLimit);
   registerShareRoutes(app);
 
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {

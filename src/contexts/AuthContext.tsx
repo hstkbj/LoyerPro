@@ -8,6 +8,7 @@ interface AuthContextType {
   profile: Profile | null;
   role: UserRole;
   isSuperAdmin: boolean;
+  isManager: boolean;
   isVerified: boolean;
   verificationStatus: VerificationStatus;
   loading: boolean;
@@ -404,17 +405,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const verifiedAt = status === 'verified' ? new Date().toISOString() : undefined;
 
     if (supabase) {
-      const { data: targetProfile, error } = await supabase
-        .from('profiles')
-        .update({
-          verification_status: status,
-          verified_at: verifiedAt,
-          rejection_reason: reason || null,
-        })
-        .eq('id', userId)
-        .select('email, full_name')
-        .single();
-      if (error) return { error: error.message };
+      let targetProfile: { email?: string; full_name?: string } | null = null;
+      if (profile?.role === 'gestionnaire') {
+        // Le gestionnaire ne modifie pas les profils directement : il passe par une fonction sécurisée.
+        const { error: rpcError } = await supabase.rpc('review_owner_verification', { p_user: userId, p_status: status, p_reason: reason || null });
+        if (rpcError) return { error: rpcError.message };
+        const { data } = await supabase.from('profiles').select('email, full_name').eq('id', userId).maybeSingle();
+        targetProfile = data;
+      } else {
+        const { data, error } = await supabase
+          .from('profiles')
+          .update({
+            verification_status: status,
+            verified_at: verifiedAt,
+            rejection_reason: reason || null,
+          })
+          .eq('id', userId)
+          .select('email, full_name')
+          .single();
+        if (error) return { error: error.message };
+        targetProfile = data;
+      }
 
       // Notifie le propriétaire/l'agence du résultat de la vérification - non bloquant
       if (targetProfile?.email) {
@@ -516,8 +527,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Les anciens comptes « agence » sont traités comme des propriétaires.
-  const role: UserRole = profile?.role === 'superadmin' ? 'superadmin' : 'owner';
+  const role: UserRole = profile?.role === 'superadmin' ? 'superadmin' : profile?.role === 'gestionnaire' ? 'gestionnaire' : 'owner';
   const isSuperAdmin = role === 'superadmin';
+  const isManager = role === 'gestionnaire';
   const verificationStatus: VerificationStatus = profile?.verification_status || 'unverified';
   const isVerified = verificationStatus === 'verified';
 
@@ -526,6 +538,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     profile,
     role,
     isSuperAdmin,
+    isManager,
     isVerified,
     verificationStatus,
     loading,
@@ -538,7 +551,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     adminVerifyUser,
     adminToggleSuspend,
     configureSupabase,
-  }), [user, profile, role, isSuperAdmin, isVerified, verificationStatus, loading, isSupabaseConfigured]);
+  }), [user, profile, role, isSuperAdmin, isManager, isVerified, verificationStatus, loading, isSupabaseConfigured]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

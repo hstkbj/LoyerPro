@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 export function SuperAdminUsersPage() {
-  const { adminVerifyUser, adminToggleSuspend } = useAuth();
+  const { adminVerifyUser, adminToggleSuspend, isSuperAdmin } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,7 +38,7 @@ export function SuperAdminUsersPage() {
       const supabase = getSupabase();
       if (supabase) {
         const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-        if (data) setUsers(data as UserProfile[]);
+        if (data) setUsers((data as UserProfile[]).filter((u) => u.role !== 'gestionnaire'));
       }
     } catch (err) {
       console.error('Error loading users:', err);
@@ -283,7 +283,7 @@ export function SuperAdminUsersPage() {
                           Refuser
                         </Button>
                       )}
-                      <Button
+                      {isSuperAdmin && (<Button
                         size="sm"
                         variant="outline"
                         onClick={() => handleToggleSuspend(u.id, Boolean(u.is_suspended))}
@@ -300,7 +300,7 @@ export function SuperAdminUsersPage() {
                             Suspendre
                           </>
                         )}
-                      </Button>
+                      </Button>)}
                     </td>
                   </tr>
                 );

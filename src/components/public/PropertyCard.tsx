@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { typesOf } from '../../lib/catalog';
+import { typesOf, roomsSummary, entryConditions } from '../../lib/catalog';
 import type { Property } from '../../types';
 import { useGeo } from '../../contexts/GeoContext';
 import { MapPin, Bed, Bath, Maximize2, Building, ShieldCheck, Check } from 'lucide-react';
@@ -112,10 +112,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
           {/* Room Specs & Details */}
           <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
-            {property.bedrooms > 0 && (
-              <span className="flex items-center gap-1" title={`${property.bedrooms} chambre(s)`}>
+            {roomsSummary(property).length > 0 && (
+              <span className="flex items-center gap-1" title={roomsSummary(property).join(', ')}>
                 <Bed className="h-3.5 w-3.5 text-slate-400" />
-                <span>{property.bedrooms} ch.</span>
+                <span>{roomsSummary(property).join(' · ')}</span>
               </span>
             )}
             {property.bathroom_type ? (
@@ -135,9 +135,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 <span>{property.surface} m²</span>
               </span>
             ) : null}
-            {property.deposit_months && (
-              <span className="ml-auto text-[11px] text-slate-400">
-                Caution : {property.deposit_months} mois
+            {entryConditions(property).length > 0 && (
+              <span className="basis-full text-[11px] text-slate-500">
+                {entryConditions(property).filter((c) => c.label !== 'Caution eau & électricité').map((c) => `${c.label} ${c.value.replace(' mois', '')}`).join(' · ')}
+                {entryConditions(property).some((c) => c.label === 'Caution eau & électricité') ? ' · + caution eau/élec.' : ''}
               </span>
             )}
           </div>

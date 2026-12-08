@@ -16,14 +16,14 @@ const webpush: typeof webpushModule = (webpushModule as any).default ?? webpushM
 type Key = 'smtp' | 'twilio' | 'push';
 type Settings = Record<string, any>;
 
-function getAdmin() {
+export function getAdmin() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return null;
   return createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 // ---- Lecture des réglages (cache court) --------------------------------------------------------
@@ -191,7 +191,7 @@ export async function pushToUser(userId: string, title: string, body: string, ur
 
 // ---- Journaux --------------------------------------------------------------------------------
 
-async function logMessage(row: { channel: string; recipient: string; preview: string; status: 'sent' | 'failed'; error?: string; provider_id?: string; sender_id?: string; campaign_id?: string }) {
+export async function logMessage(row: { channel: string; recipient: string; preview: string; status: 'sent' | 'failed'; error?: string; provider_id?: string; sender_id?: string; campaign_id?: string }) {
   const admin = getAdmin();
   if (!admin) return;
   try {
@@ -221,7 +221,7 @@ async function bearerUser(req: express.Request) {
   return { admin, user: data.user };
 }
 
-async function requireSuperAdmin(req: express.Request, res: express.Response) {
+export async function requireSuperAdmin(req: express.Request, res: express.Response) {
   const ctx = await bearerUser(req);
   if (!ctx) { res.status(401).json({ error: 'Connexion requise.' }); return null; }
   const { data: p } = await ctx.admin.from('profiles').select('role, is_suspended').eq('id', ctx.user.id).maybeSingle();

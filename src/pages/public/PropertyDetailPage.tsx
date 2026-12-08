@@ -12,7 +12,7 @@ import { InquiryModal } from '../../components/public/InquiryModal';
 import { ShareProperty } from '../../components/public/ShareProperty';
 import { PropertyUnavailable } from '../../components/public/PropertyUnavailable';
 import { useAuth } from '../../contexts/AuthContext';
-import { typesOf, conditionLabel } from '../../lib/catalog';
+import { typesOf, conditionLabel, roomsSummary, entryConditions } from '../../lib/catalog';
 import {
   MapPin,
   Bed,
@@ -200,12 +200,12 @@ export function PropertyDetailPage() {
 
             {/* Key specs pills */}
             <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-700">
-              {property.bedrooms > 0 && (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 font-semibold">
+              {roomsSummary(property).map((r) => (
+                <div key={r} className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 font-semibold">
                   <Bed className="h-4 w-4 text-slate-500" />
-                  <span>{property.bedrooms} Chambre{property.bedrooms > 1 ? 's' : ''}</span>
+                  <span>{r.charAt(0).toUpperCase() + r.slice(1)}</span>
                 </div>
-              )}
+              ))}
               {property.bathroom_type ? (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 font-semibold">
                   <Bath className="h-4 w-4 text-slate-500" />
@@ -223,9 +223,9 @@ export function PropertyDetailPage() {
                   <span>{property.surface} m²</span>
                 </div>
               )}
-              {property.deposit_months && (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 font-semibold">
-                  <span>Caution : {property.deposit_months} mois</span>
+              {property.special_usage && (
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 font-semibold">
+                  <span>Usage : {property.special_usage}</span>
                 </div>
               )}
             </div>
@@ -284,7 +284,6 @@ export function PropertyDetailPage() {
             </div>
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 pt-2 text-xs sm:grid-cols-3">
-              {property.rooms ? <div><dt className="text-slate-500">Pièces</dt><dd className="font-semibold text-slate-800">{property.rooms}</dd></div> : null}
               {property.charges_amount ? <div><dt className="text-slate-500">Charges</dt><dd className="font-semibold text-slate-800">{formatPrice(property.charges_amount)} / mois</dd></div> : null}
               {property.lease_duration_months ? <div><dt className="text-slate-500">Durée de bail</dt><dd className="font-semibold text-slate-800">{property.lease_duration_months} mois</dd></div> : null}
               {property.available_from ? <div><dt className="text-slate-500">Disponible dès le</dt><dd className="font-semibold text-slate-800">{new Date(property.available_from).toLocaleDateString('fr-FR')}</dd></div> : null}
@@ -312,13 +311,20 @@ export function PropertyDetailPage() {
           </div>
 
           {/* Conditions de bail (Caution, Avance, etc.) */}
-          {property.conditions && (
+          {(property.conditions || entryConditions(property).length > 0) && (
             <div className="space-y-2 pb-6 border-b border-slate-200">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
                 Conditions de bail & modalités d'entrée
               </h2>
-              <div className="text-xs text-slate-600 bg-slate-50 p-4 rounded-md border border-slate-200 leading-relaxed">
-                {property.conditions}
+              <div className="space-y-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-md border border-slate-200 leading-relaxed">
+                {entryConditions(property, (n) => formatPrice(n, property.currency)).length > 0 && (
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+                    {entryConditions(property, (n) => formatPrice(n, property.currency)).map((c) => (
+                      <div key={c.label}><dt className="text-slate-500">{c.label}</dt><dd className="font-semibold text-slate-900">{c.value}</dd></div>
+                    ))}
+                  </dl>
+                )}
+                {property.conditions && <p>{property.conditions}</p>}
               </div>
             </div>
           )}

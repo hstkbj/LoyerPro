@@ -4,7 +4,7 @@ export const USAGE_CATEGORIES: { id: UsageCategory; label: string; hint: string 
   { id: 'residential', label: 'Habitation', hint: 'Logement, chambre, villa' },
   { id: 'professional', label: 'Bureau', hint: 'Bureau, hall, cabinet' },
   { id: 'commercial', label: 'Commercial', hint: 'Boutique, magasin, restaurant' },
-  { id: 'special', label: 'Spécial', hint: 'Immeuble, salle, terrain, rooftop' },
+  { id: 'special', label: 'Spécial', hint: 'Église, etc.' },
 ];
 
 /** Liste unique des types de bien. `usage` = usage proposé par défaut quand on coche ce type. */
@@ -21,11 +21,11 @@ export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
   { type: 'Boutique', usage: 'commercial' },
   { type: 'Magasin / Entrepôt', usage: 'commercial' },
   { type: 'Bar / Restaurant', usage: 'commercial' },
-  { type: 'Immeuble', usage: 'special' },
-  { type: 'Salle de fête', usage: 'special' },
-  { type: 'Terrain', usage: 'special' },
-  { type: 'Espace publicitaire', usage: 'special' },
-  { type: 'Rooftop', usage: 'special' },
+  { type: 'Immeuble', usage: 'residential' },
+  { type: 'Salle de fête', usage: 'commercial' },
+  { type: 'Terrain', usage: 'commercial' },
+  { type: 'Espace publicitaire', usage: 'commercial' },
+  { type: 'Rooftop', usage: 'commercial' },
 ];
 
 export function usageOf(type: string): UsageCategory {
@@ -57,9 +57,47 @@ export function usagesOf(p: { type?: string; usage_category?: UsageCategory; usa
 export const AMENITIES = [
   'Piscine', 'Climatisation', 'Jardin', 'Parking', 'Garage', 'Terrasse', 'Balcon',
   'Arrière-cour', 'Meublé', 'Chauffe-eau', 'Forage', 'Groupe électrogène', 'Sécurité / gardien',
+  'Débarras', 'Studio', 'Magasin', 'Boyerie',
 ];
 
 export const REFERRAL_RE = /[^A-Za-z0-9]/g;
 export function cleanReferralCode(v: string): string {
   return v.replace(REFERRAL_RE, '').toUpperCase().slice(0, 20);
+}
+
+/** Espaces par groupes de 3 chiffres : 1100000 -> « 1 100 000 ». */
+export function formatThousands(v: string | number | null | undefined): string {
+  const digits = String(v ?? '').replace(/\D/g, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+export function parseThousands(v: string): string {
+  return v.replace(/\D/g, '');
+}
+
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
+
+/** « 3 chambres · 1 salon · 4 pièces » (seulement ce qui est renseigné). */
+export function roomsSummary(p: { bedrooms?: number | null; living_rooms?: number | null; rooms?: number | null }): string[] {
+  const out: string[] = [];
+  if (p.bedrooms && p.bedrooms > 0) out.push(plural(p.bedrooms, 'chambre'));
+  if (p.living_rooms && p.living_rooms > 0) out.push(plural(p.living_rooms, 'salon'));
+  if (p.rooms && p.rooms > 0) out.push(plural(p.rooms, 'pièce'));
+  return out;
+}
+
+const months = (n: number) => `${n} mois`;
+
+/** Conditions d'entrée renseignées : caution, avance, commission, caution eau & électricité. */
+export function entryConditions(p: {
+  deposit_months?: number | null; advance_months?: number | null; commission_months?: number | null; utilities_deposit?: number | null;
+}, fmtMoney?: (n: number) => string): { label: string; value: string }[] {
+  const out: { label: string; value: string }[] = [];
+  if (p.deposit_months && Number(p.deposit_months) > 0) out.push({ label: 'Caution', value: months(Number(p.deposit_months)) });
+  if (p.advance_months && Number(p.advance_months) > 0) out.push({ label: 'Avance', value: months(Number(p.advance_months)) });
+  if (p.commission_months && Number(p.commission_months) > 0) out.push({ label: 'Commission', value: months(Number(p.commission_months)) });
+  if (p.utilities_deposit && Number(p.utilities_deposit) > 0) {
+    const n = Number(p.utilities_deposit);
+    out.push({ label: 'Caution eau & électricité', value: fmtMoney ? fmtMoney(n) : `${formatThousands(n)} FCFA` });
+  }
+  return out;
 }

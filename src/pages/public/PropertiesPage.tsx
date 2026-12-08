@@ -9,30 +9,29 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
 import { favoriteService } from '../../services/favorites/favoriteService';
 import { useGeo } from '../../contexts/GeoContext';
-import { LocationSelectorModal } from '../../components/layout/LocationSelectorModal';
 import {
   Search,
   SlidersHorizontal,
   RotateCcw,
   Home,
   ShieldCheck,
-  MapPin,
   Bed,
   Bath,
 } from 'lucide-react';
 
 export function PropertiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { currentCountry, currentCity, currentCurrency, availableCountries, isLocalizedOnly, setIsLocalizedOnly } = useGeo();
+  const { currentCurrency } = useGeo();
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
-  const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [allNeighborhoods, setAllNeighborhoods] = useState<{ city: string; neighborhood: string }[]>([]);
 
   // Filters state initialized from URL search params or geo context
   const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [selectedCountry, setSelectedCountry] = useState(searchParams.get('country') || (isLocalizedOnly ? currentCountry.name : ''));
-  const [city, setCity] = useState(searchParams.get('city') || (isLocalizedOnly ? currentCity : ''));
+  const [city, setCity] = useState(searchParams.get('city') || '');
+  const [neighborhood, setNeighborhood] = useState(searchParams.get('neighborhood') || '');
+  const [newBuildOnly, setNewBuildOnly] = useState(searchParams.get('condition') === 'new_build');
   const [type, setType] = useState(searchParams.get('type') || '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
@@ -43,19 +42,29 @@ export function PropertiesPage() {
   const [amenities, setAmenities] = useState<string[]>(searchParams.getAll('amenity'));
   const [favoritesOnly, setFavoritesOnly] = useState(searchParams.get('favorites') === '1');
 
+  // Villes et quartiers proposés = ceux des annonces réellement en ligne.
   useEffect(() => {
-    if (isLocalizedOnly && !searchParams.get('country')) {
-      setSelectedCountry(currentCountry.name);
-    }
-  }, [currentCountry.name, isLocalizedOnly]);
+    propertyService.getPublishedProperties().then((list) => {
+      const seen = new Set<string>();
+      const out: { city: string; neighborhood: string }[] = [];
+      for (const p of list) {
+        const key = `${p.city}|${(p.neighborhood || '').trim().toLowerCase()}`;
+        if (!seen.has(key)) { seen.add(key); out.push({ city: p.city, neighborhood: (p.neighborhood || '').trim() }); }
+      }
+      setAllNeighborhoods(out);
+    }).catch(() => undefined);
+  }, []);
+  const cityOptions = Array.from(new Set(allNeighborhoods.map((x) => x.city).filter(Boolean))).sort();
+  const neighborhoodOptions = Array.from(new Set(allNeighborhoods.filter((x) => x.neighborhood && (!city || x.city === city)).map((x) => x.neighborhood))).sort();
 
   const fetchProperties = async () => {
     setLoading(true);
     try {
       const list = await propertyService.getPublishedProperties({
         search: search.trim() || undefined,
-        country: selectedCountry || undefined,
         city: city || undefined,
+        neighborhood: neighborhood || undefined,
+        condition: newBuildOnly ? 'new_build' : undefined,
         type: type || undefined,
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
@@ -83,7 +92,7 @@ export function PropertiesPage() {
 
   useEffect(() => {
     fetchProperties();
-  }, [selectedCountry, city, type, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
+  }, [city, neighborhood, newBuildOnly, type, minPrice, maxPrice, verifiedOnly, chargesIncluded, usage, rooms, amenities, favoritesOnly]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,8 +101,9 @@ export function PropertiesPage() {
 
   const handleResetFilters = () => {
     setSearch('');
-    setSelectedCountry('');
     setCity('');
+    setNeighborhood('');
+    setNewBuildOnly(false);
     setType('');
     
     setMinPrice('');
@@ -107,34 +117,42 @@ export function PropertiesPage() {
     setSearchParams({});
   };
 
-  const activeCountryObj = availableCountries.find(c => c.name === selectedCountry || c.code === selectedCountry);
-
   return (
     <>
       <Seo title="Logements à louer" description="Entrées coucher, studios, appartements, bureaux et commerces proposés par des bailleurs vérifiés. Filtrez par ville, budget et type de logement." path="/properties" />
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      {/* Header & Localized Toggle */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Chambres & Logements disponibles
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Découvrez des annonces vérifiées avec caution claire, charges et photos réelles.
-          </p>
-        </div>
+      {/* En-tête */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          Trouvez et louez votre logement en toute sérénité
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Des annonces vérifiées avec conditions d'entrée claires, charges et photos réelles.
+        </p>
+      </div>
 
-        {/* Geo status pill */}
-        <div className="flex items-center gap-2">
+      {/* Types de bien : défilement horizontal */}
+      <div className="-mx-4 sm:mx-0">
+        <div role="group" aria-label="Type de bien" className="flex gap-2 overflow-x-auto px-4 pb-1 sm:px-0 [scrollbar-width:thin]">
           <button
-            onClick={() => setLocationModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs"
+            type="button"
+            aria-pressed={type === ''}
+            onClick={() => setType('')}
+            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${type === '' ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
           >
-            <MapPin className="h-4 w-4 text-brand-600" />
-            <span>Localité : <strong>{currentCountry.flag} {currentCountry.name}</strong> ({currentCity || 'Toutes'})</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-brand-700 font-bold">{currentCurrency}</span>
+            Tous
           </button>
+          {PROPERTY_TYPES.map((t) => (
+            <button
+              key={t.type}
+              type="button"
+              aria-pressed={type === t.type}
+              onClick={() => setType(type === t.type ? '' : t.type)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${type === t.type ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
+            >
+              {t.type}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -154,7 +172,7 @@ export function PropertiesPage() {
           <Button type="submit" variant="primary" size="md">
             Rechercher
           </Button>
-          {(search || selectedCountry || city || type || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
+          {(search || city || neighborhood || newBuildOnly || type || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
             <Button
               type="button"
               variant="outline"
@@ -168,69 +186,32 @@ export function PropertiesPage() {
         </form>
 
         {/* Detailed filters */}
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 pt-3 border-t border-slate-100 text-xs">
-          {/* Country */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-slate-100 text-xs">
+          {/* Ville */}
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Pays</label>
+            <label htmlFor="f-city" className="block font-bold text-slate-700 mb-1">Ville</label>
             <select
-              value={selectedCountry}
-              onChange={(e) => {
-                setSelectedCountry(e.target.value);
-                setCity('');
-              }}
-              className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
-            >
-              <option value="">Tous les pays</option>
-              {availableCountries.map((c) => (
-                <option key={c.code} value={c.name}>
-                  {c.flag} {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* City */}
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Ville</label>
-            <select
+              id="f-city"
               value={city}
-              onChange={(e) => setCity(e.target.value)}
+              onChange={(e) => { setCity(e.target.value); setNeighborhood(''); }}
               className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
             >
               <option value="">Toutes les villes</option>
-              {activeCountryObj ? (
-                activeCountryObj.cities.map((cty) => (
-                  <option key={cty} value={cty}>
-                    {cty}
-                  </option>
-                ))
-              ) : (
-                <>
-                  <option value="Abidjan">Abidjan</option>
-                  <option value="Dakar">Dakar</option>
-                  <option value="Douala">Douala</option>
-                  <option value="Yaoundé">Yaoundé</option>
-                  <option value="Cotonou">Cotonou</option>
-                  <option value="Paris">Paris</option>
-                  <option value="Casablanca">Casablanca</option>
-                  <option value="Montréal">Montréal</option>
-                </>
-              )}
+              {cityOptions.map((cty) => <option key={cty} value={cty}>{cty}</option>)}
             </select>
           </div>
 
-          {/* Type / Room Category */}
+          {/* Quartier / Zone */}
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Type de bien</label>
+            <label htmlFor="f-quartier" className="block font-bold text-slate-700 mb-1">Quartier / Zone</label>
             <select
-              value={type}
-              onChange={(e) => setType(e.target.value)}
+              id="f-quartier"
+              value={neighborhood}
+              onChange={(e) => setNeighborhood(e.target.value)}
               className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
             >
-              <option value="">Tous les types</option>
-              {PROPERTY_TYPES.map((t) => (
-                <option key={t.type} value={t.type}>{t.type}</option>
-              ))}
+              <option value="">Tous les quartiers</option>
+              {neighborhoodOptions.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
 
@@ -305,6 +286,10 @@ export function PropertiesPage() {
             </select>
           </div>
           <label className="inline-flex items-end gap-1.5 cursor-pointer pb-2 text-[11px] font-semibold text-slate-800">
+            <input type="checkbox" checked={newBuildOnly} onChange={(e) => setNewBuildOnly(e.target.checked)} className="rounded text-brand-600" />
+            Nouvelle construction uniquement
+          </label>
+          <label className="inline-flex items-end gap-1.5 cursor-pointer pb-2 text-[11px] font-semibold text-slate-800">
             <input type="checkbox" checked={favoritesOnly} onChange={(e) => setFavoritesOnly(e.target.checked)} className="rounded text-brand-600" />
             Mes favoris seulement
           </label>
@@ -334,7 +319,7 @@ export function PropertiesPage() {
       <div className="flex items-center justify-between text-xs text-slate-500">
         <span>
           {properties.length} logement{properties.length > 1 ? 's' : ''} disponible{properties.length > 1 ? 's' : ''}
-          {selectedCountry ? ` dans ${selectedCountry}` : ''}
+          {city ? ` à ${city}` : ''}{neighborhood ? `, ${neighborhood}` : ''}
         </span>
       </div>
 
@@ -355,17 +340,12 @@ export function PropertiesPage() {
         <EmptyState
           icon={Home}
           title="Aucun logement ne correspond à ces critères"
-          description="Modifiez vos critères ou cliquez sur 'Tous les pays' pour élargir votre recherche de chambres et logements."
+          description="Modifiez vos critères ou réinitialisez les filtres pour élargir votre recherche."
           actionLabel="Réinitialiser les filtres"
           onAction={handleResetFilters}
         />
       )}
 
-      {/* Location Modal */}
-      <LocationSelectorModal
-        isOpen={locationModalOpen}
-        onClose={() => setLocationModalOpen(false)}
-      />
     </div>
     </>
   );
