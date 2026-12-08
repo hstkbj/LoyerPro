@@ -28,6 +28,49 @@ export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
   { type: 'Rooftop', usage: 'commercial' },
 ];
 
+export const PROPERTY_TYPE_FILTERS: { value: string; label: string; types: PropertyType[] }[] = [
+  { value: 'Appartement', label: 'Appartement', types: ['Appartement'] },
+  { value: 'Maison personnelle', label: 'Maison personnelle', types: ['Maison personnelle'] },
+  { value: 'Entrée personnelle', label: 'Entrée personnelle', types: ['Entrée personnelle'] },
+  { value: 'Bureau / Hall', label: 'Bureau / Hall', types: ['Bureau', 'Hall'] },
+  { value: 'Villa', label: 'Villa', types: ['Villa'] },
+  { value: 'Studio', label: 'Studio', types: ['Studio'] },
+  { value: 'Magasin / Entrepôt', label: 'Magasin / Entrepôt', types: ['Magasin / Entrepôt'] },
+  { value: 'Bar / Resto', label: 'Bar / Resto', types: ['Bar / Restaurant'] },
+  { value: 'Immeuble', label: 'Immeuble', types: ['Immeuble'] },
+  { value: 'Salle de fête / Conf', label: 'Salle de fête / Conf', types: ['Salle de fête'] },
+  { value: 'Terrain / Parcelle', label: 'Terrain / Parcelle', types: ['Terrain'] },
+  { value: 'Espace pub', label: 'Espace pub', types: ['Espace publicitaire'] },
+  { value: 'Espace commerce', label: 'Espace commerce', types: ['Boutique'] },
+  { value: 'Entrée coucher', label: 'Entrée coucher', types: ['Entrée coucher'] },
+  { value: 'Chambre & Salon', label: 'Chambre & Salon', types: ['Chambre & Salon'] },
+  { value: 'Rooftop', label: 'Rooftop', types: ['Rooftop'] },
+];
+
+export function propertyTypeFilterValues(value: string): string[] {
+  return PROPERTY_TYPE_FILTERS.find((filter) => filter.value === value)?.types ?? [value];
+}
+
+export const METER_AVAILABILITY_OPTIONS = [
+  { value: 'personal_meter', label: 'Compteur personnel' },
+  { value: 'submeter', label: 'Décompteur' },
+  { value: 'not_available', label: 'Pas de compteur' },
+  { value: 'not_applicable', label: 'Non concerné' },
+] as const;
+
+export const EQUIPMENT_AVAILABILITY_OPTIONS = [
+  { value: 'available', label: 'Disponible' },
+  { value: 'planned', label: 'Prévu' },
+  { value: 'unavailable', label: 'Non disponible' },
+  { value: 'not_applicable', label: 'Non concerné' },
+] as const;
+
+export const PROPERTY_ACCESSIBILITY_OPTIONS = [
+  { value: 'roadside', label: 'Au bord des pavés, du goudron ou d’une grande voie' },
+  { value: 'very_accessible', label: 'Très accessible' },
+  { value: 'accessible', label: 'Accessible' },
+] as const;
+
 export function usageOf(type: string): UsageCategory {
   return PROPERTY_TYPES.find((p) => p.type === type)?.usage ?? 'residential';
 }

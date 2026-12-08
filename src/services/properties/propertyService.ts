@@ -1,4 +1,4 @@
-import { usagesOf, typesOf } from '../../lib/catalog';
+import { usagesOf, typesOf, propertyTypeFilterValues } from '../../lib/catalog';
 import { getSupabase } from '../supabase/client';
 import type { Property } from '../../types';
 
@@ -92,7 +92,8 @@ function applyClientFilters(items: Property[], filters?: {
     results = results.filter(p => p.city?.toLowerCase() === filters.city!.toLowerCase());
   }
   if (filters.type) {
-    results = results.filter(p => typesOf(p).some(t => t.toLowerCase() === filters.type!.toLowerCase()));
+    const filterValues = propertyTypeFilterValues(filters.type).map((value) => value.toLowerCase());
+    results = results.filter(p => typesOf(p).some(t => filterValues.includes(t.toLowerCase())));
   }
   if (filters.chargesIncludedOnly) {
     results = results.filter(p => p.charges_included);
@@ -161,7 +162,12 @@ export const propertyService = {
         if (filters?.city && filters.city !== 'Toutes les villes') {
           query = query.eq('city', filters.city);
         }
-        if (filters?.type) query = query.contains('types', [filters.type]);
+        if (filters?.type) {
+          const matchingTypes = propertyTypeFilterValues(filters.type);
+          query = matchingTypes.length === 1
+            ? query.contains('types', matchingTypes)
+            : query.overlaps('types', matchingTypes);
+        }
         if (filters?.condition) query = query.eq('property_condition', filters.condition);
         if (filters?.minPrice) query = query.gte('price', filters.minPrice);
         if (filters?.maxPrice) query = query.lte('price', filters.maxPrice);

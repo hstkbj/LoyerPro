@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Menu, X, MapPin } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useGeo } from '../../contexts/GeoContext';
-import { LocationSelectorModal } from './LocationSelectorModal';
 import { Logo } from '../ui/Logo';
 import { cn } from '../../lib/utils';
 
@@ -16,10 +14,8 @@ const NAV_LINKS = [
 
 export function PublicNavbar() {
   const { user, isSuperAdmin } = useAuth();
-  const { currentCountry, currentCity, currentCurrency } = useGeo();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [locationOpen, setLocationOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   // Ferme le menu mobile à chaque changement de page
@@ -77,17 +73,6 @@ export function PublicNavbar() {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
-            <button
-              type="button"
-              onClick={() => setLocationOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-              aria-label={`Pays : ${currentCountry.name}, devise ${currentCurrency}. Modifier`}
-            >
-              <span aria-hidden="true">{currentCountry.flag}</span>
-              <span className="max-w-[90px] truncate">{currentCity || currentCountry.name}</span>
-              <span className="font-bold text-brand-700">{currentCurrency}</span>
-            </button>
-
             {user ? (
               <>
                 {isSuperAdmin && (
@@ -152,22 +137,6 @@ export function PublicNavbar() {
               ))}
             </nav>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                setLocationOpen(true);
-              }}
-              className="mt-4 flex w-full items-center justify-between rounded-md border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700"
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                {currentCountry.flag} {currentCountry.name}
-                {currentCity ? ` · ${currentCity}` : ''}
-              </span>
-              <span className="font-bold text-brand-700">{currentCurrency}</span>
-            </button>
-
             <div className="mt-6 flex flex-col gap-3">
               {user ? (
                 <>
@@ -194,8 +163,6 @@ export function PublicNavbar() {
           </div>
         )}
       </header>
-
-      <LocationSelectorModal isOpen={locationOpen} onClose={() => setLocationOpen(false)} />
     </>
   );
 }

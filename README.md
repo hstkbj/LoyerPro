@@ -140,6 +140,9 @@ la CLI Supabase (`supabase db push`) :
 14. **`0014_gestionnaire_portefeuille_complet.sql`** — Portefeuille commun à tous les
     gestionnaires actifs (sans attribution individuelle), demandes partagées avec leur
     statut, accès locatif complet et association des opérations au propriétaire concerné.
+15. **`0015_informations_structure_et_conditions_locatives.sql`** — Informations
+    structurées des annonces (structure, compteurs, équipements, accessibilité et frais
+    de visite) affichées sur les fiches publiques.
 
 > ⚠️ Exécutez les migrations **dans l'ordre**, 0001 puis 0002 puis 0003... Elles sont
 > idempotentes (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`...) : vous pouvez les

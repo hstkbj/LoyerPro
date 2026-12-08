@@ -63,6 +63,9 @@ export type UsageCategory = 'residential' | 'professional' | 'commercial' | 'spe
 export type RentalType = 'long_term' | 'seasonal';
 
 export type PropertyStatus = 'available' | 'rented' | 'maintenance';
+export type MeterAvailability = 'personal_meter' | 'submeter' | 'not_available' | 'not_applicable';
+export type EquipmentAvailability = 'available' | 'planned' | 'unavailable' | 'not_applicable';
+export type PropertyAccessibility = 'roadside' | 'very_accessible' | 'accessible';
 
 export interface Property {
   id: string;
@@ -107,6 +110,18 @@ export interface Property {
   utilities_deposit?: number | null; // caution eau & électricité (montant)
   living_rooms?: number | null; // salons
   special_usage?: string | null; // précision de l'usage spécial (ex. église)
+  household_count?: number | null;
+  floor_number?: number | null;
+  households_per_floor?: number | null;
+  water_meter_type?: MeterAvailability | null;
+  electricity_meter_type?: MeterAvailability | null;
+  air_conditioning_status?: EquipmentAvailability | null;
+  fan_status?: EquipmentAvailability | null;
+  garage_capacity?: number | null;
+  vehicle_access?: boolean | null;
+  secure_motorcycle_access?: boolean | null;
+  accessibility?: PropertyAccessibility | null;
+  visit_fee_amount?: number | null;
   charges_included?: boolean;
   utilities_included?: string[]; // e.g. ['Eau', 'Électricité', 'Wi-Fi haut débit', 'Ménage', 'Gardiennage']
   bathroom_type?: 'private' | 'shared';

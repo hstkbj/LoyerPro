@@ -72,7 +72,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
           )}
         </div>
 
-        <div className="absolute top-3 right-3">
+        <div className="absolute bottom-2.5 right-3">
           <Badge
             variant={property.status === 'available' ? 'success' : 'warning'}
             className="shadow-xs font-semibold text-[10px]"

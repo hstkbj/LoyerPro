@@ -6,7 +6,7 @@ import type { Property } from '../../types';
 import { PropertyCard } from '../../components/public/PropertyCard';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
+import { USAGE_CATEGORIES, PROPERTY_TYPE_FILTERS, AMENITIES } from '../../lib/catalog';
 import { favoriteService } from '../../services/favorites/favoriteService';
 import { useGeo } from '../../contexts/GeoContext';
 import {
@@ -407,21 +407,21 @@ export function PropertiesPage() {
                     : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
                 }`}
               >
-                Tous
+                Tout
               </button>
-              {PROPERTY_TYPES.map((propertyType) => (
+              {PROPERTY_TYPE_FILTERS.map((propertyType) => (
                 <button
-                  key={propertyType.type}
+                  key={propertyType.value}
                   type="button"
-                  aria-pressed={type === propertyType.type}
-                  onClick={() => setType(type === propertyType.type ? '' : propertyType.type)}
+                  aria-pressed={type === propertyType.value}
+                  onClick={() => setType(type === propertyType.value ? '' : propertyType.value)}
                   className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    type === propertyType.type
+                    type === propertyType.value
                       ? 'border-brand-600 bg-brand-600 text-white'
                       : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
                   }`}
                 >
-                  {propertyType.type}
+                  {propertyType.label}
                 </button>
               ))}
             </div>

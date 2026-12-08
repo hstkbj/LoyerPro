@@ -6,9 +6,28 @@ import { Input } from '../../../components/ui/Input';
 import { MoneyInput } from '../../../components/ui/MoneyInput';
 import { getSupabase } from '../../../services/supabase/client';
 import { Button } from '../../../components/ui/Button';
-import { PROPERTY_TYPES, USAGE_CATEGORIES, PROPERTY_CONDITIONS, AMENITIES, typesOf, usagesOf } from '../../../lib/catalog';
+import {
+  PROPERTY_TYPES,
+  USAGE_CATEGORIES,
+  PROPERTY_CONDITIONS,
+  AMENITIES,
+  METER_AVAILABILITY_OPTIONS,
+  EQUIPMENT_AVAILABILITY_OPTIONS,
+  PROPERTY_ACCESSIBILITY_OPTIONS,
+  typesOf,
+  usagesOf,
+} from '../../../lib/catalog';
 import { useGeo } from '../../../contexts/GeoContext';
-import type { PropertyType, PropertyStatus, RentalType, UsageCategory, PropertyCondition } from '../../../types';
+import type {
+  PropertyType,
+  PropertyStatus,
+  RentalType,
+  UsageCategory,
+  PropertyCondition,
+  MeterAvailability,
+  EquipmentAvailability,
+  PropertyAccessibility,
+} from '../../../types';
 import { ArrowLeft, ArrowRight, UploadCloud, X, Check, Building, MapPin, Video, Globe, EyeOff, Star } from 'lucide-react';
 
 const STEPS = ['Bien', 'Détails', 'Photos', 'Publication'] as const;
@@ -61,6 +80,18 @@ export function PropertyFormPage() {
   const [commissionMonths, setCommissionMonths] = useState('');
   const [utilitiesDeposit, setUtilitiesDeposit] = useState('');
   const [specialUsage, setSpecialUsage] = useState('');
+  const [householdCount, setHouseholdCount] = useState('');
+  const [floorNumber, setFloorNumber] = useState('');
+  const [householdsPerFloor, setHouseholdsPerFloor] = useState('');
+  const [waterMeterType, setWaterMeterType] = useState<MeterAvailability | ''>('');
+  const [electricityMeterType, setElectricityMeterType] = useState<MeterAvailability | ''>('');
+  const [airConditioningStatus, setAirConditioningStatus] = useState<EquipmentAvailability | ''>('');
+  const [fanStatus, setFanStatus] = useState<EquipmentAvailability | ''>('');
+  const [garageCapacity, setGarageCapacity] = useState('');
+  const [vehicleAccess, setVehicleAccess] = useState<boolean | null>(false);
+  const [secureMotorcycleAccess, setSecureMotorcycleAccess] = useState<boolean | null>(false);
+  const [accessibility, setAccessibility] = useState<PropertyAccessibility | ''>('');
+  const [visitFeeAmount, setVisitFeeAmount] = useState('');
   const [ownerId, setOwnerId] = useState('');
   const [owners, setOwners] = useState<{ id: string; full_name: string; phone?: string }[]>([]);
   const [amenities, setAmenities] = useState<string[]>([]);
@@ -98,6 +129,18 @@ export function PropertyFormPage() {
           setCommissionMonths(f.commission_months ? String(f.commission_months) : '');
           setUtilitiesDeposit(f.utilities_deposit ? String(f.utilities_deposit) : '');
           setSpecialUsage(f.special_usage || '');
+          setHouseholdCount(f.household_count == null ? '' : String(f.household_count));
+          setFloorNumber(f.floor_number == null ? '' : String(f.floor_number));
+          setHouseholdsPerFloor(f.households_per_floor == null ? '' : String(f.households_per_floor));
+          setWaterMeterType(f.water_meter_type || '');
+          setElectricityMeterType(f.electricity_meter_type || '');
+          setAirConditioningStatus(f.air_conditioning_status || '');
+          setFanStatus(f.fan_status || '');
+          setGarageCapacity(f.garage_capacity == null ? '' : String(f.garage_capacity));
+          setVehicleAccess(f.vehicle_access ?? null);
+          setSecureMotorcycleAccess(f.secure_motorcycle_access ?? null);
+          setAccessibility(f.accessibility || '');
+          setVisitFeeAmount(f.visit_fee_amount == null ? '' : String(f.visit_fee_amount));
           setSurface(f.surface ? String(f.surface) : '');
           setDescription(f.description || '');
           setConditions(f.conditions || '');
@@ -195,6 +238,18 @@ export function PropertyFormPage() {
         if (d.commissionMonths !== undefined) setCommissionMonths(d.commissionMonths);
         if (d.utilitiesDeposit !== undefined) setUtilitiesDeposit(d.utilitiesDeposit);
         if (d.specialUsage !== undefined) setSpecialUsage(d.specialUsage);
+        if (d.householdCount !== undefined) setHouseholdCount(d.householdCount);
+        if (d.floorNumber !== undefined) setFloorNumber(d.floorNumber);
+        if (d.householdsPerFloor !== undefined) setHouseholdsPerFloor(d.householdsPerFloor);
+        if (d.waterMeterType !== undefined) setWaterMeterType(d.waterMeterType);
+        if (d.electricityMeterType !== undefined) setElectricityMeterType(d.electricityMeterType);
+        if (d.airConditioningStatus !== undefined) setAirConditioningStatus(d.airConditioningStatus);
+        if (d.fanStatus !== undefined) setFanStatus(d.fanStatus);
+        if (d.garageCapacity !== undefined) setGarageCapacity(d.garageCapacity);
+        if (d.vehicleAccess !== undefined) setVehicleAccess(d.vehicleAccess === null ? null : Boolean(d.vehicleAccess));
+        if (d.secureMotorcycleAccess !== undefined) setSecureMotorcycleAccess(d.secureMotorcycleAccess === null ? null : Boolean(d.secureMotorcycleAccess));
+        if (d.accessibility !== undefined) setAccessibility(d.accessibility);
+        if (d.visitFeeAmount !== undefined) setVisitFeeAmount(d.visitFeeAmount);
         if (d.amenities) setAmenities(d.amenities);
         if (d.photos) setPhotos(d.photos);
         if (d.videos) setVideos(d.videos);
@@ -211,6 +266,9 @@ export function PropertyFormPage() {
         step, title, types, usages, condition, status, rentalType, price, chargesAmount, leaseMonths, availableFrom, city,
         neighborhood, address, rooms, bedrooms, livingRooms, bathrooms, surface, description, conditions, depositMonths,
         advanceMonths, commissionMonths, utilitiesDeposit, specialUsage, amenities, photos, videos, ownerId,
+        householdCount, floorNumber, householdsPerFloor, waterMeterType, electricityMeterType,
+        airConditioningStatus, fanStatus, garageCapacity, vehicleAccess, secureMotorcycleAccess,
+        accessibility, visitFeeAmount,
       }));
     } catch { /* quota atteint : ignoré */ }
   });
@@ -285,7 +343,7 @@ export function PropertyFormPage() {
     }
   };
 
-  const validateStep = (n: number): string => {
+  const validateStep = (n: number, validatePublication = false): string => {
     if (n === 0) {
       if (!title.trim()) return "Indiquez le titre de l'annonce.";
       if (types.length === 0) return 'Choisissez au moins un type de bien.';
@@ -295,6 +353,16 @@ export function PropertyFormPage() {
     }
     if (n === 1) {
       if (!price || Number(price) <= 0) return 'Indiquez un loyer supérieur à 0.';
+      if (validatePublication) {
+        if (hasStructureDetails && (!householdCount || !floorNumber || !householdsPerFloor)) {
+          return 'Complétez la structure du bien : nombre de ménages, niveau et ménages par niveau.';
+        }
+        if (!waterMeterType || !electricityMeterType || !airConditioningStatus || !fanStatus || garageCapacity === '') {
+          return 'Précisez les compteurs d’eau et d’électricité, la climatisation, les brasseurs et le garage (ou sélectionnez « Non concerné »).';
+        }
+        if (!accessibility) return 'Indiquez le niveau d’accessibilité du bien.';
+        if (visitFeeAmount === '') return 'Indiquez les frais de visite ou sélectionnez « Aucun frais ».';
+      }
     }
     return '';
   };
@@ -310,7 +378,7 @@ export function PropertyFormPage() {
   const save = async (publish: boolean) => {
     const asDraft = !publish;
     for (let n = 0; n <= 1; n++) {
-      const msg = validateStep(n);
+      const msg = validateStep(n, publish);
       if (msg) {
         setStep(n);
         return setError(msg);
@@ -344,6 +412,18 @@ export function PropertyFormPage() {
         commission_months: commissionMonths ? Number(commissionMonths) : null,
         utilities_deposit: utilitiesDeposit ? Number(utilitiesDeposit) : null,
         special_usage: usages.includes('special') && specialUsage.trim() ? specialUsage.trim() : null,
+        household_count: hasStructureDetails && householdCount ? Number(householdCount) : null,
+        floor_number: hasStructureDetails && floorNumber !== '' ? Number(floorNumber) : null,
+        households_per_floor: hasStructureDetails && householdsPerFloor ? Number(householdsPerFloor) : null,
+        water_meter_type: waterMeterType || null,
+        electricity_meter_type: electricityMeterType || null,
+        air_conditioning_status: airConditioningStatus || null,
+        fan_status: fanStatus || null,
+        garage_capacity: garageCapacity === '' ? null : Number(garageCapacity),
+        vehicle_access: vehicleAccess,
+        secure_motorcycle_access: secureMotorcycleAccess,
+        accessibility: accessibility || null,
+        visit_fee_amount: visitFeeAmount === '' ? null : Number(visitFeeAmount),
         surface: surface ? Number(surface) : undefined,
         description: description.trim() || undefined,
         conditions: conditions.trim() || undefined,
@@ -375,6 +455,7 @@ export function PropertyFormPage() {
 
   const priceNum = Number(price) || 0;
   const chargesNum = Number(chargesAmount) || 0;
+  const hasStructureDetails = types.some((type) => ['Appartement', 'Maison personnelle', 'Immeuble'].includes(type));
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -543,8 +624,40 @@ export function PropertyFormPage() {
                   <Input label="Salles d'eau" type="number" min="0" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} />
                   <Input label="Surface (m²)" type="number" min="0" value={surface} onChange={(e) => setSurface(e.target.value)} />
                 </div>
+                {hasStructureDetails && (
+                  <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Structure</h3>
+                      <p className="mt-1 text-[11px] text-slate-500">Ces précisions sont requises pour les appartements, maisons personnelles et immeubles.</p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="space-y-1.5">
+                        <label htmlFor="pf-household-count" className={labelClass}>Nombre de ménages</label>
+                        <select id="pf-household-count" value={householdCount} onChange={(e) => setHouseholdCount(e.target.value)} className={selectClass}>
+                          <option value="">Sélectionner…</option>
+                          {Array.from({ length: 29 }, (_, i) => i + 2).map((count) => <option key={count} value={count}>{count}</option>)}
+                        </select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor="pf-floor-number" className={labelClass}>Niveau</label>
+                        <select id="pf-floor-number" value={floorNumber} onChange={(e) => setFloorNumber(e.target.value)} className={selectClass}>
+                          <option value="">Sélectionner…</option>
+                          <option value="0">Rez-de-chaussée</option>
+                          {Array.from({ length: 30 }, (_, i) => i + 1).map((floor) => <option key={floor} value={floor}>{floor === 1 ? '1er étage' : `${floor}e étage`}</option>)}
+                        </select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor="pf-households-per-floor" className={labelClass}>Ménages par niveau</label>
+                        <select id="pf-households-per-floor" value={householdsPerFloor} onChange={(e) => setHouseholdsPerFloor(e.target.value)} className={selectClass}>
+                          <option value="">Sélectionner…</option>
+                          {Array.from({ length: 30 }, (_, i) => i + 1).map((count) => <option key={count} value={count}>{count}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="space-y-1.5">
-                  <span className={labelClass}>Équipements</span>
+                  <span className={labelClass}>Équipements existants</span>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {AMENITIES.map((a) => {
                       const on = amenities.includes(a);
@@ -557,18 +670,91 @@ export function PropertyFormPage() {
                     })}
                   </div>
                 </div>
+                <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Équipements et compteurs</h3>
+                    <p className="mt-1 text-[11px] text-slate-500">Sélectionnez une réponse ou « Non concerné » pour chaque équipement absent du bien.</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label htmlFor="pf-water-meter" className={labelClass}>Eau</label>
+                      <select id="pf-water-meter" value={waterMeterType} onChange={(e) => setWaterMeterType(e.target.value as MeterAvailability | '')} className={selectClass}>
+                        <option value="">Sélectionner…</option>
+                        {METER_AVAILABILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="pf-electricity-meter" className={labelClass}>Électricité</label>
+                      <select id="pf-electricity-meter" value={electricityMeterType} onChange={(e) => setElectricityMeterType(e.target.value as MeterAvailability | '')} className={selectClass}>
+                        <option value="">Sélectionner…</option>
+                        {METER_AVAILABILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="pf-air-conditioning" className={labelClass}>Climatisation</label>
+                      <select id="pf-air-conditioning" value={airConditioningStatus} onChange={(e) => setAirConditioningStatus(e.target.value as EquipmentAvailability | '')} className={selectClass}>
+                        <option value="">Sélectionner…</option>
+                        {EQUIPMENT_AVAILABILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="pf-fan-status" className={labelClass}>Brasseurs</label>
+                      <select id="pf-fan-status" value={fanStatus} onChange={(e) => setFanStatus(e.target.value as EquipmentAvailability | '')} className={selectClass}>
+                        <option value="">Sélectionner…</option>
+                        {EQUIPMENT_AVAILABILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="pf-garage-capacity" className={labelClass}>Garage personnel</label>
+                      <select id="pf-garage-capacity" value={garageCapacity} onChange={(e) => setGarageCapacity(e.target.value)} className={selectClass}>
+                        <option value="">Sélectionner…</option>
+                        <option value="0">Aucun garage</option>
+                        {Array.from({ length: 30 }, (_, i) => i + 1).map((count) => <option key={count} value={count}>{count} véhicule{count > 1 ? 's' : ''}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-700">
+                    <label className="inline-flex items-center gap-2">
+                      <input type="checkbox" checked={vehicleAccess === true} onChange={(e) => setVehicleAccess(e.target.checked)} className="rounded text-brand-600" />
+                      Accès véhicules
+                    </label>
+                    <label className="inline-flex items-center gap-2">
+                      <input type="checkbox" checked={secureMotorcycleAccess === true} onChange={(e) => setSecureMotorcycleAccess(e.target.checked)} className="rounded text-brand-600" />
+                      Accès motos sécurisé
+                    </label>
+                  </div>
+                  {(vehicleAccess === null || secureMotorcycleAccess === null) && (
+                    <p className="text-[11px] text-slate-500">Certaines informations d’accès de cette ancienne annonce ne sont pas encore renseignées.</p>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="pf-accessibility" className={labelClass}>Accessibilité</label>
+                  <select id="pf-accessibility" value={accessibility} onChange={(e) => setAccessibility(e.target.value as PropertyAccessibility | '')} className={selectClass}>
+                    <option value="">Sélectionner…</option>
+                    {PROPERTY_ACCESSIBILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </div>
                 <div className="space-y-1.5">
                   <label htmlFor="pf-desc" className={labelClass}>Description</label>
                   <textarea id="pf-desc" rows={4} placeholder="Luminosité, état général, proximité des axes principaux, écoles…" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-lg border border-slate-300 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
                 </div>
                 <div className="space-y-1.5">
-                  <span className={labelClass}>Conditions d'entrée <span className="font-normal normal-case text-slate-500">(affichées dans l'annonce)</span></span>
+                  <span className={labelClass}>Conditions locatives <span className="font-normal normal-case text-slate-500">(affichées dans l'annonce)</span></span>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <Input label="Caution (mois)" type="number" min="0" step="0.5" placeholder="ex. 3" value={depositMonths} onChange={(e) => setDepositMonths(e.target.value)} />
                     <Input label="Avance (mois)" type="number" min="0" step="0.5" placeholder="ex. 3" value={advanceMonths} onChange={(e) => setAdvanceMonths(e.target.value)} />
                     <Input label="Commission (mois)" type="number" min="0" step="0.5" placeholder="ex. 1" value={commissionMonths} onChange={(e) => setCommissionMonths(e.target.value)} />
                     <MoneyInput label="Caution eau & électricité" placeholder="montant FCFA" value={utilitiesDeposit} onValueChange={setUtilitiesDeposit} />
                   </div>
+                  <div className="max-w-sm space-y-1.5">
+                    <label htmlFor="pf-visit-fee" className={labelClass}>Frais de visite (FCFA)</label>
+                    <select id="pf-visit-fee" value={visitFeeAmount} onChange={(e) => setVisitFeeAmount(e.target.value)} className={selectClass}>
+                      <option value="">Sélectionner…</option>
+                      <option value="0">Aucun frais</option>
+                      {[2000, 3000, 5000, 10000].map((amount) => <option key={amount} value={amount}>{amount.toLocaleString('fr-FR')} FCFA</option>)}
+                    </select>
+                  </div>
+                  <p className="text-[11px] text-slate-500">Le montant est indicatif : aucun paiement ne doit être effectué avant la visite et la vérification du bien.</p>
                 </div>
                 <Input label="Autres conditions (facultatif)" placeholder="ex. Paiement par trimestre possible" value={conditions} onChange={(e) => setConditions(e.target.value)} />
               </>

@@ -12,7 +12,15 @@ import { InquiryModal } from '../../components/public/InquiryModal';
 import { ShareProperty } from '../../components/public/ShareProperty';
 import { PropertyUnavailable } from '../../components/public/PropertyUnavailable';
 import { useAuth } from '../../contexts/AuthContext';
-import { typesOf, conditionLabel, roomsSummary, entryConditions } from '../../lib/catalog';
+import {
+  typesOf,
+  conditionLabel,
+  roomsSummary,
+  entryConditions,
+  METER_AVAILABILITY_OPTIONS,
+  EQUIPMENT_AVAILABILITY_OPTIONS,
+  PROPERTY_ACCESSIBILITY_OPTIONS,
+} from '../../lib/catalog';
 import {
   MapPin,
   Bed,
@@ -81,7 +89,18 @@ export function PropertyDetailPage() {
   const photos = property.photos || [];
   const currentPhoto = photos.length > 0 ? photos[selectedPhotoIndex] : null;
 
-  const isVerified = property.owner_verified || property.owner?.is_verified || property.owner?.verification_status === 'verified';
+  const isVerified = property.owner_verified
+    || property.owner?.is_verified
+    || property.owner?.verification_status === 'verified'
+    || property.profiles?.is_verified
+    || property.profiles?.verification_status === 'verified';
+  const advertiser = property.owner || property.profiles;
+  const advertiserName = advertiser?.agency_name?.trim() || advertiser?.full_name?.trim() || 'Annonceur';
+  const advertiserPhone = advertiser?.phone?.trim() || '';
+  const advertiserWhatsAppDigits = advertiserPhone.replace(/\D/g, '');
+  const advertiserWhatsAppLink = advertiserWhatsAppDigits.length >= 6
+    ? `https://wa.me/${advertiserWhatsAppDigits}?text=${encodeURIComponent(`Bonjour, je vous contacte au sujet du bien « ${property.title} » à ${property.city}.`)}`
+    : null;
 
   return (
     <>
@@ -255,21 +274,89 @@ export function PropertyDetailPage() {
                   </span>
                 </div>
               )}
-              {property.water_source && (
+              {property.water_meter_type && (
                 <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <span className="text-slate-500 flex items-center gap-1">
                     <Droplets className="h-3.5 w-3.5 text-blue-500" />
                     Alimentation Eau :
                   </span>
-                  <span className="font-semibold text-slate-800">{property.water_source}</span>
+                  <span className="font-semibold text-slate-800">
+                    {METER_AVAILABILITY_OPTIONS.find((option) => option.value === property.water_meter_type)?.label || property.water_meter_type}
+                  </span>
                 </div>
               )}
-              {property.electricity_meter && (
+              {property.electricity_meter_type && (
                 <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <span className="text-slate-500 flex items-center gap-1">
                     Compteur électricité :
                   </span>
-                  <span className="font-semibold text-slate-800">{property.electricity_meter}</span>
+                  <span className="font-semibold text-slate-800">
+                    {METER_AVAILABILITY_OPTIONS.find((option) => option.value === property.electricity_meter_type)?.label || property.electricity_meter_type}
+                  </span>
+                </div>
+              )}
+              {property.air_conditioning_status && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Climatisation :</span>
+                  <span className="font-semibold text-slate-800">
+                    {EQUIPMENT_AVAILABILITY_OPTIONS.find((option) => option.value === property.air_conditioning_status)?.label || property.air_conditioning_status}
+                  </span>
+                </div>
+              )}
+              {property.fan_status && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Brasseurs :</span>
+                  <span className="font-semibold text-slate-800">
+                    {EQUIPMENT_AVAILABILITY_OPTIONS.find((option) => option.value === property.fan_status)?.label || property.fan_status}
+                  </span>
+                </div>
+              )}
+              {property.garage_capacity != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Garage personnel :</span>
+                  <span className="font-semibold text-slate-800">
+                    {property.garage_capacity === 0 ? 'Aucun' : `${property.garage_capacity} véhicule${property.garage_capacity > 1 ? 's' : ''}`}
+                  </span>
+                </div>
+              )}
+              {property.vehicle_access != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Accès véhicules :</span>
+                  <span className="font-semibold text-slate-800">{property.vehicle_access ? 'Oui' : 'Non'}</span>
+                </div>
+              )}
+              {property.secure_motorcycle_access != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Accès motos sécurisé :</span>
+                  <span className="font-semibold text-slate-800">{property.secure_motorcycle_access ? 'Oui' : 'Non'}</span>
+                </div>
+              )}
+              {property.accessibility && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Accessibilité :</span>
+                  <span className="font-semibold text-slate-800">
+                    {PROPERTY_ACCESSIBILITY_OPTIONS.find((option) => option.value === property.accessibility)?.label || property.accessibility}
+                  </span>
+                </div>
+              )}
+              {property.household_count != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Nombre de ménages :</span>
+                  <span className="font-semibold text-slate-800">{property.household_count}</span>
+                </div>
+              )}
+              {property.floor_number != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Niveau :</span>
+                  <span className="font-semibold text-slate-800">
+                    {property.floor_number === 0 ? 'Rez-de-chaussée' : property.floor_number === 1 ? '1er étage' : `${property.floor_number}e étage`}
+                  </span>
+                </div>
+              )}
+              {property.households_per_floor != null && (
+                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span className="text-slate-500">Ménages par niveau :</span>
+                  <span className="font-semibold text-slate-800">{property.households_per_floor}</span>
                 </div>
               )}
               {property.wifi_speed && (
@@ -311,10 +398,10 @@ export function PropertyDetailPage() {
           </div>
 
           {/* Conditions de bail (Caution, Avance, etc.) */}
-          {(property.conditions || entryConditions(property).length > 0) && (
+          {(property.conditions || entryConditions(property).length > 0 || property.visit_fee_amount != null) && (
             <div className="space-y-2 pb-6 border-b border-slate-200">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                Conditions de bail & modalités d'entrée
+                Conditions locatives
               </h2>
               <div className="space-y-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-md border border-slate-200 leading-relaxed">
                 {entryConditions(property, (n) => formatPrice(n, property.currency)).length > 0 && (
@@ -322,9 +409,25 @@ export function PropertyDetailPage() {
                     {entryConditions(property, (n) => formatPrice(n, property.currency)).map((c) => (
                       <div key={c.label}><dt className="text-slate-500">{c.label}</dt><dd className="font-semibold text-slate-900">{c.value}</dd></div>
                     ))}
+                    {property.visit_fee_amount != null && (
+                      <div>
+                        <dt className="text-slate-500">Frais de visite</dt>
+                        <dd className="font-semibold text-slate-900">
+                          {property.visit_fee_amount === 0 ? 'Aucun frais annoncé' : `${property.visit_fee_amount.toLocaleString('fr-FR')} FCFA`}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 )}
+                {property.visit_fee_amount != null && entryConditions(property).length === 0 && (
+                  <p className="font-semibold text-slate-900">
+                    Frais de visite : {property.visit_fee_amount === 0 ? 'Aucun frais annoncé' : `${property.visit_fee_amount.toLocaleString('fr-FR')} FCFA`}
+                  </p>
+                )}
                 {property.conditions && <p>{property.conditions}</p>}
+                {property.visit_fee_amount != null && property.visit_fee_amount > 0 && (
+                  <p className="text-[11px] text-slate-500">Montant indicatif annoncé par l’annonceur. N’effectuez aucun paiement avant la visite et la vérification du bien.</p>
+                )}
               </div>
             </div>
           )}
@@ -384,23 +487,35 @@ export function PropertyDetailPage() {
               />
             </div>
 
-            {/* Landlord / Agency Info & Verification Badge */}
+            {/* Annonceur et coordonnées */}
             <div className="pt-4 border-t border-slate-100 space-y-3">
               <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                   <ShieldCheck className="h-4 w-4 text-brand-600 shrink-0" />
-                  <span>
-                    {property.owner?.agency_name || property.owner?.full_name || 'Bailleur vérifié'}
-                  </span>
+                  <span>{advertiserName}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Identité et documents de propriété validés par l'équipe conformité Daheemo.
+                  {isVerified
+                    ? 'Identité et documents de propriété validés par l’équipe conformité Daheemo.'
+                    : 'Annonceur de ce bien. Contactez-le pour toute question ou pour organiser une visite.'}
                 </p>
+                {advertiserPhone ? (
+                  advertiserWhatsAppLink ? (
+                    <a href={advertiserWhatsAppLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800">
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      WhatsApp : {advertiserPhone}
+                    </a>
+                  ) : (
+                    <p className="text-xs font-semibold text-slate-700">Téléphone : {advertiserPhone}</p>
+                  )
+                ) : (
+                  <p className="text-[11px] text-slate-500">Numéro WhatsApp non renseigné.</p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 text-[11px] text-slate-400">
                 <Info className="h-3.5 w-3.5 shrink-0" />
-                <span>Aucun frais de visite n'est exigible avant signature d'un bail en règle.</span>
+                <span>N’effectuez aucun paiement avant la visite et la vérification du bien.</span>
               </div>
             </div>
           </div>
