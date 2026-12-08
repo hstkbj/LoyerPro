@@ -168,8 +168,8 @@ export function PropertiesPage() {
         </p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
-        <div className="lg:sticky lg:top-24">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0 lg:sticky lg:top-24">
           <button
             type="button"
             aria-expanded={mobileFiltersOpen}
@@ -233,21 +233,6 @@ export function PropertiesPage() {
                 </div>
 
                 <div className="space-y-3 border-t border-slate-100 pt-4">
-                  <div>
-                    <label htmlFor="f-type" className="mb-1.5 block text-xs font-semibold text-slate-700">Type de bien</label>
-                    <select
-                      id="f-type"
-                      value={type}
-                      onChange={(e) => setType(e.target.value)}
-                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                    >
-                      <option value="">Tous les types</option>
-                      {PROPERTY_TYPES.map((propertyType) => (
-                        <option key={propertyType.type} value={propertyType.type}>{propertyType.type}</option>
-                      ))}
-                    </select>
-                  </div>
-
                   <div>
                     <label htmlFor="f-city" className="mb-1.5 block text-xs font-semibold text-slate-700">Ville</label>
                     <select
@@ -394,6 +379,42 @@ export function PropertiesPage() {
                         </button>
                       );
                     })}
+                  </div>
+                </fieldset>
+                <fieldset className="min-w-0 border-t border-slate-100 pt-4">
+                  <legend className="mb-2 text-xs font-semibold text-slate-700">Type de logement</legend>
+                  <div
+                    role="group"
+                    aria-label="Type de logement"
+                    className="-mx-1 flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin] lg:flex-wrap lg:overflow-visible"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={type === ''}
+                      onClick={() => setType('')}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        type === ''
+                          ? 'border-brand-600 bg-brand-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
+                      }`}
+                    >
+                      Tous
+                    </button>
+                    {PROPERTY_TYPES.map((propertyType) => (
+                      <button
+                        key={propertyType.type}
+                        type="button"
+                        aria-pressed={type === propertyType.type}
+                        onClick={() => setType(type === propertyType.type ? '' : propertyType.type)}
+                        className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          type === propertyType.type
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
+                        }`}
+                      >
+                        {propertyType.type}
+                      </button>
+                    ))}
                   </div>
                 </fieldset>
                 <Button type="submit" variant="primary" size="md" className="w-full lg:hidden">
