@@ -101,7 +101,7 @@ export function registerShareRoutes(app: express.Express) {
         '<meta property="og:site_name" content="Daheemo" />',
         '<meta property="og:title" content="Cette annonce n\'est plus disponible" />',
         '<meta property="og:description" content="Découvrez d\'autres logements disponibles sur Daheemo." />',
-        `<meta property="og:image" content="${esc(origin)}/og-image.png" />`,
+        `<meta property="og:image" content="${esc(origin)}/og-image-daheemo.png" />`,
       ].join('\n');
       return res.status(200).send(withMeta(template, tags, "Annonce indisponible | Daheemo"));
     }
@@ -114,7 +114,7 @@ export function registerShareRoutes(app: express.Express) {
     const description = shorten(own ? `${own}` : `${types.join(', ')}${where ? ` à ${where}` : ''}`, 200) + ` · ${price}`;
 
     const photo = Array.isArray(property.photos) ? property.photos.find((p: string) => /^https:\/\//.test(p)) : null;
-    const image = photo || `${origin}/og-image.png`;
+    const image = photo || `${origin}/og-image-daheemo.png`;
     const pageUrl = `${origin}/properties/${encodeURIComponent(slug)}`;
     const title = String(property.title);
 

@@ -18,7 +18,7 @@ export const SITE = {
   url: clean(env.VITE_SITE_URL, typeof window !== 'undefined' ? window.location.origin : 'https://loyerpro.vercel.app').replace(/\/+$/, ''),
   locale: 'fr_FR',
   themeColor: '#EA5D6E',
-  ogImage: '/og-image.png',
+  ogImage: '/og-image-daheemo.png',
   supportEmail: clean(env.VITE_SUPPORT_EMAIL, 'support@daheemo.com'),
   // Numéro WhatsApp au format international sans "+" (ex. 22997000000).
   whatsappNumber: clean(env.VITE_WHATSAPP_NUMBER, ''),
