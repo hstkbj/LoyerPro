@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Globe, EyeOff, Pencil, ExternalLink, Undo2, Check } from 'lucide-react';
 import { getSupabase } from '../../services/supabase/client';
-import { adminFetch } from '../../services/admin/adminApi';
 import { propertyService } from '../../services/properties/propertyService';
 import { PageHeader, Panel, fieldClass, labelClass, dateFr } from '../dashboard/operations/shared';
 import { typesOf } from '../../lib/catalog';
@@ -24,7 +23,6 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
   const { id } = useParams<{ id: string }>();
   const isManagerMode = mode === 'manager';
   const base = isManagerMode ? '/gestion' : '/superadmin/gestion';
-  const [managers, setManagers] = useState<{ id: string; full_name: string; is_suspended?: boolean }[]>([]);
   const { formatPrice } = useGeo();
   const [property, setProperty] = useState<Property | null>(null);
   const [owner, setOwner] = useState<Owner | null>(null);
@@ -69,10 +67,6 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
         supabase.from('payments').select('id, contract_id, amount, payment_date, period_month, payment_method, status, tenant:tenants(full_name)').eq('property_id', id).order('payment_date', { ascending: false }).limit(60),
       ]);
       setOwner((o.data as Owner) || null);
-      if (!isManagerMode) {
-        const m = await supabase.from('profiles').select('id, full_name, is_suspended').eq('role', 'gestionnaire').order('full_name');
-        setManagers((m.data || []) as any);
-      }
       setTenants((t.data || []) as Tenant[]);
       setContracts((c.data || []) as unknown as ContractRow[]);
       setPayments((p.data || []) as unknown as PaymentRow[]);
@@ -93,10 +87,6 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
 
   const togglePublish = () => run(async () => { await propertyService.updateProperty(property.id, { published: !property.published, is_draft: property.published } as any); return property.published ? 'Annonce retirée du site.' : 'Annonce mise en ligne.'; });
   const setStatus = (status: string) => run(async () => { await propertyService.updateProperty(property.id, { status } as any); return 'Statut mis à jour.'; });
-  const assignManager = (managerId: string) => run(async () => {
-    await adminFetch('/api/admin/gestion/assign', { method: 'POST', body: JSON.stringify({ property_id: property.id, manager_id: managerId || null }) });
-    return managerId ? 'Bien attribué : le gestionnaire a été notifié (push, e-mail, SMS).' : 'Le bien n\'a plus de gestionnaire.';
-  });
   const backToPilot = () => {
     if (!window.confirm('Rendre la gestion de ce bien au propriétaire (Daheemo Pilote) ?')) return;
     return run(async () => { await propertyService.updateProperty(property.id, { management_mode: 'pilot' } as any); return 'Le bien est repassé en Daheemo Pilote.'; });
@@ -156,7 +146,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Link to={base} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" /> {isManagerMode ? 'Mes biens confiés' : 'Daheemo Gestion'}</Link>
+      <Link to={base} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" /> {isManagerMode ? 'Portefeuille partagé' : 'Daheemo Gestion'}</Link>
       <PageHeader title={property.title} description={`${typesOf(property).join(' · ')} · ${property.city} · ${formatPrice(property.price)}/mois`} />
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
       {notice && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</div>}
@@ -174,15 +164,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
             <p className="flex items-center gap-2 text-sm font-semibold text-ink">
               {property.published ? <><Globe className="h-4 w-4 text-brand-600" /> En ligne</> : <><EyeOff className="h-4 w-4 text-slate-500" /> Brouillon (non visible)</>}
             </p>
-            {!isManagerMode && (
-              <div>
-                <label htmlFor="gp-manager" className={labelClass}>Gestionnaire</label>
-                <select id="gp-manager" className={fieldClass} value={property.manager_id || ''} disabled={busy} onChange={(e) => assignManager(e.target.value)}>
-                  <option value="">Non attribué</option>
-                  {managers.map((m) => <option key={m.id} value={m.id} disabled={m.is_suspended}>{m.full_name}{m.is_suspended ? ' (suspendu)' : ''}</option>)}
-                </select>
-              </div>
-            )}
+            <p className="text-xs font-medium text-brand-700">Portefeuille partagé par l’équipe Daheemo Gestion</p>
             <div>
               <label htmlFor="gp-status" className={labelClass}>Statut du bien</label>
               <select id="gp-status" className={fieldClass} value={property.status} disabled={busy} onChange={(e) => setStatus(e.target.value)}>

@@ -5,7 +5,6 @@ import { storageService } from '../../../services/storage/storageService';
 import { Input } from '../../../components/ui/Input';
 import { MoneyInput } from '../../../components/ui/MoneyInput';
 import { getSupabase } from '../../../services/supabase/client';
-import { useAuth } from '../../../contexts/AuthContext';
 import { Button } from '../../../components/ui/Button';
 import { PROPERTY_TYPES, USAGE_CATEGORIES, PROPERTY_CONDITIONS, AMENITIES, typesOf, usagesOf } from '../../../lib/catalog';
 import { useGeo } from '../../../contexts/GeoContext';
@@ -30,7 +29,6 @@ export function PropertyFormPage() {
   const staffBase = fromManager ? '/gestion' : '/superadmin/gestion';
   const backPath = fromStaff ? (id ? `${staffBase}/${id}` : staffBase) : '/dashboard/properties';
   const isEditing = Boolean(id);
-  const { profile } = useAuth();
   const { formatPrice } = useGeo();
 
   const [step, setStep] = useState(0);
@@ -124,11 +122,10 @@ export function PropertyFormPage() {
     if (!supabase) return;
     const loadOwners = async () => {
       if (fromManager) {
-        if (!profile?.id) return;
         const { data: properties, error: propertyError } = await supabase
           .from('properties')
           .select('user_id')
-          .eq('manager_id', profile.id);
+          .eq('management_mode', 'managed');
         if (propertyError) {
           setError(propertyError.message);
           return;
@@ -162,7 +159,7 @@ export function PropertyFormPage() {
       setOwners((data || []) as any);
     };
     loadOwners().catch((loadError: Error) => setError(loadError.message));
-  }, [fromStaff, fromManager, isEditing, profile?.id]);
+  }, [fromStaff, fromManager, isEditing]);
 
   // Brouillon local (nouvelle annonce) : rien n'est perdu en revenant en arrière ou en rechargeant la page.
   const DRAFT_KEY = 'daheemo_property_form_draft';

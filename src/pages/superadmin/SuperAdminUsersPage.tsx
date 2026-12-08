@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boolean }) {
-  const { adminVerifyUser, adminToggleSuspend, isSuperAdmin, profile } = useAuth();
+  const { adminVerifyUser, adminToggleSuspend, isSuperAdmin } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,14 +38,10 @@ export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boo
       const supabase = getSupabase();
       if (supabase) {
         if (managerMode) {
-          if (!profile?.id) {
-            setUsers([]);
-            return;
-          }
           const { data: properties, error: propertyError } = await supabase
             .from('properties')
             .select('user_id')
-            .eq('manager_id', profile.id);
+            .eq('management_mode', 'managed');
           if (propertyError) throw propertyError;
           const ownerIds = [...new Set((properties || []).map((property) => property.user_id))];
           if (ownerIds.length === 0) {
@@ -69,7 +65,7 @@ export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boo
 
   useEffect(() => {
     loadUsers();
-  }, [managerMode, profile?.id]);
+  }, [managerMode]);
 
   const handleApprove = async (userId: string) => {
     await adminVerifyUser(userId, 'verified');

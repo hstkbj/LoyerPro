@@ -7,6 +7,7 @@ import { PageHeader, Panel } from '../dashboard/operations/shared';
 interface PropertyRequest {
   id: string;
   message?: string | null;
+  status: 'pending' | 'approved' | 'rejected';
   created_at: string;
   owner?: { full_name: string; phone?: string; email?: string } | null;
   property?: { id: string; title: string; city: string } | null;
@@ -22,12 +23,17 @@ interface PublicRequest {
   motivations: string[];
   message?: string | null;
   status: string;
-  assigned_manager_id?: string | null;
   created_at: string;
 }
 
+const PROPERTY_STATUS: Record<PropertyRequest['status'], string> = {
+  pending: 'En attente',
+  approved: 'Acceptée',
+  rejected: 'Refusée',
+};
+
 const PUBLIC_STATUS: Record<string, string> = {
-  contacted: 'À contacter',
+  contacted: 'En cours',
   signed: 'Contrat signé',
   declined: 'Refusée',
 };
@@ -51,15 +57,13 @@ export function ManagerRequestsPage() {
     const [propertyResult, publicResult] = await Promise.all([
       supabase
         .from('property_management_requests')
-        .select('id, message, created_at, owner:profiles!property_management_requests_user_id_fkey(full_name, phone, email), property:properties!property_management_requests_property_id_fkey(id, title, city)')
+        .select('id, message, status, created_at, owner:profiles!property_management_requests_user_id_fkey(full_name, phone, email), property:properties!property_management_requests_property_id_fkey(id, title, city)')
         .eq('direction', 'to_managed')
-        .eq('status', 'pending')
         .order('created_at', { ascending: false }),
       supabase
         .from('management_requests')
-        .select('id, full_name, email, phone, city, property_types, motivations, message, status, assigned_manager_id, created_at')
-        .order('created_at', { ascending: false })
-        .limit(100),
+        .select('id, full_name, email, phone, city, property_types, motivations, message, status, created_at')
+        .order('created_at', { ascending: false }),
     ]);
 
     const loadError = propertyResult.error || publicResult.error;
@@ -86,8 +90,8 @@ export function ManagerRequestsPage() {
       setError(rpcError.message);
     } else {
       setNotice(kind === 'property'
-        ? 'Demande acceptée : le bien a été ajouté à votre portefeuille.'
-        : 'Demande acceptée : elle vous est attribuée pour prise de contact.');
+        ? 'Demande acceptée : le bien rejoint le portefeuille commun de Daheemo, visible par tous les gestionnaires.'
+        : 'Demande marquée en cours. Son statut est visible par tous les gestionnaires.');
       await load();
     }
     setBusyId('');
@@ -97,13 +101,13 @@ export function ManagerRequestsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="Demandes de gestion" description="Consultez les demandes des propriétaires et prenez en charge celles que vous pouvez gérer." />
+      <PageHeader title="Demandes de gestion" description="Tous les gestionnaires partagent les mêmes demandes et voient leur statut, même après leur prise en charge." />
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
       {notice && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</div>}
 
-      <Panel title={`Demandes des propriétaires Daheemo (${propertyRequests.length})`}>
+      <Panel title={`Demandes des propriétaires Daheemo (${propertyRequests.filter((request) => request.status === 'pending').length} en attente)`}>
         {loading ? <p className="text-sm text-slate-500">Chargement…</p> : propertyRequests.length === 0 ? (
-          <p className="flex items-center gap-2 text-sm text-slate-600"><Inbox className="h-4 w-4 text-slate-400" /> Aucune demande de propriétaire en attente.</p>
+          <p className="flex items-center gap-2 text-sm text-slate-600"><Inbox className="h-4 w-4 text-slate-400" /> Aucune demande de propriétaire.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {propertyRequests.map((request) => (
@@ -125,18 +129,20 @@ export function ManagerRequestsPage() {
                     Voir le bien <ExternalLink className="h-3 w-3" />
                   </Link>
                 )}
-                <button type="button" disabled={busyId === request.id} onClick={() => accept(request.id, 'property')} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-600 px-3 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
-                  <Check className="h-4 w-4" /> {busyId === request.id ? 'Acceptation…' : 'Accepter et gérer'}
-                </button>
+                {request.status === 'pending'
+                  ? <button type="button" disabled={busyId === request.id} onClick={() => accept(request.id, 'property')} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-600 px-3 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+                    <Check className="h-4 w-4" /> {busyId === request.id ? 'Acceptation…' : 'Accepter et gérer'}
+                  </button>
+                  : <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${request.status === 'approved' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{PROPERTY_STATUS[request.status]}</span>}
               </li>
             ))}
           </ul>
         )}
       </Panel>
 
-      <Panel title={`Demandes publiques « Confier mon bien » (${publicRequests.filter((request) => request.status === 'new').length} à prendre)`}>
+      <Panel title={`Demandes publiques « Confier mon bien » (${publicRequests.filter((request) => request.status === 'new').length} nouvelles)`}>
         {loading ? <p className="text-sm text-slate-500">Chargement…</p> : publicRequests.length === 0 ? (
-          <p className="flex items-center gap-2 text-sm text-slate-600"><Inbox className="h-4 w-4 text-slate-400" /> Aucune demande publique en attente.</p>
+          <p className="flex items-center gap-2 text-sm text-slate-600"><Inbox className="h-4 w-4 text-slate-400" /> Aucune demande publique.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {publicRequests.map((request) => (

@@ -137,9 +137,9 @@ la CLI Supabase (`supabase db push`) :
     bien et retouches des données de gestion.
 12. **`0012_gestionnaires.sql`** — Rôle gestionnaire et attribution sécurisée des biens.
 13. **`0013_annonces_retouches.sql`** — Ajustements des champs et conditions des annonces.
-14. **`0014_gestionnaire_portefeuille_complet.sql`** — Boîte de demandes du gestionnaire,
-    acceptation atomique des demandes, accès locatif complet au portefeuille et
-    association des opérations au propriétaire concerné.
+14. **`0014_gestionnaire_portefeuille_complet.sql`** — Portefeuille commun à tous les
+    gestionnaires actifs (sans attribution individuelle), demandes partagées avec leur
+    statut, accès locatif complet et association des opérations au propriétaire concerné.
 
 > ⚠️ Exécutez les migrations **dans l'ordre**, 0001 puis 0002 puis 0003... Elles sont
 > idempotentes (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`...) : vous pouvez les

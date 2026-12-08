@@ -1,13 +1,12 @@
 import type express from 'express';
 import { randomInt } from 'node:crypto';
 import {
-  getAdmin, requireSuperAdmin, escapeHtml, logMessage,
-  getMailTransport, getMailFromHeader, getTwilioConfig, sendTwilio, pushToUser,
+  requireSuperAdmin, escapeHtml,
+  getMailTransport, getMailFromHeader, getTwilioConfig, sendTwilio,
 } from './integrations.js';
 
 // ------------------------------------------------------------------
-// Équipe « Daheemo Gestion » : création des comptes gestionnaires par le superadmin,
-// attribution d'un bien à un gestionnaire et notifications (in-app + push + e-mail + SMS).
+// Équipe « Daheemo Gestion » : création et gestion des comptes gestionnaires par le superadmin.
 // ------------------------------------------------------------------
 
 type Rate = (name: string, max: number, windowMs: number) => express.RequestHandler;
@@ -19,68 +18,6 @@ function tempPassword(): string {
   let p = '';
   for (let i = 0; i < 12; i++) p += chars[randomInt(chars.length)];
   return p + '7!';
-}
-
-export interface NotifyOptions {
-  userId: string;
-  title: string;
-  body: string;
-  url: string;
-  /** Envoyer aussi un e-mail / un SMS (selon la configuration Intégrations). */
-  email?: boolean;
-  sms?: boolean;
-}
-
-/** Notifie un utilisateur sur tous les canaux disponibles. Ne lève jamais : renvoie ce qui est parti. */
-export async function notifyUser(o: NotifyOptions): Promise<{ inApp: boolean; push: number; email: boolean; sms: boolean }> {
-  const out = { inApp: false, push: 0, email: false, sms: false };
-  const admin = getAdmin();
-  if (!admin) return out;
-
-  try {
-    const { error } = await admin.from('notifications').insert({ user_id: o.userId, title: o.title, body: o.body, url: o.url });
-    out.inApp = !error;
-  } catch { /* table absente : on continue */ }
-
-  try { out.push = (await pushToUser(o.userId, o.title, o.body, o.url)).sent; } catch { /* pas d'abonnement */ }
-
-  const { data: p } = await admin.from('profiles').select('email, phone, full_name').eq('id', o.userId).maybeSingle();
-
-  if (o.email && p?.email) {
-    try {
-      const transport = await getMailTransport();
-      if (transport) {
-        const link = `${baseUrl()}${o.url}`;
-        await transport.sendMail({
-          from: await getMailFromHeader(),
-          to: p.email,
-          subject: o.title,
-          html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1F2937">
-            <h2 style="color:#EA5D6E;margin:0 0 12px">${escapeHtml(o.title)}</h2>
-            <p>Bonjour ${escapeHtml(p.full_name || '')},</p>
-            <p>${escapeHtml(o.body)}</p>
-            <p><a href="${escapeHtml(link)}" style="display:inline-block;background:#EA5D6E;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ouvrir Daheemo</a></p>
-          </div>`,
-        });
-        out.email = true;
-      }
-    } catch { /* SMTP indisponible */ }
-  }
-
-  if (o.sms && p?.phone) {
-    try {
-      const t = await getTwilioConfig();
-      if (t.smsReady) {
-        const text = `Daheemo : ${o.title}. ${o.body}`.slice(0, 300);
-        const r = await sendTwilio('sms', p.phone, text);
-        await logMessage({ channel: 'sms', recipient: p.phone, preview: text, status: 'sent', provider_id: r.sid });
-        out.sms = true;
-      }
-    } catch (e: any) {
-      await logMessage({ channel: 'sms', recipient: p.phone, preview: o.title, status: 'failed', error: e?.message });
-    }
-  }
-  return out;
 }
 
 export function registerGestionRoutes(app: express.Express, rateLimit: Rate) {
@@ -164,52 +101,4 @@ export function registerGestionRoutes(app: express.Express, rateLimit: Rate) {
     res.json({ ok: true, temp_password: password, emailed });
   });
 
-  // Attribution d'un bien à un gestionnaire (ou retrait) + notifications.
-  app.post('/api/admin/gestion/assign', rateLimit('assign-manager', 120, 3600_000), async (req, res) => {
-    const ctx = await requireSuperAdmin(req, res); if (!ctx) return;
-    const propertyId = String(req.body?.property_id || '');
-    const managerId = req.body?.manager_id ? String(req.body.manager_id) : null;
-    if (!propertyId) return res.status(400).json({ error: 'Bien requis.' });
-
-    const { data: prop } = await ctx.admin.from('properties').select('id, title, city, user_id, manager_id').eq('id', propertyId).maybeSingle();
-    if (!prop) return res.status(404).json({ error: 'Bien introuvable.' });
-
-    if (managerId) {
-      const { data: m } = await ctx.admin.from('profiles').select('id, role, is_suspended, full_name').eq('id', managerId).maybeSingle();
-      if (!m || m.role !== 'gestionnaire' || m.is_suspended) return res.status(400).json({ error: 'Ce gestionnaire est introuvable ou suspendu.' });
-    }
-
-    const patch = managerId
-      ? { manager_id: managerId, management_mode: 'managed', manager_assigned_at: new Date().toISOString() }
-      : { manager_id: null, manager_assigned_at: null };
-    const { error } = await ctx.admin.from('properties').update(patch).eq('id', propertyId);
-    if (error) return res.status(500).json({ error: error.message });
-
-    const sent: Record<string, unknown> = {};
-    if (managerId && managerId !== prop.manager_id) {
-      sent.manager = await notifyUser({
-        userId: managerId,
-        title: 'Un bien vous a été confié',
-        body: `« ${prop.title} » (${prop.city}) est désormais sous votre gestion.`,
-        url: `/gestion/${prop.id}`,
-        email: true,
-        sms: true,
-      });
-      sent.owner = await notifyUser({
-        userId: prop.user_id,
-        title: 'Votre bien est géré par Daheemo',
-        body: `Un gestionnaire Daheemo s'occupe maintenant de « ${prop.title} ».`,
-        url: '/dashboard/properties',
-      });
-    }
-    if (prop.manager_id && prop.manager_id !== managerId) {
-      sent.previous = await notifyUser({
-        userId: prop.manager_id,
-        title: 'Un bien ne vous est plus confié',
-        body: `« ${prop.title} » a été retiré de votre portefeuille.`,
-        url: '/gestion',
-      });
-    }
-    res.json({ ok: true, notified: sent });
-  });
 }

@@ -5,7 +5,6 @@ import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 import { ArrowLeft } from 'lucide-react';
 import { getSupabase } from '../../../services/supabase/client';
-import { useAuth } from '../../../contexts/AuthContext';
 
 export function TenantFormPage() {
   const navigate = useNavigate();
@@ -13,7 +12,6 @@ export function TenantFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
   const fromManager = location.pathname.startsWith('/gestion');
-  const { profile } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
@@ -35,11 +33,11 @@ export function TenantFormPage() {
     if (!fromManager || isEditing) return;
     const loadOwners = async () => {
       const supabase = getSupabase();
-      if (!supabase || !profile?.id) return;
+      if (!supabase) return;
       const { data: properties, error: propertyError } = await supabase
         .from('properties')
         .select('user_id')
-        .eq('manager_id', profile.id);
+        .eq('management_mode', 'managed');
       if (propertyError) throw propertyError;
       const ownerIds = [...new Set((properties || []).map((property) => property.user_id))];
       if (ownerIds.length === 0) return setOwners([]);
@@ -50,7 +48,7 @@ export function TenantFormPage() {
       setOwnerId(list[0]?.id || '');
     };
     loadOwners().catch((loadError: Error) => setError(loadError.message));
-  }, [fromManager, isEditing, profile?.id]);
+  }, [fromManager, isEditing]);
 
   useEffect(() => {
     async function load() {

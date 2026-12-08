@@ -5,12 +5,10 @@ import { getSupabase } from '../../services/supabase/client';
 import { PageHeader, Panel, fieldClass, labelClass } from '../dashboard/operations/shared';
 import { typesOf } from '../../lib/catalog';
 import { useGeo } from '../../contexts/GeoContext';
-import { useAuth } from '../../contexts/AuthContext';
-import { adminFetch } from '../../services/admin/adminApi';
 
 interface Row {
   id: string; title: string; city: string; price: number; published: boolean; status: string;
-  photos?: string[]; type?: string; types?: string[]; user_id: string; manager_id?: string | null;
+  photos?: string[]; type?: string; types?: string[]; user_id: string;
   owner?: { full_name: string; phone?: string; verification_status?: string } | null;
 }
 
@@ -31,11 +29,8 @@ function Stat({ icon: Icon, label, value, to, tone = 'brand' }: { icon: React.Co
 
 export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'manager' }) {
   const { formatPrice } = useGeo();
-  const { profile } = useAuth();
   const isManagerMode = mode === 'manager';
   const base = isManagerMode ? '/gestion' : '/superadmin/gestion';
-  const [managers, setManagers] = useState<{ id: string; full_name: string; is_suspended?: boolean }[]>([]);
-  const [busyId, setBusyId] = useState('');
   const [rows, setRows] = useState<Row[]>([]);
   const [pilots, setPilots] = useState<Row[]>([]);
   const [rented, setRented] = useState(0);
@@ -48,9 +43,8 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
   const load = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) { setError('Base de données non configurée.'); setLoading(false); return; }
-    const cols = 'id, title, city, price, published, status, photos, type, types, user_id, manager_id, management_mode, owner:user_id(full_name, phone, verification_status)';
-    let managedQ = supabase.from('properties').select(cols).eq('management_mode', 'managed').order('created_at', { ascending: false });
-    if (isManagerMode && profile?.id) managedQ = managedQ.eq('manager_id', profile.id);
+    const cols = 'id, title, city, price, published, status, photos, type, types, user_id, management_mode, owner:user_id(full_name, phone, verification_status)';
+    const managedQ = supabase.from('properties').select(cols).eq('management_mode', 'managed').order('created_at', { ascending: false });
     const [managed, pilot, req, owners] = await Promise.all([
       managedQ,
       isManagerMode ? Promise.resolve({ data: [] as any[] }) : supabase.from('properties').select(cols).eq('management_mode', 'pilot').order('created_at', { ascending: false }).limit(200),
@@ -68,21 +62,8 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
       setRented(count ?? 0);
     } else setRented(0);
     setLoading(false);
-    if (!isManagerMode) {
-      const { data: m } = await supabase.from('profiles').select('id, full_name, is_suspended').eq('role', 'gestionnaire').order('full_name');
-      setManagers((m || []) as any);
-    }
-  }, [isManagerMode, profile?.id]);
+  }, [isManagerMode]);
   useEffect(() => { load(); }, [load]);
-
-  const assign = async (propertyId: string, managerId: string) => {
-    setBusyId(propertyId); setError('');
-    try {
-      await adminFetch('/api/admin/gestion/assign', { method: 'POST', body: JSON.stringify({ property_id: propertyId, manager_id: managerId || null }) });
-      await load();
-    } catch (e: any) { setError(e.message); }
-    finally { setBusyId(''); }
-  };
 
   const take = async () => {
     const supabase = getSupabase();
@@ -98,7 +79,7 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title="Daheemo Gestion"
-        description={isManagerMode ? 'Les biens qui vous sont confiés : mise en ligne, locataires, baux et loyers.' : 'Les biens que les propriétaires nous confient, leur attribution aux gestionnaires, et le suivi des propriétaires inscrits.'}
+        description={isManagerMode ? 'Tous les gestionnaires Daheemo partagent ce portefeuille : biens, locataires, baux et loyers.' : 'Les biens confiés à l’entreprise Daheemo Gestion et gérés en commun par son équipe.'}
       />
       <div>
         <Link to={`${base}/properties/create`} className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" /> Créer un bien pour un propriétaire</Link>
@@ -131,9 +112,9 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
         )}
       </div>
 
-      <Panel title={isManagerMode ? 'Mes biens confiés' : 'Biens confiés à Daheemo Gestion'}>
+      <Panel title={isManagerMode ? 'Portefeuille partagé' : 'Biens confiés à Daheemo Gestion'}>
         {loading ? <p className="text-sm text-slate-500">Chargement…</p> : rows.length === 0 ? (
-          <p className="text-sm text-slate-600">{isManagerMode ? "Aucun bien ne vous est confié pour le moment. Vous serez notifié dès qu'un bien vous sera attribué, et vous pouvez aussi créer un bien pour un propriétaire avec « Nouveau bien »." : 'Aucun bien confié pour le moment. Les propriétaires en font la demande depuis leur espace ; vous la validez dans « Demandes de passage », ou vous pouvez prendre un bien en gestion ci-dessous.'}</p>
+          <p className="text-sm text-slate-600">{isManagerMode ? 'Aucun bien dans le portefeuille partagé pour le moment.' : 'Aucun bien confié pour le moment. Les propriétaires en font la demande depuis leur espace ; les gestionnaires peuvent traiter les demandes dans leur espace.'}</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {rows.map((r) => (
@@ -152,12 +133,7 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
                   </span>
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{STATUS_LABEL[r.status] || r.status}</span>
                 </div>
-                {!isManagerMode && (
-                  <select aria-label={`Gestionnaire de ${r.title}`} disabled={busyId === r.id} value={r.manager_id || ''} onChange={(e) => assign(r.id, e.target.value)} className="h-9 max-w-[11rem] rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800">
-                    <option value="">Non attribué</option>
-                    {managers.map((m) => <option key={m.id} value={m.id} disabled={m.is_suspended}>{m.full_name}{m.is_suspended ? ' (suspendu)' : ''}</option>)}
-                  </select>
-                )}
+                <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">Gestion commune</span>
                 <Link to={`${base}/${r.id}`} className="inline-flex h-9 items-center rounded-md bg-brand-600 px-4 text-xs font-semibold text-white hover:bg-brand-700">Gérer</Link>
               </li>
             ))}
@@ -167,7 +143,7 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
 
       {!isManagerMode && (
       <Panel title="Prendre un bien en gestion">
-        <p className="text-xs text-slate-500">Pour un propriétaire qui vous a confié son bien en dehors de la plateforme : choisissez le bien (déjà créé par le propriétaire), il passera en Daheemo Gestion.</p>
+        <p className="text-xs text-slate-500">Choisissez le bien déjà créé par le propriétaire : il rejoindra le portefeuille partagé par tous les gestionnaires Daheemo.</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[16rem] flex-1">
             <label htmlFor="g-take" className={labelClass}>Bien en Daheemo Pilote</label>

@@ -1,33 +1,40 @@
 -- Gestionnaire : demandes entrantes et gestion complète du portefeuille.
 
--- Les demandes publiques sont attribuées au premier gestionnaire qui les prend.
-ALTER TABLE public.management_requests
-  ADD COLUMN IF NOT EXISTS assigned_manager_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
-  ADD COLUMN IF NOT EXISTS assigned_at TIMESTAMPTZ;
-
-CREATE INDEX IF NOT EXISTS idx_management_requests_manager
-  ON public.management_requests(assigned_manager_id, created_at DESC);
-
--- Les gestionnaires peuvent consulter les demandes à prendre et celles qu'ils ont acceptées.
-DROP POLICY IF EXISTS "Gestionnaire consulte les demandes publiques à traiter" ON public.management_requests;
-CREATE POLICY "Gestionnaire consulte les demandes publiques à traiter"
-  ON public.management_requests FOR SELECT
-  USING (
-    public.is_gestionnaire()
-    AND (
-      (status = 'new' AND assigned_manager_id IS NULL)
-      OR assigned_manager_id = auth.uid()
-    )
+-- Le portefeuille appartient à Daheemo : tous les gestionnaires actifs partagent
+-- les biens dont le mode est « managed », sans attribution par compte.
+CREATE OR REPLACE FUNCTION public.manages_property(pid UUID)
+RETURNS BOOLEAN AS $$
+BEGIN
+  RETURN public.is_gestionnaire() AND EXISTS (
+    SELECT 1 FROM public.properties
+    WHERE id = pid AND management_mode = 'managed'
   );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER STABLE SET search_path = public;
+
+DROP POLICY IF EXISTS "Gestionnaire gère les biens confiés" ON public.properties;
+CREATE POLICY "Gestionnaire gère les biens confiés" ON public.properties
+  FOR ALL USING (public.is_gestionnaire() AND management_mode = 'managed')
+  WITH CHECK (public.is_gestionnaire() AND management_mode = 'managed');
+
+-- Toutes les demandes restent visibles par l'ensemble des gestionnaires, quel que soit leur statut.
+DROP POLICY IF EXISTS "Gestionnaire consulte les demandes publiques à traiter" ON public.management_requests;
+DROP POLICY IF EXISTS "Gestionnaire consulte toutes les demandes publiques" ON public.management_requests;
+CREATE POLICY "Gestionnaire consulte toutes les demandes publiques"
+  ON public.management_requests FOR SELECT
+  USING (public.is_gestionnaire());
 
 DROP POLICY IF EXISTS "Gestionnaire consulte les demandes de passage en gestion" ON public.property_management_requests;
-CREATE POLICY "Gestionnaire consulte les demandes de passage en gestion"
+DROP POLICY IF EXISTS "Gestionnaire consulte toutes les demandes de passage en gestion" ON public.property_management_requests;
+CREATE POLICY "Gestionnaire consulte toutes les demandes de passage en gestion"
   ON public.property_management_requests FOR SELECT
-  USING (public.is_gestionnaire() AND direction = 'to_managed' AND status = 'pending');
+  USING (public.is_gestionnaire() AND direction = 'to_managed');
 
--- Les biens faisant l'objet d'une demande de gestion peuvent être examinés avant acceptation.
+-- Les biens liés aux demandes restent consultables pour que tous les gestionnaires
+-- puissent suivre leur état, même après acceptation ou refus.
 DROP POLICY IF EXISTS "Gestionnaire consulte les biens en attente de gestion" ON public.properties;
-CREATE POLICY "Gestionnaire consulte les biens en attente de gestion"
+DROP POLICY IF EXISTS "Gestionnaire consulte les biens associés aux demandes" ON public.properties;
+CREATE POLICY "Gestionnaire consulte les biens associés aux demandes"
   ON public.properties FOR SELECT
   USING (
     public.is_gestionnaire()
@@ -35,11 +42,10 @@ CREATE POLICY "Gestionnaire consulte les biens en attente de gestion"
       SELECT 1 FROM public.property_management_requests r
       WHERE r.property_id = properties.id
         AND r.direction = 'to_managed'
-        AND r.status = 'pending'
     )
   );
 
--- Un gestionnaire acceptant une demande peut attribuer à lui-même le bien concerné.
+-- Les gestionnaires gèrent les biens pour l'entreprise, jamais en leur nom personnel.
 CREATE OR REPLACE FUNCTION public.guard_management_mode()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -48,16 +54,14 @@ BEGIN
       IF TG_OP = 'INSERT' THEN
         IF NEW.user_id IS NULL OR NOT EXISTS (
           SELECT 1 FROM public.properties p
-          WHERE p.user_id = NEW.user_id AND p.manager_id = auth.uid()
+          WHERE p.user_id = NEW.user_id AND p.management_mode = 'managed'
         ) THEN
-          RAISE EXCEPTION 'Vous ne pouvez créer un bien que pour un propriétaire de votre portefeuille.';
+          RAISE EXCEPTION 'Vous ne pouvez créer un bien que pour un propriétaire déjà confié à Daheemo Gestion.';
         END IF;
         NEW.management_mode := 'managed';
-        NEW.manager_id := auth.uid();
+        NEW.manager_id := NULL;
         NEW.manager_assigned_at := now();
-      ELSIF OLD.manager_id IS NULL
-        AND NEW.manager_id = auth.uid()
-        AND NEW.management_mode = 'managed'
+      ELSIF NEW.management_mode = 'managed'
         AND EXISTS (
           SELECT 1 FROM public.property_management_requests r
           WHERE r.property_id = OLD.id
@@ -65,10 +69,11 @@ BEGIN
             AND r.status = 'pending'
         )
       THEN
+        NEW.manager_id := NULL;
         NEW.manager_assigned_at := COALESCE(NEW.manager_assigned_at, now());
       ELSE
         NEW.management_mode := OLD.management_mode;
-        NEW.manager_id := OLD.manager_id;
+        NEW.manager_id := NULL;
         NEW.manager_assigned_at := OLD.manager_assigned_at;
         NEW.user_id := OLD.user_id;
       END IF;
@@ -79,7 +84,7 @@ BEGIN
         NEW.manager_assigned_at := NULL;
       ELSE
         NEW.management_mode := OLD.management_mode;
-        NEW.manager_id := OLD.manager_id;
+        NEW.manager_id := NULL;
         NEW.manager_assigned_at := OLD.manager_assigned_at;
       END IF;
     END IF;
@@ -92,7 +97,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- Une demande de propriétaire connecté est attribuée atomiquement au gestionnaire acceptant.
+-- Nettoie l'ancienne attribution individuelle : ces biens sont désormais partagés par Daheemo.
+UPDATE public.properties
+   SET manager_id = NULL
+ WHERE management_mode = 'managed'
+   AND manager_id IS NOT NULL;
+
+-- Une demande de propriétaire connectée est acceptée une seule fois, puis visible par tous.
 CREATE OR REPLACE FUNCTION public.accept_property_management_request(p_request_id UUID)
 RETURNS UUID AS $$
 DECLARE
@@ -119,13 +130,13 @@ BEGIN
 
   UPDATE public.properties
      SET management_mode = 'managed',
-         manager_id = auth.uid(),
+         manager_id = NULL,
          manager_assigned_at = now()
    WHERE id = v_property_id
-     AND manager_id IS NULL;
+     AND management_mode <> 'managed';
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Ce bien est déjà attribué à un gestionnaire.';
+    RAISE EXCEPTION 'Ce bien est déjà en gestion.';
   END IF;
 
   UPDATE public.property_management_requests
@@ -152,7 +163,7 @@ REVOKE ALL ON FUNCTION public.accept_property_management_request(UUID) FROM PUBL
 GRANT EXECUTE ON FUNCTION public.accept_property_management_request(UUID) TO authenticated;
 
 -- Une demande publique ne contient pas encore de compte ni de bien créé dans le portefeuille.
--- L’acceptation l’attribue au gestionnaire pour qu’il contacte le propriétaire et démarre le suivi.
+-- Son statut est partagé : elle n'est jamais attribuée individuellement à un gestionnaire.
 CREATE OR REPLACE FUNCTION public.accept_public_management_request(p_request_id UUID)
 RETURNS UUID AS $$
 DECLARE
@@ -165,16 +176,13 @@ BEGIN
   END IF;
 
   UPDATE public.management_requests
-     SET assigned_manager_id = auth.uid(),
-         assigned_at = now(),
-         status = 'contacted'
+     SET status = 'contacted'
    WHERE id = p_request_id
      AND status = 'new'
-     AND assigned_manager_id IS NULL
   RETURNING user_id, full_name, id INTO v_owner_id, v_name, v_id;
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Cette demande a déjà été prise en charge.';
+    RAISE EXCEPTION 'Cette demande a déjà été prise en charge ou n’est plus disponible.';
   END IF;
 
   IF v_owner_id IS NOT NULL THEN
@@ -238,7 +246,7 @@ BEGIN
   IF public.is_gestionnaire() AND NEW.property_id IS NOT NULL THEN
     SELECT user_id INTO v_owner_id
       FROM public.properties
-     WHERE id = NEW.property_id AND manager_id = auth.uid();
+     WHERE id = NEW.property_id AND public.manages_property(id);
     IF v_owner_id IS NULL THEN
       RAISE EXCEPTION 'Ce bien ne fait pas partie de votre portefeuille.';
     END IF;
@@ -276,7 +284,7 @@ BEGIN
     SELECT m.user_id INTO v_owner_id
       FROM public.meters m
       JOIN public.properties p ON p.id = m.property_id
-     WHERE m.id = NEW.meter_id AND p.manager_id = auth.uid();
+     WHERE m.id = NEW.meter_id AND public.manages_property(p.id);
     IF v_owner_id IS NULL THEN
       RAISE EXCEPTION 'Ce compteur ne fait pas partie de votre portefeuille.';
     END IF;
@@ -299,7 +307,7 @@ BEGIN
     SELECT c.user_id INTO v_owner_id
       FROM public.contracts c
       JOIN public.properties p ON p.id = c.property_id
-     WHERE c.id = NEW.contract_id AND p.manager_id = auth.uid();
+     WHERE c.id = NEW.contract_id AND public.manages_property(p.id);
     IF v_owner_id IS NULL THEN
       RAISE EXCEPTION 'Ce contrat ne fait pas partie de votre portefeuille.';
     END IF;
@@ -320,6 +328,25 @@ CREATE POLICY "Gestionnaire gère les dépenses des biens confiés" ON public.ex
   WITH CHECK (
     public.manages_property(property_id)
     AND user_id = (SELECT p.user_id FROM public.properties p WHERE p.id = property_id)
+  );
+
+DROP POLICY IF EXISTS "Gestionnaire gère les locataires des biens confiés" ON public.tenants;
+CREATE POLICY "Gestionnaire gère les locataires des biens confiés" ON public.tenants
+  FOR ALL USING (
+    public.is_gestionnaire() AND (
+      created_by = auth.uid()
+      OR EXISTS (
+        SELECT 1 FROM public.contracts c
+        WHERE c.tenant_id = tenants.id AND public.manages_property(c.property_id)
+      )
+    )
+  )
+  WITH CHECK (
+    public.is_gestionnaire()
+    AND EXISTS (
+      SELECT 1 FROM public.properties p
+      WHERE p.user_id = tenants.user_id AND p.management_mode = 'managed'
+    )
   );
 
 DROP POLICY IF EXISTS "Gestionnaire gère les états des lieux confiés" ON public.property_inspections;
@@ -417,13 +444,12 @@ CREATE POLICY "Gestionnaire consulte les propriétaires" ON public.profiles
     AND (
       EXISTS (
         SELECT 1 FROM public.properties p
-        WHERE p.user_id = profiles.id AND p.manager_id = auth.uid()
+        WHERE p.user_id = profiles.id AND p.management_mode = 'managed'
       )
       OR EXISTS (
         SELECT 1 FROM public.property_management_requests r
         WHERE r.user_id = profiles.id
           AND r.direction = 'to_managed'
-          AND r.status = 'pending'
       )
     )
   );
@@ -438,7 +464,7 @@ BEGIN
     public.is_gestionnaire()
     AND EXISTS (
       SELECT 1 FROM public.properties p
-      WHERE p.user_id = p_user AND p.manager_id = auth.uid()
+      WHERE p.user_id = p_user AND p.management_mode = 'managed'
     )
   ) THEN
     RAISE EXCEPTION 'Accès refusé';
