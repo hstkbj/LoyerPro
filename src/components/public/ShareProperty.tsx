@@ -3,6 +3,8 @@ import { Check, Facebook, Instagram, Link2, MessageCircle, Share2 } from 'lucide
 
 interface ShareProps {
   title: string;
+  /** Description complète de l'annonce, utilisée comme légende de partage. */
+  description?: string;
   /** Texte court : ville, prix… */
   summary: string;
   /** Chemin de la page, ex. /properties/ma-villa */
@@ -13,10 +15,13 @@ const btn =
   'flex h-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600';
 
 /** Partage d'un bien : WhatsApp, Facebook, Instagram (via le menu de partage du téléphone ou copie du lien). */
-export function ShareProperty({ title, summary, path }: ShareProps) {
+export function ShareProperty({ title, description, summary, path }: ShareProps) {
   const [notice, setNotice] = useState('');
   const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
   const text = `${title} – ${summary}`;
+  const facebookQuote = [title, description || summary, description ? summary : '']
+    .filter(Boolean)
+    .join('\n\n');
   const canNativeShare = typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
 
   const flash = (msg: string) => {
@@ -45,7 +50,17 @@ export function ShareProperty({ title, summary, path }: ShareProps) {
   const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer,width=640,height=600');
 
   const whatsapp = () => open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`);
-  const facebook = () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(title)}`);
+  const facebook = async () => {
+    if (canNativeShare) {
+      try {
+        await (navigator as any).share({ title, text: facebookQuote, url });
+        return;
+      } catch (e: any) {
+        if (e?.name === 'AbortError') return;
+      }
+    }
+    open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(facebookQuote)}`);
+  };
 
   // Instagram n'offre pas de lien de partage web : sur mobile on ouvre le menu de partage du
   // téléphone (Instagram y figure), sinon on copie le lien à coller dans une story, un message ou la bio.

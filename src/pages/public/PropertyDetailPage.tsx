@@ -378,6 +378,7 @@ export function PropertyDetailPage() {
 
               <ShareProperty
                 title={property.title}
+                description={property.description}
                 summary={`${property.city} · ${formatPrice(property.price, property.currency)}/mois`}
                 path={`/properties/${property.slug || property.id}`}
               />
