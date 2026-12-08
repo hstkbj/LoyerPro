@@ -30,6 +30,7 @@ export function PropertiesPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [allNeighborhoods, setAllNeighborhoods] = useState<{ city: string; neighborhood: string }[]>([]);
 
   // Filters state initialized from URL search params or geo context
@@ -46,6 +47,20 @@ export function PropertiesPage() {
   const [rooms, setRooms] = useState(searchParams.get('rooms') || '');
   const [amenities, setAmenities] = useState<string[]>(searchParams.getAll('amenity'));
   const [favoritesOnly, setFavoritesOnly] = useState(searchParams.get('favorites') === '1');
+  const activeFiltersCount = [
+    search.trim(),
+    city,
+    neighborhood,
+    newBuildOnly,
+    type,
+    minPrice,
+    maxPrice,
+    verifiedOnly,
+    chargesIncluded,
+    usage,
+    rooms,
+    favoritesOnly,
+  ].filter(Boolean).length + amenities.length;
 
   // Villes et quartiers proposés = ceux des annonces réellement en ligne.
   useEffect(() => {
@@ -118,6 +133,7 @@ export function PropertiesPage() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     fetchProperties();
+    setMobileFiltersOpen(false);
   };
 
   const handleResetFilters = () => {
@@ -152,274 +168,327 @@ export function PropertiesPage() {
         </p>
       </div>
 
-      {/* Types de bien : défilement horizontal */}
-      <div className="-mx-4 sm:mx-0">
-        <div role="group" aria-label="Type de bien" className="flex gap-2 overflow-x-auto px-4 pb-1 sm:px-0 [scrollbar-width:thin]">
+      <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
+        <div className="lg:sticky lg:top-24">
           <button
             type="button"
-            aria-pressed={type === ''}
-            onClick={() => setType('')}
-            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${type === '' ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="property-filters"
+            onClick={() => setMobileFiltersOpen((open) => !open)}
+            className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-brand-300 hover:text-brand-700 lg:hidden"
           >
-            Tous
+            <span className="inline-flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              Filtres
+              {activeFiltersCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs text-white">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </span>
+            <span className="text-xs font-medium text-slate-500">{mobileFiltersOpen ? 'Masquer' : 'Afficher'}</span>
           </button>
-          {PROPERTY_TYPES.map((t) => (
-            <button
-              key={t.type}
-              type="button"
-              aria-pressed={type === t.type}
-              onClick={() => setType(type === t.type ? '' : t.type)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${type === t.type ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
-            >
-              {t.type}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      {/* Filter Toolbar */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
-        <form onSubmit={handleSearchSubmit} className="flex gap-2">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Rechercher par quartier, standing, mot-clé (ex: Cocody, Almadies, Bastos, climatisé)..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 pl-10 pr-3 rounded-md border border-slate-300 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
-            />
-          </div>
-          <Button type="submit" variant="primary" size="md">
-            Rechercher
-          </Button>
-          {(search || city || neighborhood || newBuildOnly || type || minPrice || maxPrice || verifiedOnly || chargesIncluded || usage || rooms || amenities.length > 0 || favoritesOnly) && (
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={handleResetFilters}
-              title="Réinitialiser"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          )}
-        </form>
-
-        {/* Detailed filters */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-slate-100 text-xs">
-          {/* Ville */}
-          <div>
-            <label htmlFor="f-city" className="block font-bold text-slate-700 mb-1">Ville</label>
-            <select
-              id="f-city"
-              value={city}
-              onChange={(e) => { setCity(e.target.value); setNeighborhood(''); }}
-              className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
-            >
-              <option value="">Toutes les villes</option>
-              {cityOptions.map((cty) => <option key={cty} value={cty}>{cty}</option>)}
-            </select>
-          </div>
-
-          {/* Quartier / Zone */}
-          <div>
-            <label htmlFor="f-quartier" className="block font-bold text-slate-700 mb-1">Quartier / Zone</label>
-            <select
-              id="f-quartier"
-              value={neighborhood}
-              onChange={(e) => setNeighborhood(e.target.value)}
-              className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-medium"
-            >
-              <option value="">Tous les quartiers</option>
-              {neighborhoodOptions.map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </div>
-
-          {/* Min Price */}
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Loyer min ({currentCurrency})</label>
-            <input
-              type="number"
-              placeholder="Ex: 50"
-              value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
-              className="w-full h-9 rounded-lg border border-slate-300 px-2.5 text-xs focus:outline-none focus:border-slate-900"
-            />
-          </div>
-
-          {/* Max Price */}
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Loyer max ({currentCurrency})</label>
-            <input
-              type="number"
-              placeholder="Ex: 500"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-full h-9 rounded-lg border border-slate-300 px-2.5 text-xs focus:outline-none focus:border-slate-900"
-            />
-          </div>
-
-          {/* Toggle Switches */}
-          <div className="flex flex-col justify-end space-y-1.5 pt-1">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-800">
-              <input
-                type="checkbox"
-                checked={verifiedOnly}
-                onChange={(e) => setVerifiedOnly(e.target.checked)}
-                className="rounded text-brand-600 focus:ring-brand-500"
-              />
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
-                Bailleur vérifié CNI
-              </span>
-            </label>
-
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-800">
-              <input
-                type="checkbox"
-                checked={chargesIncluded}
-                onChange={(e) => setChargesIncluded(e.target.checked)}
-                className="rounded text-brand-600 focus:ring-brand-500"
-              />
-              <span className="flex items-center gap-1">
-                Charges comprises
-              </span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs space-y-3 -mt-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-          <div>
-            <label htmlFor="f-usage" className="block font-bold text-slate-700 mb-1">Usage</label>
-            <select id="f-usage" value={usage} onChange={(e) => setUsage(e.target.value)} className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 font-medium">
-              <option value="">Tous les usages</option>
-              {USAGE_CATEGORIES.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="f-rooms" className="block font-bold text-slate-700 mb-1">Pièces (minimum)</label>
-            <select id="f-rooms" value={rooms} onChange={(e) => setRooms(e.target.value)} className="w-full h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800 font-medium">
-              <option value="">Indifférent</option>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+</option>)}
-            </select>
-          </div>
-          <label className="inline-flex items-end gap-1.5 cursor-pointer pb-2 text-[11px] font-semibold text-slate-800">
-            <input type="checkbox" checked={newBuildOnly} onChange={(e) => setNewBuildOnly(e.target.checked)} className="rounded text-brand-600" />
-            Nouvelle construction uniquement
-          </label>
-          <label className="inline-flex items-end gap-1.5 cursor-pointer pb-2 text-[11px] font-semibold text-slate-800">
-            <input type="checkbox" checked={favoritesOnly} onChange={(e) => setFavoritesOnly(e.target.checked)} className="rounded text-brand-600" />
-            Mes favoris seulement
-          </label>
-        </div>
-        <fieldset>
-          <legend className="mb-1.5 text-xs font-bold text-slate-700">Confort</legend>
-          <div className="flex flex-wrap gap-2">
-            {AMENITIES.map((a) => {
-              const on = amenities.includes(a);
-              return (
-                <button
-                  key={a}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setAmenities(on ? amenities.filter((x) => x !== a) : [...amenities, a])}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400'}`}
-                >
-                  {a}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      </div>
-
-      {/* Results Header */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span>
-          {properties.length} logement{properties.length > 1 ? 's' : ''} disponible{properties.length > 1 ? 's' : ''}
-          {city ? ` à ${city}` : ''}{neighborhood ? `, ${neighborhood}` : ''}
-        </span>
-      </div>
-
-      {/* Grid or Empty */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="h-72 rounded-lg bg-slate-100 animate-pulse border border-slate-200" />
-          ))}
-        </div>
-      ) : properties.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          icon={Home}
-          title="Aucun logement ne correspond à ces critères"
-          description="Modifiez vos critères ou réinitialisez les filtres pour élargir votre recherche."
-          actionLabel="Réinitialiser les filtres"
-          onAction={handleResetFilters}
-        />
-      )}
-
-      {!loading && properties.length > 0 && (
-        <div className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center text-sm text-slate-500 sm:text-left" aria-live="polite">
-            Affichage de {firstVisibleIndex + 1} à {Math.min(firstVisibleIndex + PAGE_SIZE, properties.length)} sur {properties.length} logement{properties.length > 1 ? 's' : ''}
-          </p>
-          {totalPages > 1 && (
-            <nav aria-label="Pagination des logements" className="flex items-center justify-center gap-1">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                disabled={currentPage === 1}
-                aria-label="Page précédente"
-                className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Précédent</span>
-              </button>
-              {pageItems.map((item) => (
-                typeof item === 'number' ? (
+          <aside
+            id="property-filters"
+            className={`${mobileFiltersOpen ? 'mt-3 block' : 'mt-3 hidden'} lg:mt-0 lg:block`}
+          >
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Filtres</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">Affinez votre recherche</p>
+                </div>
+                {activeFiltersCount > 0 && (
                   <button
-                    key={item}
                     type="button"
-                    onClick={() => setCurrentPage(item)}
-                    aria-label={`Page ${item}`}
-                    aria-current={currentPage === item ? 'page' : undefined}
-                    className={`h-9 min-w-9 rounded-md border px-2 text-sm font-semibold transition ${
-                      currentPage === item
-                        ? 'border-brand-600 bg-brand-600 text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
+                    onClick={handleResetFilters}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                   >
-                    {item}
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Effacer
                   </button>
-                ) : (
-                  <span key={item} aria-hidden="true" className="px-1 text-slate-400">
-                    ...
-                  </span>
-                )
-              ))}
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                disabled={currentPage === totalPages}
-                aria-label="Page suivante"
-                className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <span className="hidden sm:inline">Suivant</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </nav>
-          )}
+                )}
+              </div>
+
+              <form onSubmit={handleSearchSubmit} className="space-y-5">
+                <div>
+                  <label htmlFor="f-search" className="mb-1.5 block text-xs font-semibold text-slate-700">Recherche</label>
+                  <div className="flex gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <input
+                        id="f-search"
+                        type="search"
+                        placeholder="Ville, quartier, mot-clé..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="h-9 w-full rounded-md border border-slate-300 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                      />
+                    </div>
+                    <Button type="submit" variant="primary" size="sm" aria-label="Rechercher">
+                      <Search className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-slate-100 pt-4">
+                  <div>
+                    <label htmlFor="f-type" className="mb-1.5 block text-xs font-semibold text-slate-700">Type de bien</label>
+                    <select
+                      id="f-type"
+                      value={type}
+                      onChange={(e) => setType(e.target.value)}
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                      <option value="">Tous les types</option>
+                      {PROPERTY_TYPES.map((propertyType) => (
+                        <option key={propertyType.type} value={propertyType.type}>{propertyType.type}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="f-city" className="mb-1.5 block text-xs font-semibold text-slate-700">Ville</label>
+                    <select
+                      id="f-city"
+                      value={city}
+                      onChange={(e) => { setCity(e.target.value); setNeighborhood(''); }}
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                      <option value="">Toutes les villes</option>
+                      {cityOptions.map((cty) => <option key={cty} value={cty}>{cty}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="f-quartier" className="mb-1.5 block text-xs font-semibold text-slate-700">Quartier / zone</label>
+                    <select
+                      id="f-quartier"
+                      value={neighborhood}
+                      onChange={(e) => setNeighborhood(e.target.value)}
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                      <option value="">Tous les quartiers</option>
+                      {neighborhoodOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-slate-100 pt-4">
+                  <h3 className="text-xs font-semibold text-slate-700">Budget mensuel ({currentCurrency})</h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="f-min-price" className="mb-1 block text-[11px] text-slate-500">Minimum</label>
+                      <input
+                        id="f-min-price"
+                        type="number"
+                        min="0"
+                        placeholder="Aucun"
+                        value={minPrice}
+                        onChange={(e) => setMinPrice(e.target.value)}
+                        className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="f-max-price" className="mb-1 block text-[11px] text-slate-500">Maximum</label>
+                      <input
+                        id="f-max-price"
+                        type="number"
+                        min="0"
+                        placeholder="Aucun"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value)}
+                        className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-slate-100 pt-4">
+                  <div>
+                    <label htmlFor="f-usage" className="mb-1.5 block text-xs font-semibold text-slate-700">Usage</label>
+                    <select
+                      id="f-usage"
+                      value={usage}
+                      onChange={(e) => setUsage(e.target.value)}
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                      <option value="">Tous les usages</option>
+                      {USAGE_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="f-rooms" className="mb-1.5 block text-xs font-semibold text-slate-700">Nombre minimum de pièces</label>
+                    <select
+                      id="f-rooms"
+                      value={rooms}
+                      onChange={(e) => setRooms(e.target.value)}
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                      <option value="">Indifférent</option>
+                      {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} et plus</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-slate-100 pt-4">
+                  <h3 className="text-xs font-semibold text-slate-700">Options</h3>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={verifiedOnly}
+                      onChange={(e) => setVerifiedOnly(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                    Bailleur vérifié CNI
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={chargesIncluded}
+                      onChange={(e) => setChargesIncluded(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    Charges comprises
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={newBuildOnly}
+                      onChange={(e) => setNewBuildOnly(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    Nouvelle construction
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={favoritesOnly}
+                      onChange={(e) => setFavoritesOnly(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    Mes favoris seulement
+                  </label>
+                </div>
+
+                <fieldset className="border-t border-slate-100 pt-4">
+                  <legend className="mb-2 text-xs font-semibold text-slate-700">Confort</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {AMENITIES.map((amenity) => {
+                      const selected = amenities.includes(amenity);
+                      return (
+                        <button
+                          key={amenity}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setAmenities(selected ? amenities.filter((item) => item !== amenity) : [...amenities, amenity])}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            selected
+                              ? 'border-brand-600 bg-brand-50 text-brand-700'
+                              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'
+                          }`}
+                        >
+                          {amenity}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+                <Button type="submit" variant="primary" size="md" className="w-full lg:hidden">
+                  Afficher {properties.length} logement{properties.length > 1 ? 's' : ''}
+                </Button>
+              </form>
+            </div>
+          </aside>
         </div>
-      )}
+
+        <section aria-label="Résultats des logements" className="min-w-0 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-slate-600" aria-live="polite">
+              <span className="font-bold text-slate-900">{properties.length}</span> logement{properties.length > 1 ? 's' : ''} disponible{properties.length > 1 ? 's' : ''}
+              {city ? ` à ${city}` : ''}{neighborhood ? `, ${neighborhood}` : ''}
+            </p>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((index) => (
+                <div key={index} className="h-72 animate-pulse rounded-lg border border-slate-200 bg-slate-100" />
+              ))}
+            </div>
+          ) : properties.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {visibleProperties.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={Home}
+              title="Aucun logement ne correspond à ces critères"
+              description="Modifiez vos critères ou réinitialisez les filtres pour élargir votre recherche."
+              actionLabel="Réinitialiser les filtres"
+              onAction={handleResetFilters}
+            />
+          )}
+
+          {!loading && properties.length > 0 && (
+            <div className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-center text-sm text-slate-500 sm:text-left" aria-live="polite">
+                Affichage de {firstVisibleIndex + 1} à {Math.min(firstVisibleIndex + PAGE_SIZE, properties.length)} sur {properties.length} logement{properties.length > 1 ? 's' : ''}
+              </p>
+              {totalPages > 1 && (
+                <nav aria-label="Pagination des logements" className="flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                    disabled={currentPage === 1}
+                    aria-label="Page précédente"
+                    className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Précédent</span>
+                  </button>
+                  {pageItems.map((item) => (
+                    typeof item === 'number' ? (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setCurrentPage(item)}
+                        aria-label={`Page ${item}`}
+                        aria-current={currentPage === item ? 'page' : undefined}
+                        className={`h-9 min-w-9 rounded-md border px-2 text-sm font-semibold transition ${
+                          currentPage === item
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span key={item} aria-hidden="true" className="px-1 text-slate-400">
+                        ...
+                      </span>
+                    )
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                    disabled={currentPage === totalPages}
+                    aria-label="Page suivante"
+                    className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <span className="hidden sm:inline">Suivant</span>
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
 
     </div>
     </>
