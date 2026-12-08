@@ -6,7 +6,7 @@ import { PropertyCard } from '../../components/public/PropertyCard';
 import { useGeo } from '../../contexts/GeoContext';
 import { LocationSelectorModal } from '../../components/layout/LocationSelectorModal';
 import { Seo } from '../../components/seo/Seo';
-import { USAGE_CATEGORIES, PROPERTY_TYPES, AMENITIES } from '../../lib/catalog';
+import { USAGE_CATEGORIES, PROPERTY_TYPES, PROPERTY_TYPE_FILTERS, AMENITIES } from '../../lib/catalog';
 import { SITE, absoluteUrl } from '../../lib/site';
 import {
   Search,
@@ -21,7 +21,10 @@ import {
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1100&q=70&fm=webp';
 
-const TYPE_OPTIONS = [{ value: '', label: 'Tous les types' }, ...PROPERTY_TYPES.map((t) => ({ value: t.type as string, label: t.type as string }))];
+const TYPE_OPTIONS = [
+  { value: '', label: 'Tous les types' },
+  ...PROPERTY_TYPE_FILTERS.map(({ value, label }) => ({ value, label })),
+];
 
 const FAQ = [
   {
