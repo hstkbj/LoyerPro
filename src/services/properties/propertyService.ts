@@ -238,8 +238,9 @@ export const propertyService = {
     return this.getPropertyBySlug(id);
   },
 
-  // Biens du propriétaire connecté
-  async getMyProperties(userId?: string): Promise<Property[]> {
+  // Par défaut, un compte propriétaire ne voit que ses biens.
+  // Le portefeuille managed est inclus uniquement par les écrans gestionnaire.
+  async getMyProperties(userId?: string, includeManaged = false): Promise<Property[]> {
     const supabase = getSupabase();
     if (supabase) {
       let uid = userId;
@@ -254,26 +255,33 @@ export const propertyService = {
       if (!uid) return [];
 
       try {
-        const { data, error } = await supabase
+        let query = supabase
           .from('properties')
           .select('*')
-          .or(`user_id.eq.${uid},management_mode.eq.managed`)
           .order('created_at', { ascending: false });
+        query = includeManaged
+          ? query.or(`user_id.eq.${uid},management_mode.eq.managed`)
+          : query.eq('user_id', uid);
+
+        const { data, error } = await query;
 
         if (error) {
           console.warn('[propertyService] getMyProperties notice:', error.message);
           const items = getLocalProperties();
-          return uid ? items.filter(p => p.user_id === uid) : items;
+          return items.filter(p => p.user_id === uid || (includeManaged && p.management_mode === 'managed'));
         }
         return (data || []) as Property[];
       } catch (err: any) {
         console.warn('[propertyService] getMyProperties network notice:', err?.message);
         const items = getLocalProperties();
-        return uid ? items.filter(p => p.user_id === uid) : items;
+        return items.filter(p => p.user_id === uid || (includeManaged && p.management_mode === 'managed'));
       }
     }
 
     const items = getLocalProperties();
+    if (includeManaged) {
+      return items.filter(p => p.user_id === userId || p.management_mode === 'managed');
+    }
     return userId ? items.filter(p => p.user_id === userId) : items;
   },
 

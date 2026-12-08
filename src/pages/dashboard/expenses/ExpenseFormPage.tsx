@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { expenseService } from '../../../services/expenses/expenseService';
 import { propertyService } from '../../../services/properties/propertyService';
 import type { Property, ExpenseCategory } from '../../../types';
@@ -18,6 +18,8 @@ const CATEGORIES: ExpenseCategory[] = [
 
 export function ExpenseFormPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const includeManaged = location.pathname.startsWith('/gestion/');
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(false);
@@ -34,7 +36,7 @@ export function ExpenseFormPage() {
   useEffect(() => {
     async function loadProperties() {
       try {
-        const list = await propertyService.getMyProperties();
+        const list = await propertyService.getMyProperties(undefined, includeManaged);
         setProperties(list);
         if (list.length > 0) {
           setPropertyId(list[0].id);

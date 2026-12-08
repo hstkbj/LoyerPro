@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
 import { typesOf } from '../../../lib/catalog';
 import type { Property } from '../../../types';
@@ -22,6 +22,8 @@ import {
 
 export function PropertiesListPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const includeManaged = location.pathname.startsWith('/gestion/');
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -30,7 +32,7 @@ export function PropertiesListPage() {
   const loadProperties = async () => {
     setLoading(true);
     try {
-      const list = await propertyService.getMyProperties();
+      const list = await propertyService.getMyProperties(undefined, includeManaged);
       setProperties(list);
     } catch (err) {
       console.error('Error fetching user properties:', err);

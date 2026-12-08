@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { contractService } from '../../../services/contracts/contractService';
 import { propertyService } from '../../../services/properties/propertyService';
 import { tenantService } from '../../../services/tenants/tenantService';
@@ -10,6 +10,8 @@ import { ArrowLeft } from 'lucide-react';
 
 export function ContractFormPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const includeManaged = location.pathname.startsWith('/gestion/');
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -31,7 +33,7 @@ export function ContractFormPage() {
     async function loadData() {
       try {
         const [props, tens] = await Promise.all([
-          propertyService.getMyProperties(),
+          propertyService.getMyProperties(undefined, includeManaged),
           tenantService.getMyTenants(),
         ]);
         setProperties(props);

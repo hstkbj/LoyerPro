@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
 import type { Property } from '../../../types';
 
@@ -7,10 +8,12 @@ export const fieldClass =
 export const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-700';
 
 export function useMyProperties() {
+  const location = useLocation();
+  const includeManaged = location.pathname.startsWith('/gestion/');
   const [properties, setProperties] = useState<Property[]>([]);
   useEffect(() => {
-    propertyService.getMyProperties().then(setProperties).catch(() => setProperties([]));
-  }, []);
+    propertyService.getMyProperties(undefined, includeManaged).then(setProperties).catch(() => setProperties([]));
+  }, [includeManaged]);
   const nameOf = useCallback((id: string) => properties.find((p) => p.id === id)?.title ?? 'Bien supprimé', [properties]);
   return { properties, nameOf };
 }
