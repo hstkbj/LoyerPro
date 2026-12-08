@@ -21,8 +21,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
-export function SuperAdminUsersPage() {
-  const { adminVerifyUser, adminToggleSuspend, isSuperAdmin } = useAuth();
+export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boolean }) {
+  const { adminVerifyUser, adminToggleSuspend, isSuperAdmin, profile } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,8 +37,28 @@ export function SuperAdminUsersPage() {
     try {
       const supabase = getSupabase();
       if (supabase) {
-        const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-        if (data) setUsers((data as UserProfile[]).filter((u) => u.role !== 'gestionnaire'));
+        if (managerMode) {
+          if (!profile?.id) {
+            setUsers([]);
+            return;
+          }
+          const { data: properties, error: propertyError } = await supabase
+            .from('properties')
+            .select('user_id')
+            .eq('manager_id', profile.id);
+          if (propertyError) throw propertyError;
+          const ownerIds = [...new Set((properties || []).map((property) => property.user_id))];
+          if (ownerIds.length === 0) {
+            setUsers([]);
+            return;
+          }
+          const { data, error } = await supabase.from('profiles').select('*').in('id', ownerIds).order('created_at', { ascending: false });
+          if (error) throw error;
+          if (data) setUsers(data as UserProfile[]);
+        } else {
+          const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+          if (data) setUsers((data as UserProfile[]).filter((u) => u.role !== 'gestionnaire'));
+        }
       }
     } catch (err) {
       console.error('Error loading users:', err);
@@ -49,7 +69,7 @@ export function SuperAdminUsersPage() {
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [managerMode, profile?.id]);
 
   const handleApprove = async (userId: string) => {
     await adminVerifyUser(userId, 'verified');
@@ -98,10 +118,12 @@ export function SuperAdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-            Audit & Validation des Bailleurs
+            {managerMode ? 'Propriétaires de mon portefeuille' : 'Audit & Validation des Bailleurs'}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Contrôle des pièces d'identité (CNI, Passeport, RCCM) et attribution du badge Certifié Daheemo.
+            {managerMode
+              ? 'Les propriétaires des biens qui vous sont confiés, leurs coordonnées et leurs documents.'
+              : 'Contrôle des pièces d’identité (CNI, Passeport, RCCM) et attribution du badge Certifié Daheemo.'}
           </p>
         </div>
 

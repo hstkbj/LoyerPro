@@ -79,7 +79,6 @@ export const visitService = {
       const { data, error } = await supabase
         .from('visits')
         .select('*, property:properties(*)')
-        .eq('owner_id', oid)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

@@ -1,7 +1,7 @@
 # Daheemo
 
 Plateforme SaaS de gestion locative (Bénin / Afrique francophone) : propriétaires et
-agences gèrent leurs biens, locataires, contrats, paiements et dépenses ; un portail
+gestionnaires gèrent les biens, locataires, contrats, paiements et dépenses ; un portail
 public permet aux visiteurs de découvrir les biens publiés, demander une visite ou
 poser une question ; un espace **SuperAdmin** pilote l'ensemble du site (utilisateurs,
 validation des comptes, plans d'abonnement, transactions, analytique d'audience).
@@ -125,6 +125,21 @@ la CLI Supabase (`supabase db push`) :
    vérification réelle du paiement auprès de l'API FedaPay (voir section
    [Paiements FedaPay](#paiements-fedapay)). Ajoute aussi une contrainte d'unicité
    sur `transactions.fedapay_transaction_id` pour l'idempotence.
+7. **`0007_daheemo_features.sql`** — États des lieux, interventions, compteurs,
+   candidatures, demandes publiques « Confier mon bien » et parrainages.
+8. **`0008_pilote_gestion_commissions_rappels.sql`** — Mode Pilote/Gestion, demandes
+   de prise en charge d'un bien, commissions et rappels de paiement.
+9. **`0009_integrations_communications.sql`** — Intégrations SMTP/Twilio/Web Push,
+   journaux de communication et notifications.
+10. **`0010_proprietaire_unique.sql`** — Normalise les comptes d'agence en comptes
+    propriétaires.
+11. **`0011_types_multiples_etat_gestion.sql`** — Types et usages multiples, état du
+    bien et retouches des données de gestion.
+12. **`0012_gestionnaires.sql`** — Rôle gestionnaire et attribution sécurisée des biens.
+13. **`0013_annonces_retouches.sql`** — Ajustements des champs et conditions des annonces.
+14. **`0014_gestionnaire_portefeuille_complet.sql`** — Boîte de demandes du gestionnaire,
+    acceptation atomique des demandes, accès locatif complet au portefeuille et
+    association des opérations au propriétaire concerné.
 
 > ⚠️ Exécutez les migrations **dans l'ordre**, 0001 puis 0002 puis 0003... Elles sont
 > idempotentes (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`...) : vous pouvez les
@@ -164,6 +179,7 @@ Tous les emails passent par `POST /api/email/send` (voir `server.ts`), qui utili
 | Événement | Déclencheur dans le code |
 |---|---|
 | Bienvenue à l'inscription | `AuthContext.signUp` |
+| Identifiants temporaires du gestionnaire | Création ou réinitialisation par le SuperAdmin (`/api/admin/gestionnaires`) |
 | Compte vérifié | `AuthContext.adminVerifyUser` (statut `verified`) |
 | Compte rejeté (+ motif) | `AuthContext.adminVerifyUser` (statut `rejected`) |
 | Abonnement confirmé | `activatePaidSubscriptionFromTransaction` (`server/app.ts`, appelée par le webhook FedaPay et par `/api/fedapay/verify-transaction/:id`) |
@@ -172,6 +188,8 @@ Tous les emails passent par `POST /api/email/send` (voir `server.ts`), qui utili
 
 Sans configuration SMTP, ces emails sont simulés et journalisés (table `email_logs`,
 visible uniquement par le SuperAdmin) — aucun flux métier n'est bloqué.
+Lors de la création d'un gestionnaire, son mot de passe temporaire est également
+affiché au SuperAdmin si l'e-mail n'a pas pu être envoyé (par exemple, SMTP non configuré).
 
 **Fournisseurs SMTP courants** : Brevo (ex-Sendinblue, gratuit jusqu'à 300 emails/jour),
 SendGrid, Mailgun, Amazon SES, ou Resend (via son relais SMTP).

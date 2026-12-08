@@ -34,7 +34,6 @@ export const tenantService = {
         const { data, error } = await supabase
           .from('tenants')
           .select('*')
-          .eq('user_id', uid)
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -104,18 +103,14 @@ export const tenantService = {
         user_id: uid,
       };
 
-      try {
-        const { data, error } = await supabase
-          .from('tenants')
-          .insert(payload)
-          .select()
-          .single();
+      const { data, error } = await supabase
+        .from('tenants')
+        .insert(payload)
+        .select()
+        .single();
 
-        if (!error && data) return data as Tenant;
-        console.warn('[tenantService] createTenant notice:', error?.message);
-      } catch (err: any) {
-        console.warn('[tenantService] createTenant network notice:', err?.message);
-      }
+      if (error) throw error;
+      return data as Tenant;
     }
 
     const items = getLocalTenants();

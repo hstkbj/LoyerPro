@@ -54,7 +54,6 @@ export const paymentService = {
         const { data, error } = await supabase
           .from('payments')
           .select('*, property:properties(*), tenant:tenants(*)')
-          .eq('user_id', uid)
           .order('payment_date', { ascending: false });
 
         if (error) {

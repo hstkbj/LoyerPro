@@ -251,7 +251,7 @@ export const propertyService = {
         const { data, error } = await supabase
           .from('properties')
           .select('*')
-          .eq('user_id', uid)
+          .or(`user_id.eq.${uid},manager_id.eq.${uid}`)
           .order('created_at', { ascending: false });
 
         if (error) {

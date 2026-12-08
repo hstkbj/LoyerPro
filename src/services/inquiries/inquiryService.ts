@@ -79,7 +79,6 @@ export const inquiryService = {
       const { data, error } = await supabase
         .from('inquiries')
         .select('*, property:properties(*)')
-        .eq('owner_id', oid)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

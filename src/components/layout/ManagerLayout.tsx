@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, FileCheck, UserCheck, Bell, BellOff, BellRing, Plus, LogOut, Menu, X, ExternalLink,
+  LayoutDashboard, Home, Users, FileText, CreditCard, Receipt, Calendar, MessageSquare, BarChart3,
+  FileCheck, UserCheck, Bell, BellOff, BellRing, Plus, LogOut, Menu, X, ExternalLink,
+  ClipboardCheck, Wrench, Gauge, Inbox,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getSupabase } from '../../services/supabase/client';
@@ -13,18 +15,44 @@ type NavItem = { label: string; path: string; icon: React.ComponentType<{ classN
 
 const NAV: { title: string; items: NavItem[] }[] = [
   {
-    title: 'Mon portefeuille',
+    title: 'Portefeuille',
     items: [
-      { label: 'Biens confiés', path: '/gestion', icon: LayoutDashboard },
+      { label: 'Vue d’ensemble', path: '/gestion', icon: LayoutDashboard },
+      { label: 'Biens', path: '/gestion/properties', icon: Home },
+      { label: 'Propriétaires', path: '/gestion/owners', icon: UserCheck },
       { label: 'Locataires', path: '/gestion/tenants', icon: Users },
+      { label: 'Contrats', path: '/gestion/contracts', icon: FileText },
     ],
   },
   {
-    title: 'Propriétaires',
+    title: 'Finances',
     items: [
-      { label: 'Propriétaires & validation', path: '/gestion/owners', icon: UserCheck },
-      { label: 'Documents requis', path: '/gestion/documents', icon: FileCheck },
+      { label: 'Loyers et paiements', path: '/gestion/payments', icon: CreditCard },
+      { label: 'Dépenses', path: '/gestion/expenses', icon: Receipt },
+      { label: 'Rappels de loyer', path: '/gestion/reminders', icon: Bell },
+      { label: 'Rapports financiers', path: '/gestion/reports', icon: BarChart3 },
     ],
+  },
+  {
+    title: 'Suivi des biens',
+    items: [
+      { label: 'États des lieux', path: '/gestion/inspections', icon: ClipboardCheck },
+      { label: 'Interventions', path: '/gestion/interventions', icon: Wrench },
+      { label: 'Compteurs', path: '/gestion/meters', icon: Gauge },
+    ],
+  },
+  {
+    title: 'Demandes',
+    items: [
+      { label: 'Demandes de gestion', path: '/gestion/requests', icon: Inbox },
+      { label: 'Candidatures', path: '/gestion/applications', icon: UserCheck },
+      { label: 'Visites', path: '/gestion/visits', icon: Calendar },
+      { label: 'Renseignements', path: '/gestion/inquiries', icon: MessageSquare },
+    ],
+  },
+  {
+    title: 'Équipe',
+    items: [{ label: 'Documents requis', path: '/gestion/documents', icon: FileCheck }],
   },
   {
     title: 'Compte',

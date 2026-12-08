@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { tenantService } from '../../../services/tenants/tenantService';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 import { ArrowLeft } from 'lucide-react';
+import { getSupabase } from '../../../services/supabase/client';
+import { useAuth } from '../../../contexts/AuthContext';
 
 export function TenantFormPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
+  const fromManager = location.pathname.startsWith('/gestion');
+  const { profile } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
@@ -23,6 +28,29 @@ export function TenantFormPage() {
   const [emergencyPhone, setEmergencyPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
+  const [owners, setOwners] = useState<{ id: string; full_name: string }[]>([]);
+  const [ownerId, setOwnerId] = useState('');
+
+  useEffect(() => {
+    if (!fromManager || isEditing) return;
+    const loadOwners = async () => {
+      const supabase = getSupabase();
+      if (!supabase || !profile?.id) return;
+      const { data: properties, error: propertyError } = await supabase
+        .from('properties')
+        .select('user_id')
+        .eq('manager_id', profile.id);
+      if (propertyError) throw propertyError;
+      const ownerIds = [...new Set((properties || []).map((property) => property.user_id))];
+      if (ownerIds.length === 0) return setOwners([]);
+      const { data, error } = await supabase.from('profiles').select('id, full_name').in('id', ownerIds).order('full_name');
+      if (error) throw error;
+      const list = (data || []) as { id: string; full_name: string }[];
+      setOwners(list);
+      setOwnerId(list[0]?.id || '');
+    };
+    loadOwners().catch((loadError: Error) => setError(loadError.message));
+  }, [fromManager, isEditing, profile?.id]);
 
   useEffect(() => {
     async function load() {
@@ -55,6 +83,10 @@ export function TenantFormPage() {
       setError('Le nom complet et le numéro de téléphone sont obligatoires.');
       return;
     }
+    if (fromManager && !isEditing && !ownerId) {
+      setError('Choisissez le propriétaire du locataire.');
+      return;
+    }
 
     setLoading(true);
     setError('');
@@ -75,7 +107,7 @@ export function TenantFormPage() {
       if (isEditing && id) {
         await tenantService.updateTenant(id, payload);
       } else {
-        await tenantService.createTenant(payload);
+        await tenantService.createTenant({ ...payload, ...(fromManager ? { user_id: ownerId } : {}) });
       }
 
       navigate('/dashboard/tenants');
@@ -121,6 +153,15 @@ export function TenantFormPage() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          {fromManager && !isEditing && (
+            <div className="space-y-1.5">
+              <label htmlFor="tenant-owner" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">Propriétaire</label>
+              <select id="tenant-owner" required value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                <option value="">Choisir un propriétaire…</option>
+                {owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
+              </select>
+            </div>
+          )}
           <Input
             label="Nom & Prénoms complets"
             required

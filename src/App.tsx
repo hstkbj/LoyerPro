@@ -12,6 +12,7 @@ import { SuperAdminLayout } from './components/layout/SuperAdminLayout';
 import { ManagerLayout } from './components/layout/ManagerLayout';
 import { CookieBanner } from './components/layout/CookieBanner';
 import { VercelInsights } from './components/analytics/VercelInsights';
+import { ManagerRequestsPage } from './pages/gestion/ManagerRequestsPage';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage';
@@ -142,7 +143,8 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
 
   // Le gestionnaire (équipe Daheemo Gestion) a son propre espace, distinct du superadmin.
   if (isManager) {
-    return <Navigate to="/gestion" replace />;
+    const managerPath = location.pathname.replace(/^\/dashboard/, '/gestion');
+    return <Navigate to={`${managerPath}${location.search}${location.hash}`} replace />;
   }
 
   return <OwnerLayout>{children}</OwnerLayout>;
@@ -259,9 +261,28 @@ export default function App() {
           <Route path="/superadmin/gestion/:id/edit" element={<ProtectedAdminRoute><PropertyFormPage /></ProtectedAdminRoute>} />
           {/* Espace Gestionnaire */}
           <Route path="/gestion" element={<ProtectedManagerRoute><SuperAdminGestionPage mode="manager" /></ProtectedManagerRoute>} />
+          <Route path="/gestion/properties" element={<ProtectedManagerRoute><PropertiesListPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/properties/create" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
-          <Route path="/gestion/tenants" element={<ProtectedManagerRoute><ManagerTenantsPage /></ProtectedManagerRoute>} />
-          <Route path="/gestion/owners" element={<ProtectedManagerRoute><SuperAdminUsersPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/properties/:id/edit" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/tenants" element={<ProtectedManagerRoute><TenantsListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/tenants/create" element={<ProtectedManagerRoute><TenantFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/tenants/:id/edit" element={<ProtectedManagerRoute><TenantFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/contracts" element={<ProtectedManagerRoute><ContractsListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/contracts/create" element={<ProtectedManagerRoute><ContractFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/payments" element={<ProtectedManagerRoute><PaymentsListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/payments/create" element={<ProtectedManagerRoute><PaymentFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/expenses" element={<ProtectedManagerRoute><ExpensesListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/expenses/create" element={<ProtectedManagerRoute><ExpenseFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/inspections" element={<ProtectedManagerRoute><InspectionsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/interventions" element={<ProtectedManagerRoute><InterventionsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/meters" element={<ProtectedManagerRoute><MetersPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/applications" element={<ProtectedManagerRoute><ApplicationsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/reminders" element={<ProtectedManagerRoute><RemindersPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/visits" element={<ProtectedManagerRoute><VisitsListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/inquiries" element={<ProtectedManagerRoute><InquiriesListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/reports" element={<ProtectedManagerRoute><FinancialReportsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/requests" element={<ProtectedManagerRoute><ManagerRequestsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/owners" element={<ProtectedManagerRoute><SuperAdminUsersPage managerMode /></ProtectedManagerRoute>} />
           <Route path="/gestion/documents" element={<ProtectedManagerRoute><SuperAdminDocumentTypesPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/notifications" element={<ProtectedManagerRoute><NotificationsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/:id" element={<ProtectedManagerRoute><SuperAdminGestionPropertyPage mode="manager" /></ProtectedManagerRoute>} />

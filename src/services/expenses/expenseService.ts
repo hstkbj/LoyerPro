@@ -29,7 +29,6 @@ export const expenseService = {
       const { data, error } = await supabase
         .from('expenses')
         .select('*, property:properties(*)')
-        .eq('user_id', uid)
         .order('expense_date', { ascending: false });
 
       if (error) throw error;
