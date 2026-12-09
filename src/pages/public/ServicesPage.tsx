@@ -52,7 +52,7 @@ export function ServicesPage() {
                 <Link to="/confier-mon-bien" className="rounded-md border border-brand-600 bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50">Confier mon bien</Link>
               </div>
             </div>
-            <img src="/pilote-dashboard.svg" alt="Illustration du tableau de bord Daheemo Pilote." className="mx-auto w-full max-w-xl drop-shadow-sm" />
+            <img src="/pilote-owner-plans.jpg" alt="Un homme consulte les plans d’un logement à côté d’un ordinateur." className="mx-auto aspect-[3/2] w-full max-w-xl rounded-2xl object-cover shadow-lg ring-1 ring-black/5" />
           </div>
         </section>
 
@@ -85,11 +85,14 @@ export function ServicesPage() {
 
         <section className="bg-white px-4 py-16 sm:px-6" aria-labelledby="titre-pilote">
           <div className="mx-auto max-w-6xl">
-            <div className="max-w-4xl">
-              <p className="font-script text-2xl text-brand-600">Daheemo Pilote</p>
-              <h2 id="titre-pilote" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">100% pensé pour vous faire gagner du temps et rendre la gestion de vos biens immobiliers plus simple, efficace et sereine.</h2>
-              <p className="mt-5 leading-relaxed text-slate-600">Vous êtes propriétaire bailleur. Vous gérez vous-même vos biens ou avec l'intermédiaire d'un proche, ou d'un professionnel, avec Pilote, gardez le contrôle de votre patrimoine immobilier, même à distance :</p>
-              <p className="mt-4 rounded-lg bg-sand-50 p-4 text-sm font-semibold text-brand-800">Toute la gestion administrative automatisée et accessible. Simple, efficace et gratuit. Sans aucune limite.</p>
+            <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
+              <div className="max-w-4xl">
+                <p className="font-script text-2xl text-brand-600">Daheemo Pilote</p>
+                <h2 id="titre-pilote" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">100% pensé pour vous faire gagner du temps et rendre la gestion de vos biens immobiliers plus simple, efficace et sereine.</h2>
+                <p className="mt-5 leading-relaxed text-slate-600">Vous êtes propriétaire bailleur. Vous gérez vous-même vos biens ou avec l'intermédiaire d'un proche, ou d'un professionnel, avec Pilote, gardez le contrôle de votre patrimoine immobilier, même à distance :</p>
+                <p className="mt-4 rounded-lg bg-sand-50 p-4 text-sm font-semibold text-brand-800">Toute la gestion administrative automatisée et accessible. Simple, efficace et gratuit. Sans aucune limite.</p>
+              </div>
+              <img src="/pilote-property-keys.jpg" alt="Maquette d’une maison et clés posées sur un plan immobilier." loading="lazy" className="mx-auto aspect-[3/2] w-full max-w-xl rounded-2xl object-cover shadow-md ring-1 ring-black/5" />
             </div>
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
