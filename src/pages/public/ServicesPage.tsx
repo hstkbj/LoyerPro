@@ -17,6 +17,15 @@ const SERVICES = [
   { icon: HeartHandshake, title: 'Accompagnement', text: 'Un interlocuteur pour vos questions de bailleur.' },
 ];
 
+const PILOT_FEATURES = [
+  { title: 'Biens et locataires', text: 'Contrats, paiements, historiques, échéances, états des lieux et photos sont centralisés et accessibles en un clic.' },
+  { title: 'Loyers et documents', text: 'Suivez les encaissements, automatisez les relances et générez puis faites signer vos baux, quittances et factures.' },
+  { title: 'Devis et travaux', text: 'Centralisez les devis et gardez le suivi des travaux et des interventions.' },
+  { title: 'Finances et comptabilité', text: 'Automatisez votre suivi financier et gardez vos chiffres à jour, sans tableur.' },
+  { title: 'Messagerie et alertes', text: 'Échangez avec vos locataires et recevez des rappels pour les fins de bail, loyers impayés et entretiens à prévoir.' },
+  { title: 'Mise en location', text: 'Recherchez des locataires fiables et réduisez les périodes de vacance locative.' },
+];
+
 export function ServicesPage() {
   const { formatPrice } = useGeo();
   const [rent, setRent] = useState('');
@@ -61,6 +70,45 @@ export function ServicesPage() {
             </ul>
             <Link to="/confier-mon-bien" className="mt-6 rounded-md bg-brand-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700">Confier mon bien</Link>
           </article>
+        </section>
+
+        <section className="bg-white px-4 py-14 sm:px-6" aria-labelledby="titre-pilote">
+          <div className="mx-auto max-w-5xl">
+            <div className="max-w-3xl">
+              <p className="font-script text-2xl text-brand-600">Daheemo Pilote</p>
+              <h2 id="titre-pilote" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">Gardez le contrôle de votre patrimoine, où que vous soyez</h2>
+              <p className="mt-4 text-slate-600">L'outil complet et gratuit pour gérer toute l'administration de vos biens en toute transparence. Pensé pour vous faire gagner du temps et rendre la gestion de vos biens immobiliers plus simple, efficace et sereine.</p>
+              <p className="mt-3 text-slate-600">Que vous gériez vous-même vos biens ou avec l'aide d'un proche ou d'un professionnel, Pilote vous permet de garder la main sur votre patrimoine, même à distance.</p>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {PILOT_FEATURES.map(({ title, text }) => (
+                <article key={title} className="rounded-xl border border-slate-200 bg-white p-5">
+                  <h3 className="text-base font-semibold text-ink">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-8 rounded-xl border border-slate-200 bg-sand-50 p-6">
+              <h3 className="text-lg font-semibold text-ink">Votre portefeuille immobilier, accessible partout et tout le temps</h3>
+              <ul className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-3">
+                <li>Depuis votre ordinateur, votre tablette ou votre smartphone.</li>
+                <li>Votre tableau de bord accessible 24 h/24 et 7 j/7.</li>
+                <li>Une vue à 360° de vos locations, où que vous soyez, en toute sérénité.</li>
+              </ul>
+            </div>
+
+            <div className="mt-6 rounded-xl bg-brand-50 p-6">
+              <h3 className="text-lg font-semibold text-ink">Gratuit, sans limite et sans engagement</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">Daheemo Pilote restera gratuit. Une commission de location peut s'appliquer à chaque nouveau locataire ; son taux est indiqué au contrat. Daheemo peut également être rémunéré par les artisans sollicités pour les travaux, avec des tarifs négociés pour vous.</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">Vos données et celles de vos locataires restent confidentielles et ne sont jamais vendues. Consultez notre <Link to="/politique-de-confidentialite" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">politique de confidentialité</Link>.</p>
+            </div>
+
+            <div className="mt-6 text-center">
+              <Link to="/register" className="inline-flex rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">Essayer Daheemo Pilote gratuitement</Link>
+            </div>
+          </div>
         </section>
 
         <section className="bg-sand-50 px-4 py-14 sm:px-6" aria-labelledby="titre-simu">
