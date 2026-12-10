@@ -125,7 +125,7 @@ export function ManagerLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
       <aside className="hidden md:flex md:w-64 flex-col fixed inset-y-0 border-r border-slate-200 bg-white z-30">
         <div className="flex h-16 items-center px-5 border-b border-slate-100">
-          <Link to="/gestion" className="flex flex-col gap-0.5" aria-label="Daheemo Gestion">
+          <Link to="/gestion" className="flex flex-col gap-0.5" aria-label="Daheemo Mandah">
             <Logo className="[&_svg]:h-7 [&_span]:!text-xl" />
             <span className="pl-9 -mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Espace Gestionnaire</span>
           </Link>
@@ -155,7 +155,7 @@ export function ManagerLayout({ children }: { children: React.ReactNode }) {
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-base font-semibold text-ink truncate">{current?.label || 'Daheemo Gestion'}</h1>
+              <h1 className="font-display text-base font-semibold text-ink truncate">{current?.label || 'Daheemo Mandah'}</h1>
               <p className="hidden sm:block text-[11px] text-slate-400 -mt-0.5">Espace Gestionnaire</p>
             </div>
           </div>

@@ -78,8 +78,8 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
-        title="Daheemo Gestion"
-        description={isManagerMode ? 'Tous les gestionnaires Daheemo partagent ce portefeuille : biens, locataires, baux et loyers.' : 'Les biens confiés à l’entreprise Daheemo Gestion et gérés en commun par son équipe.'}
+        title="Daheemo Mandah"
+        description={isManagerMode ? 'Tous les gestionnaires Daheemo partagent ce portefeuille : biens, locataires, baux et loyers.' : 'Les biens confiés à Daheemo Mandah sont gérés en commun par notre équipe pour simplifier le quotidien des propriétaires.'}
       />
       <div>
         <Link to={`${base}/properties/create`} className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" /> Créer un bien pour un propriétaire</Link>
@@ -112,7 +112,7 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
         )}
       </div>
 
-      <Panel title={isManagerMode ? 'Portefeuille partagé' : 'Biens confiés à Daheemo Gestion'}>
+      <Panel title={isManagerMode ? 'Portefeuille partagé' : 'Biens confiés à Daheemo Mandah'}>
         {loading ? <p className="text-sm text-slate-500">Chargement…</p> : rows.length === 0 ? (
           <p className="text-sm text-slate-600">{isManagerMode ? 'Aucun bien dans le portefeuille partagé pour le moment.' : 'Aucun bien confié pour le moment. Les propriétaires en font la demande depuis leur espace ; les gestionnaires peuvent traiter les demandes dans leur espace.'}</p>
         ) : (
@@ -146,7 +146,7 @@ export function SuperAdminGestionPage({ mode = 'admin' }: { mode?: 'admin' | 'ma
         <p className="text-xs text-slate-500">Choisissez le bien déjà créé par le propriétaire : il rejoindra le portefeuille partagé par tous les gestionnaires Daheemo.</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[16rem] flex-1">
-            <label htmlFor="g-take" className={labelClass}>Bien en Daheemo Pilote</label>
+            <label htmlFor="g-take" className={labelClass}>Bien en Daheemo Piloth</label>
             <select id="g-take" className={fieldClass} value={addId} onChange={(e) => setAddId(e.target.value)}>
               <option value="">Choisir un bien…</option>
               {pilots.map((p) => <option key={p.id} value={p.id}>{p.title} — {p.owner?.full_name || 'propriétaire'}</option>)}

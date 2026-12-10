@@ -38,7 +38,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: 'Daheemo Gestion',
+    title: 'Daheemo Mandah',
     items: [
       { label: 'Biens confiés', path: '/superadmin/gestion', icon: Briefcase },
       { label: 'Gestionnaires', path: '/superadmin/gestionnaires', icon: UserCog },

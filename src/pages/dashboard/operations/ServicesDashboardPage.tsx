@@ -57,7 +57,7 @@ export function ServicesDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Services" description="Déléguez la gestion de vos biens à Daheemo et parrainez d'autres propriétaires." />
-      <Panel title="Daheemo Gestion">
+      <Panel title="Daheemo Mandah">
         <p className="text-sm text-slate-700">
           Location rapide, recouvrement, administratif, protection juridique, entretien et accompagnement, pour 5,9 % HT des loyers encaissés.
         </p>
@@ -66,8 +66,8 @@ export function ServicesDashboardPage() {
           <Link to="/services"><Button variant="outline">Voir l'offre et simuler</Button></Link>
         </div>
       </Panel>
-      <Panel title="Mes biens : Pilote ou Gestion">
-        <p className="text-xs text-slate-500">En Pilote, vous gérez vous-même. En Gestion, Daheemo prend la main sur le bien (5,9 % HT des loyers encaissés). Le passage est validé par l'équipe Daheemo.</p>
+      <Panel title="Mes biens : Piloth ou Mandah">
+        <p className="text-xs text-slate-500">Avec Piloth, vous gérez vous-même votre bien. Avec Mandah, vous confiez sa gestion à Daheemo (5,9 % HT des loyers encaissés). Le passage est validé par l'équipe Daheemo.</p>
         {err && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700">{err}</div>}
         {msg && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-800">{msg}</div>}
         {properties.length === 0 ? <p className="text-xs text-slate-500">Aucun bien pour le moment.</p> : (
@@ -78,12 +78,12 @@ export function ServicesDashboardPage() {
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="font-medium text-slate-900">{p.title}</span>
                   <span className="flex items-center gap-3">
-                    <Badge variant={managed ? 'success' : 'default'}>{managed ? 'Daheemo Gestion' : 'Daheemo Pilote'}</Badge>
+                    <Badge variant={managed ? 'success' : 'default'}>{managed ? 'Daheemo Mandah' : 'Daheemo Piloth'}</Badge>
                     {pending[p.id] ? (
                       <span className="text-xs text-slate-500">Demande en cours</span>
                     ) : (
                       <Button size="sm" variant="outline" onClick={() => requestChange(p.id, managed ? 'to_pilot' : 'to_managed')}>
-                        {managed ? 'Revenir en Pilote' : 'Passer en Gestion'}
+                        {managed ? 'Revenir à Piloth' : 'Passer à Mandah'}
                       </Button>
                     )}
                   </span>

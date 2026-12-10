@@ -6,7 +6,7 @@ import {
 } from './integrations.js';
 
 // ------------------------------------------------------------------
-// Équipe « Daheemo Gestion » : création et gestion des comptes gestionnaires par le superadmin.
+// Équipe « Daheemo Mandah » : création et gestion des comptes gestionnaires par le superadmin.
 // ------------------------------------------------------------------
 
 type Rate = (name: string, max: number, windowMs: number) => express.RequestHandler;
@@ -58,7 +58,7 @@ export function registerGestionRoutes(app: express.Express, rateLimit: Rate) {
           to: email,
           subject: 'Votre accès gestionnaire Daheemo',
           html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1F2937">
-            <h2 style="color:#EA5D6E;margin:0 0 12px">Bienvenue dans l'équipe Daheemo Gestion</h2>
+            <h2 style="color:#EA5D6E;margin:0 0 12px">Bienvenue dans l'équipe Daheemo Mandah</h2>
             <p>Bonjour ${escapeHtml(full_name)},</p>
             <p>Votre compte gestionnaire est prêt.</p>
             <p><strong>E-mail :</strong> ${escapeHtml(email)}<br><strong>Mot de passe temporaire :</strong> ${escapeHtml(password)}</p>
@@ -72,7 +72,7 @@ export function registerGestionRoutes(app: express.Express, rateLimit: Rate) {
     if (phone) {
       try {
         const t = await getTwilioConfig();
-        if (t.smsReady) { await sendTwilio('sms', phone, `Daheemo Gestion : votre compte est créé. Connexion ${baseUrl()}/login - e-mail ${email}, mot de passe temporaire ${password}`); texted = true; }
+        if (t.smsReady) { await sendTwilio('sms', phone, `Daheemo Mandah : votre compte est créé. Connexion ${baseUrl()}/login - e-mail ${email}, mot de passe temporaire ${password}`); texted = true; }
       } catch { /* ignoré */ }
     }
     res.json({ ok: true, id, temp_password: password, emailed, texted });

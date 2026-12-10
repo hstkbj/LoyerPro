@@ -141,7 +141,7 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/superadmin/dashboard" replace />;
   }
 
-  // Le gestionnaire (équipe Daheemo Gestion) a son propre espace, distinct du superadmin.
+  // Le gestionnaire (équipe Daheemo Mandah) a son propre espace, distinct du superadmin.
   if (isManager) {
     const managerPath = location.pathname.replace(/^\/dashboard/, '/gestion');
     return <Navigate to={`${managerPath}${location.search}${location.hash}`} replace />;

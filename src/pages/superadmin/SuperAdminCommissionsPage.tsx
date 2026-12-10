@@ -85,7 +85,7 @@ export function SuperAdminCommissionsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Commissions & Daheemo Gestion</h1>
+        <h1 className="text-xl font-bold text-slate-900">Commissions & Daheemo Mandah</h1>
         <p className="text-xs text-slate-500">Taux appliqué aux nouveaux contrats, suivi des commissions et demandes de passage en Gestion.</p>
       </div>
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
@@ -102,14 +102,14 @@ export function SuperAdminCommissionsPage() {
       </form>
 
       <section aria-labelledby="t-pm" className="space-y-3">
-        <h2 id="t-pm" className="text-sm font-semibold text-slate-900">Demandes Pilote ↔ Gestion ({requests.filter((r) => r.status === 'pending').length} en attente)</h2>
+        <h2 id="t-pm" className="text-sm font-semibold text-slate-900">Demandes Piloth ↔ Mandah ({requests.filter((r) => r.status === 'pending').length} en attente)</h2>
         {requests.length === 0 ? <p className="text-xs text-slate-500">Aucune demande.</p> : (
           <ul className="space-y-2">
             {requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3 text-xs shadow-xs">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{r.property?.title ?? 'Bien'} <span className="font-normal text-slate-500">· {r.owner?.full_name}</span></p>
-                  <p className="text-slate-500">{r.direction === 'to_managed' ? 'Passer en Daheemo Gestion' : 'Revenir en Daheemo Pilote'} · {new Date(r.created_at).toLocaleDateString('fr-FR')}{r.message ? ` · ${r.message}` : ''}</p>
+                  <p className="text-slate-500">{r.direction === 'to_managed' ? 'Passer en Daheemo Mandah' : 'Revenir à Daheemo Piloth'} · {new Date(r.created_at).toLocaleDateString('fr-FR')}{r.message ? ` · ${r.message}` : ''}</p>
                 </div>
                 {r.status === 'pending' ? (
                   <div className="flex gap-2">

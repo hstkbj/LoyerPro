@@ -88,8 +88,8 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
   const togglePublish = () => run(async () => { await propertyService.updateProperty(property.id, { published: !property.published, is_draft: property.published } as any); return property.published ? 'Annonce retirée du site.' : 'Annonce mise en ligne.'; });
   const setStatus = (status: string) => run(async () => { await propertyService.updateProperty(property.id, { status } as any); return 'Statut mis à jour.'; });
   const backToPilot = () => {
-    if (!window.confirm('Rendre la gestion de ce bien au propriétaire (Daheemo Pilote) ?')) return;
-    return run(async () => { await propertyService.updateProperty(property.id, { management_mode: 'pilot' } as any); return 'Le bien est repassé en Daheemo Pilote.'; });
+    if (!window.confirm('Rendre la gestion de ce bien au propriétaire (Daheemo Piloth) ?')) return;
+    return run(async () => { await propertyService.updateProperty(property.id, { management_mode: 'pilot' } as any); return 'Le bien est repassé en Daheemo Piloth.'; });
   };
 
   const addContract = (e: React.FormEvent) => {
@@ -146,7 +146,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Link to={base} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" /> {isManagerMode ? 'Portefeuille partagé' : 'Daheemo Gestion'}</Link>
+      <Link to={base} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-700"><ArrowLeft className="h-4 w-4" /> {isManagerMode ? 'Portefeuille partagé' : 'Daheemo Mandah'}</Link>
       <PageHeader title={property.title} description={`${typesOf(property).join(' · ')} · ${property.city} · ${formatPrice(property.price)}/mois`} />
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
       {notice && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</div>}
@@ -164,7 +164,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
             <p className="flex items-center gap-2 text-sm font-semibold text-ink">
               {property.published ? <><Globe className="h-4 w-4 text-brand-600" /> En ligne</> : <><EyeOff className="h-4 w-4 text-slate-500" /> Brouillon (non visible)</>}
             </p>
-            <p className="text-xs font-medium text-brand-700">Portefeuille partagé par l’équipe Daheemo Gestion</p>
+            <p className="text-xs font-medium text-brand-700">Portefeuille partagé par l’équipe Daheemo Mandah</p>
             <div>
               <label htmlFor="gp-status" className={labelClass}>Statut du bien</label>
               <select id="gp-status" className={fieldClass} value={property.status} disabled={busy} onChange={(e) => setStatus(e.target.value)}>

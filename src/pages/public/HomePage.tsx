@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Comment payer un abonnement ?',
-    a: 'Daheemo Pilote est gratuit ; une commission peut s\'appliquer à chaque nouveau locataire selon le taux indiqué au contrat.',
+    a: 'Daheemo Piloth est gratuit ; une commission peut s\'appliquer à chaque nouveau locataire selon le taux indiqué au contrat.',
   },
   {
     q: 'Dans quels pays Daheemo est-il disponible ?',
@@ -408,16 +408,17 @@ export function HomePage() {
       {/* 5. Offres */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="titre-tarifs">
         <h2 id="titre-tarifs" className="text-3xl font-bold text-slate-900 sm:text-4xl">Gérez vous-même, ou déléguez-nous</h2>
+        <p className="mt-3 max-w-3xl text-slate-600">Daheemo facilite la location : les locataires trouvent des logements auprès de bailleurs vérifiés, tandis que les propriétaires publient et gèrent leurs biens ou en confient la gestion à notre équipe.</p>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <article className="rounded-xl border border-slate-200 bg-white p-7">
-            <h3 className="text-xl font-bold text-ink">Daheemo Pilote</h3>
+            <h3 className="text-xl font-bold text-ink">Daheemo Piloth</h3>
             <p className="mt-1 text-2xl font-bold text-ink">Gratuit</p>
-            <p className="mt-3 text-sm text-slate-600">Publiez vos biens, gérez contrats, loyers, quittances et rappels à votre rythme.</p>
+            <p className="mt-3 text-sm text-slate-600">Gérez vous-même vos locations depuis un seul espace : publiez vos biens, suivez contrats, loyers et quittances, et gardez le contrôle de votre patrimoine.</p>
           </article>
           <article className="rounded-xl border-2 border-brand-600 bg-white p-7">
-            <h3 className="text-xl font-bold text-ink">Daheemo Gestion</h3>
+            <h3 className="text-xl font-bold text-ink">Daheemo Mandah</h3>
             <p className="mt-1 text-2xl font-bold text-brand-700">5,9 % <span className="text-sm font-medium text-slate-500">HT des loyers encaissés</span></p>
-            <p className="mt-3 text-sm text-slate-600">Vous nous laissez la main : location rapide, recouvrement, administratif, protection juridique, entretien.</p>
+            <p className="mt-3 text-sm text-slate-600">Confiez la gestion locative à l’équipe Daheemo : nous vous accompagnons pour trouver un locataire, suivre les loyers et gérer l’administratif et l’entretien.</p>
           </article>
         </div>
         <p className="mt-6 text-center text-sm">

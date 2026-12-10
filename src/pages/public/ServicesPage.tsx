@@ -38,17 +38,17 @@ export function ServicesPage() {
 
   return (
     <>
-      <Seo title="Offres Pilote et Gestion" description="Daheemo Pilote, le logiciel gratuit, ou Daheemo Gestion, la gestion déléguée à 5,9 % HT des loyers encaissés." path="/services" />
+      <Seo title="Offres Daheemo Piloth et Mandah" description="Avec Daheemo Piloth, gérez vous-même vos locations. Avec Daheemo Mandah, confiez leur gestion à notre équipe pour 5,9 % HT des loyers encaissés." path="/services" />
       <main>
         <section className="overflow-hidden bg-sand-50 px-4 py-12 sm:py-16">
           <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-10">
             <div>
               <p className="font-script text-2xl text-brand-600">La gestion locative réinventée.</p>
               <h1 className="mt-2 text-4xl font-bold text-ink sm:text-5xl">Gérez vous-même, ou déléguez-nous</h1>
-              <p className="mt-5 text-lg leading-relaxed text-slate-700">Propriétaire bailleur, Daheemo vous offre la meilleure gestion locative immobilière.</p>
-              <p className="mt-3 text-slate-600">Désormais, retrouvez la sérénité et profitez pleinement de votre patrimoine immobilier.</p>
+              <p className="mt-5 text-lg leading-relaxed text-slate-700">Daheemo a pour objectif de simplifier la location : aider les propriétaires à gérer leurs biens et permettre aux locataires de trouver des logements auprès de bailleurs vérifiés.</p>
+              <p className="mt-3 text-slate-600">Choisissez l’autonomie avec Daheemo Piloth ou déléguez la gestion locative à notre équipe avec Daheemo Mandah.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link to="/register" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Essayer Pilote!</Link>
+                <Link to="/register" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Essayer Piloth</Link>
                 <Link to="/confier-mon-bien" className="rounded-md border border-brand-600 bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50">Confier mon bien</Link>
               </div>
             </div>
@@ -58,8 +58,8 @@ export function ServicesPage() {
 
         <section className="mx-auto grid max-w-5xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2" aria-label="Offres">
           <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-7">
-            <h2 className="text-2xl font-bold text-ink">Daheemo Pilote</h2>
-            <p className="mt-1 text-sm text-slate-500">Pilote est l'outil complet et gratuit qui gère toute l'administration de vos biens en toute transparence.</p>
+            <h2 className="text-2xl font-bold text-ink">Daheemo Piloth</h2>
+            <p className="mt-1 text-sm text-slate-500">L’espace gratuit pour centraliser l’administration de vos biens, suivre vos locations et garder la maîtrise de votre patrimoine.</p>
             <p className="mt-5 text-3xl font-bold text-ink">Gratuit</p>
             <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700">
               {PILOT_FEATURES.map(({ title }) => (
@@ -67,15 +67,15 @@ export function ServicesPage() {
               ))}
             </ul>
             <p className="mt-4 text-xs text-slate-500">Une commission, dont le taux figure au contrat, s'applique à chaque nouveau locataire.</p>
-            <Link to="/register" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Pilote!</Link>
+            <Link to="/register" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Piloth</Link>
           </article>
 
           <article className="flex flex-col rounded-xl border-2 border-brand-600 bg-white p-7 shadow-sm">
-            <h2 className="text-2xl font-bold text-ink">Daheemo Gestion</h2>
-            <p className="mt-1 text-sm text-slate-500">Vous déléguez, nous nous en occupons.</p>
+            <h2 className="text-2xl font-bold text-ink">Daheemo Mandah</h2>
+            <p className="mt-1 text-sm text-slate-500">Confiez votre bien à notre équipe : nous vous accompagnons dans la location et le suivi quotidien pour réduire les démarches et gagner en sérénité.</p>
             <p className="mt-5 text-3xl font-bold text-brand-700">5,9 % <span className="text-base font-medium text-slate-500">HT des loyers encaissés</span></p>
             <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700">
-              {['Tout Daheemo Pilote', ...SERVICES.map((s) => s.title)].map((t) => (
+              {['Tout Daheemo Piloth', ...SERVICES.map((s) => s.title)].map((t) => (
                 <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />{t}</li>
               ))}
             </ul>
@@ -87,9 +87,9 @@ export function ServicesPage() {
           <div className="mx-auto max-w-6xl">
             <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
               <div className="max-w-4xl">
-                <p className="font-script text-2xl text-brand-600">Daheemo Pilote</p>
+                <p className="font-script text-2xl text-brand-600">Daheemo Piloth</p>
                 <h2 id="titre-pilote" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">100% pensé pour vous faire gagner du temps et rendre la gestion de vos biens immobiliers plus simple, efficace et sereine.</h2>
-                <p className="mt-5 leading-relaxed text-slate-600">Vous êtes propriétaire bailleur. Vous gérez vous-même vos biens ou avec l'intermédiaire d'un proche, ou d'un professionnel, avec Pilote, gardez le contrôle de votre patrimoine immobilier, même à distance :</p>
+                <p className="mt-5 leading-relaxed text-slate-600">Vous êtes propriétaire bailleur ? Avec Daheemo Piloth, gérez vous-même vos biens, seul ou avec l'aide d'un proche ou d'un professionnel, et gardez le contrôle de votre patrimoine, même à distance :</p>
                 <p className="mt-4 rounded-lg bg-sand-50 p-4 text-sm font-semibold text-brand-800">Toute la gestion administrative automatisée et accessible. Simple, efficace et gratuit. Sans aucune limite.</p>
               </div>
               <img src="/pilote-property-keys.jpg" alt="Maquette d’une maison et clés posées sur un plan immobilier." loading="lazy" className="mx-auto aspect-[3/2] w-full max-w-xl rounded-2xl object-cover shadow-md ring-1 ring-black/5" />
@@ -112,7 +112,7 @@ export function ServicesPage() {
         <section className="bg-sand-50 px-4 py-14 sm:px-6" aria-labelledby="titre-accessibilite">
           <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-12">
             <div>
-              <p className="font-script text-xl text-brand-600">Daheemo Pilote</p>
+              <p className="font-script text-xl text-brand-600">Daheemo Piloth</p>
               <h2 id="titre-accessibilite" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">Votre portefeuille immobilier accessible partout ! Tout le temps !</h2>
               <div className="mt-6 space-y-5">
                 <div>
@@ -128,27 +128,27 @@ export function ServicesPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-ink">Où que vous soyez</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">Daheemo Pilote est disponible où que vous soyez. Gérez vos locations depuis n'importe où. Profitez de votre patrimoine immobilier en toute sérénité.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">Daheemo Piloth est disponible où que vous soyez. Gérez vos locations depuis n'importe où et gardez une vue claire sur votre patrimoine immobilier.</p>
                 </div>
               </div>
             </div>
-            <img src="/pilote-multidevice.svg" alt="Illustration de Daheemo Pilote sur ordinateur et smartphone." className="mx-auto w-full max-w-xl" />
+            <img src="/pilote-multidevice.svg" alt="Illustration de Daheemo Piloth sur ordinateur et smartphone." className="mx-auto w-full max-w-xl" />
           </div>
         </section>
 
         <section className="px-4 py-16 sm:px-6" aria-labelledby="titre-gratuite">
           <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[.8fr_1.2fr]">
             <div className="rounded-2xl bg-brand-700 p-7 text-white sm:p-9">
-              <p className="text-sm font-semibold uppercase tracking-wider text-pink-100">Daheemo Pilote</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-pink-100">Daheemo Piloth</p>
               <h2 id="titre-gratuite" className="mt-3 text-3xl font-bold">Gratuit, pour toujours.</h2>
               <p className="mt-3 text-lg text-white/90">Sans engagement. Et c’est vous qui pilotez votre patrimoine.</p>
-              <Link to="/register" className="mt-7 inline-flex rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50">Commencer Pilote!</Link>
+              <Link to="/register" className="mt-7 inline-flex rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50">Commencer Piloth</Link>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
               <h2 className="text-2xl font-bold text-ink">Ce qu’on nous demande souvent :</h2>
-              <p className="mt-3 text-lg font-semibold text-brand-700">Pilote gratuit ? Vraiment ?</p>
-              <p className="mt-2 text-slate-700">Oui, oui. Vraiment ! Daheemo Pilote est gratuit et le restera. Notre modèle économique repose sur des bases simples et transparentes : nous nous rémunérons grâce aux commissions de location et auprès d’artisans qui interviennent pour des travaux de rénovation, réparation ou maintenance de vos biens immobiliers lorsque vous en exprimez le besoin.</p>
+              <p className="mt-3 text-lg font-semibold text-brand-700">Piloth gratuit ? Vraiment ?</p>
+              <p className="mt-2 text-slate-700">Oui, oui. Vraiment ! Daheemo Piloth est gratuit et le restera. Notre modèle économique repose sur des bases simples et transparentes : nous nous rémunérons grâce aux commissions de location et auprès d’artisans qui interviennent pour des travaux de rénovation, réparation ou maintenance de vos biens immobiliers lorsque vous en exprimez le besoin.</p>
               <p className="mt-3 text-slate-700">Notre ambition est de pouvoir vous offrir des prestations de qualité réalisées par des professionnels sélectionnés et dont les tarifs sont préalablement négociés pour vous faire bénéficier de services compétitifs.</p>
               <p className="mt-5 border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600">Vos données ainsi que celles de vos locataires sont strictement confidentielles. Nous n’en faisons aucun usage commercial. Vous n’êtes ni un produit ni une monnaie d’échange, mais une communauté d’utilisateurs à laquelle nous tenons.</p>
             </div>
@@ -170,7 +170,7 @@ export function ServicesPage() {
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2" aria-live="polite">
               <div className="rounded-xl border-2 border-brand-600 bg-white p-5">
-                <p className="text-sm font-semibold text-brand-700">Daheemo Gestion (5,9 % HT)</p>
+                <p className="text-sm font-semibold text-brand-700">Daheemo Mandah (5,9 % HT)</p>
                 <p className="mt-1 text-2xl font-bold text-ink">{formatPrice(Math.round(ours))}<span className="text-sm font-normal text-slate-500"> / an</span></p>
                 <p className="text-xs text-slate-500">{formatPrice(Math.round(ours / 12))} par mois</p>
               </div>
@@ -190,7 +190,7 @@ export function ServicesPage() {
         </section>
 
         <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6" aria-labelledby="titre-serv">
-          <h2 id="titre-serv" className="text-2xl font-bold text-ink sm:text-3xl">Ce que couvre Daheemo Gestion</h2>
+          <h2 id="titre-serv" className="text-2xl font-bold text-ink sm:text-3xl">Ce que couvre Daheemo Mandah</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-xl border border-slate-200 bg-white p-5">
