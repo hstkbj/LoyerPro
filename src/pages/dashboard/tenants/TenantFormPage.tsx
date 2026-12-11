@@ -12,6 +12,7 @@ export function TenantFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
   const fromManager = location.pathname.startsWith('/gestion');
+  const base = fromManager ? '/gestion' : '/dashboard';
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
@@ -26,6 +27,7 @@ export function TenantFormPage() {
   const [emergencyPhone, setEmergencyPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
+  const [payOnline, setPayOnline] = useState(false);
   const [owners, setOwners] = useState<{ id: string; full_name: string }[]>([]);
   const [ownerId, setOwnerId] = useState('');
 
@@ -65,6 +67,7 @@ export function TenantFormPage() {
           setEmergencyPhone(found.emergency_contact_phone || '');
           setNotes(found.notes || '');
           setStatus(found.status);
+          setPayOnline(Boolean(found.pay_online));
         }
       } catch (err) {
         console.error('Error fetching tenant:', err);
@@ -100,6 +103,7 @@ export function TenantFormPage() {
         emergency_contact_phone: emergencyPhone.trim() || undefined,
         notes: notes.trim() || undefined,
         status,
+        pay_online: payOnline,
       };
 
       if (isEditing && id) {
@@ -108,7 +112,7 @@ export function TenantFormPage() {
         await tenantService.createTenant({ ...payload, ...(fromManager ? { user_id: ownerId } : {}) });
       }
 
-      navigate('/dashboard/tenants');
+      navigate(`${base}/tenants`);
     } catch (err: any) {
       setError(err.message || 'Erreur lors de l\'enregistrement');
     } finally {
@@ -128,7 +132,7 @@ export function TenantFormPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate('/dashboard/tenants')}
+          onClick={() => navigate(`${base}/tenants`)}
           className="p-1 text-slate-400 hover:text-slate-900 rounded"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -217,6 +221,11 @@ export function TenantFormPage() {
             />
           </div>
 
+          <label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+            <input type="checkbox" className="mt-0.5" checked={payOnline} onChange={(e) => setPayOnline(e.target.checked)} />
+            <span>Ce locataire souhaite payer son loyer en ligne : il recevra automatiquement des rappels (3 avant et 3 après l'échéance) avec son lien de paiement, dès qu'il a commencé à payer.</span>
+          </label>
+
           <div className="space-y-1.5 text-left">
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
               Notes internes / Remarques
@@ -235,7 +244,7 @@ export function TenantFormPage() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => navigate('/dashboard/tenants')}
+            onClick={() => navigate(`${base}/tenants`)}
           >
             Annuler
           </Button>

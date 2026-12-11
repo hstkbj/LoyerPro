@@ -5,6 +5,7 @@ import { GoogleAuth } from 'google-auth-library';
 import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRoutes } from './integrations.js';
 import { registerShareRoutes } from './shareMeta.js';
 import { registerGestionRoutes } from './gestion.js';
+import { registerPilothRoutes, recordRentFromTransaction, runPilothReminders } from './piloth.js';
 
 // ------------------------------------------------------------------
 // Supabase Admin client (service role) - used server-side only, NEVER
@@ -614,6 +615,12 @@ export function createApp() {
         return res.status(200).json({ received: true });
       }
 
+      // Loyer payé en ligne par un locataire (lien de paiement) : enregistrement + quittance.
+      if (tx?.custom_metadata?.kind === 'rent') {
+        const rent = await recordRentFromTransaction(tx);
+        return res.status(200).json({ received: true, ...rent });
+      }
+
       const result = await activatePaidSubscriptionFromTransaction(tx);
       console.log('[FedaPay webhook] résultat activation:', result);
       return res.status(200).json({ received: true, ...result });
@@ -628,6 +635,7 @@ export function createApp() {
 
   registerIntegrationRoutes(app, rateLimit);
   registerGestionRoutes(app, rateLimit);
+  registerPilothRoutes(app, rateLimit, getFedaPayConfig);
   registerShareRoutes(app);
 
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {
@@ -883,7 +891,9 @@ export function createApp() {
     const admin = getSupabaseAdmin();
     const transporter = await getTransporter();
     if (!admin) return res.status(503).json({ error: 'Base de données non configurée.' });
-    if (!transporter) return res.json({ ok: true, sent: 0, note: 'SMTP non configuré : aucun e-mail envoyé.' });
+    // Rappels « Piloth » (J-3 → J+3, avec lien de paiement) : locataires ayant choisi le paiement en ligne.
+    const piloth = await runPilothReminders().catch((e: any) => { console.error('[cron piloth]', e?.message); return { sent: 0, skipped: 0, failed: 0, handled: new Set<string>() }; });
+    if (!transporter) return res.json({ ok: true, sent: 0, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed }, note: 'SMTP non configuré : aucun e-mail envoyé.' });
 
     // Date du jour au Bénin (UTC+1).
     const now = new Date(Date.now() + 3600 * 1000);
@@ -909,6 +919,7 @@ export function createApp() {
 
       for (const c of (contracts || []) as any[]) {
         const email = c.tenant?.email;
+        if (piloth.handled.has(c.id)) continue; // déjà couvert par les rappels avec lien de paiement
         if (!email || !EMAIL_PATTERN.test(email) || paid.has(c.id)) continue;
         if (new Date(c.start_date).getTime() > Date.UTC(y, m + 1, 0)) continue;
         if (c.end_date && new Date(c.end_date).getTime() < Date.UTC(y, m, 1)) continue;
@@ -949,7 +960,7 @@ export function createApp() {
         }
       }
     }
-    return res.json({ ok: true, sent, skipped, failed });
+    return res.json({ ok: true, sent, skipped, failed, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed } });
   });
 
   app.get('/api/analytics/overview', async (req, res) => {

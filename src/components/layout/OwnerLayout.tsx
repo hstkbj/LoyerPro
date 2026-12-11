@@ -25,6 +25,8 @@ import {
   Sparkles,
   Bell,
   BellOff,
+  UserPlus,
+  ReceiptText,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
@@ -51,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Mes Biens', path: '/dashboard/properties', icon: Home },
       { label: 'Locataires', path: '/dashboard/tenants', icon: Users },
+      { label: 'Invitations', path: '/dashboard/invitations', icon: UserPlus },
       { label: 'Contrats', path: '/dashboard/contracts', icon: FileText },
     ],
   },
@@ -58,6 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: 'Finances',
     items: [
       { label: 'Paiements / Loyers', path: '/dashboard/payments', icon: CreditCard },
+      { label: 'Quittances', path: '/dashboard/receipts', icon: ReceiptText },
       { label: 'Rappels de loyer', path: '/dashboard/reminders', icon: BellRing },
       { label: 'Dépenses', path: '/dashboard/expenses', icon: Receipt },
     ],

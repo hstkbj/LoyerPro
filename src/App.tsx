@@ -62,6 +62,10 @@ const SuperAdminDataPage = lazy(() => import('./pages/superadmin/SuperAdminDataP
 const VisitsListPage = lazy(() => import('./pages/dashboard/visits/VisitsListPage').then((m) => ({ default: m.VisitsListPage })));
 const InquiriesListPage = lazy(() => import('./pages/dashboard/inquiries/InquiriesListPage').then((m) => ({ default: m.InquiriesListPage })));
 const FinancialReportsPage = lazy(() => import('./pages/dashboard/reports/FinancialReportsPage').then((m) => ({ default: m.FinancialReportsPage })));
+const InvitationsPage = lazy(() => import('./pages/dashboard/invitations/InvitationsPage').then((m) => ({ default: m.InvitationsPage })));
+const ReceiptsPage = lazy(() => import('./pages/dashboard/receipts/ReceiptsPage').then((m) => ({ default: m.ReceiptsPage })));
+const InvitationPage = lazy(() => import('./pages/public/InvitationPage').then((m) => ({ default: m.InvitationPage })));
+const TenantSpacePage = lazy(() => import('./pages/public/TenantSpacePage').then((m) => ({ default: m.TenantSpacePage })));
 const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 // SuperAdmin Pages
@@ -212,6 +216,11 @@ export default function App() {
             <Route path="/politique-de-confidentialite" element={<PublicLayout><PrivacyPage /></PublicLayout>} />
             <Route path="/conditions-generales" element={<PublicLayout><TermsPage /></PublicLayout>} />
 
+          {/* Locataires : liens personnels, sans compte */}
+          <Route path="/invitation/:token" element={<InvitationPage />} />
+          <Route path="/mes-quittances/:token" element={<TenantSpacePage />} />
+          <Route path="/payer/:token" element={<TenantSpacePage />} />
+
           {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
@@ -243,6 +252,8 @@ export default function App() {
           <Route path="/dashboard/visits" element={<ProtectedOwnerRoute><VisitsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/inquiries" element={<ProtectedOwnerRoute><InquiriesListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/reports" element={<ProtectedOwnerRoute><FinancialReportsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/invitations" element={<ProtectedOwnerRoute><InvitationsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/receipts" element={<ProtectedOwnerRoute><ReceiptsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/settings" element={<ProtectedOwnerRoute><SettingsPage /></ProtectedOwnerRoute>} />
 
           {/* SuperAdmin Routes */}
@@ -281,6 +292,8 @@ export default function App() {
           <Route path="/gestion/visits" element={<ProtectedManagerRoute><VisitsListPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/inquiries" element={<ProtectedManagerRoute><InquiriesListPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/reports" element={<ProtectedManagerRoute><FinancialReportsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/invitations" element={<ProtectedManagerRoute><InvitationsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/receipts" element={<ProtectedManagerRoute><ReceiptsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/requests" element={<ProtectedManagerRoute><ManagerRequestsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/owners" element={<ProtectedManagerRoute><SuperAdminUsersPage managerMode /></ProtectedManagerRoute>} />
           <Route path="/gestion/documents" element={<ProtectedManagerRoute><SuperAdminDocumentTypesPage /></ProtectedManagerRoute>} />

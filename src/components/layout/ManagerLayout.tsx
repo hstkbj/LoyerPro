@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Users, FileText, CreditCard, Receipt, Calendar, MessageSquare, BarChart3,
   FileCheck, UserCheck, Bell, BellOff, BellRing, Plus, LogOut, Menu, X, ExternalLink,
-  ClipboardCheck, Wrench, Gauge, Inbox,
+  ClipboardCheck, Wrench, Gauge, Inbox, UserPlus, ReceiptText,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getSupabase } from '../../services/supabase/client';
@@ -21,6 +21,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { label: 'Biens', path: '/gestion/properties', icon: Home },
       { label: 'Propriétaires', path: '/gestion/owners', icon: UserCheck },
       { label: 'Locataires', path: '/gestion/tenants', icon: Users },
+      { label: 'Invitations', path: '/gestion/invitations', icon: UserPlus },
       { label: 'Contrats', path: '/gestion/contracts', icon: FileText },
     ],
   },
@@ -28,6 +29,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     title: 'Finances',
     items: [
       { label: 'Loyers et paiements', path: '/gestion/payments', icon: CreditCard },
+      { label: 'Quittances', path: '/gestion/receipts', icon: ReceiptText },
       { label: 'Dépenses', path: '/gestion/expenses', icon: Receipt },
       { label: 'Rappels de loyer', path: '/gestion/reminders', icon: Bell },
       { label: 'Rapports financiers', path: '/gestion/reports', icon: BarChart3 },

@@ -164,6 +164,9 @@ export interface Tenant {
   notes?: string;
   status?: 'active' | 'inactive';
   created_at?: string;
+  pay_online?: boolean;
+  move_in_date?: string | null;
+  access_token?: string;
 }
 
 export type ContractStatus = 'active' | 'ended' | 'terminated';

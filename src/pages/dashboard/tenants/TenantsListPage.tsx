@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { tenantService } from '../../../services/tenants/tenantService';
 import type { Tenant } from '../../../types';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { RecordPaymentModal } from '../../../components/dashboard/RecordPaymentModal';
+import { pilothService, tenantSpaceUrl, type TenantContractRow } from '../../../services/piloth/pilothService';
 import {
+  Wallet,
+  Link2,
   Users,
   Plus,
   Search,
@@ -18,6 +22,10 @@ import {
 
 export function TenantsListPage() {
   const navigate = useNavigate();
+  const base = useLocation().pathname.startsWith('/gestion') ? '/gestion' : '/dashboard';
+  const [contracts, setContracts] = useState<TenantContractRow[]>([]);
+  const [payFor, setPayFor] = useState<Tenant | null>(null);
+  const [copied, setCopied] = useState('');
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -27,6 +35,7 @@ export function TenantsListPage() {
     try {
       const list = await tenantService.getMyTenants();
       setTenants(list);
+      pilothService.tenantContracts().then(setContracts).catch(() => setContracts([]));
     } catch (err) {
       console.error('Error fetching tenants:', err);
     } finally {
@@ -46,6 +55,22 @@ export function TenantsListPage() {
     } catch (err) {
       console.error('Error deleting tenant:', err);
     }
+  };
+
+  const contractOf = (tenantId: string) => contracts.find((c) => c.tenant_id === tenantId);
+  const monthStatus = (tenantId: string) => {
+    const c = contractOf(tenantId);
+    if (!c) return null;
+    if (c.paid_this_month >= c.rent_amount) return { label: 'Payé', variant: 'success' as const };
+    const today = new Date().getDate();
+    if (today > c.payment_day) return { label: 'En retard', variant: 'danger' as const };
+    return { label: c.paid_this_month > 0 ? 'Partiel' : 'En attente', variant: 'warning' as const };
+  };
+  const copyLink = async (tenant: Tenant) => {
+    if (!tenant.access_token) return;
+    const url = tenantSpaceUrl(tenant.access_token);
+    try { await navigator.clipboard.writeText(url); setCopied(tenant.id); setTimeout(() => setCopied(''), 2000); }
+    catch { window.prompt('Lien personnel du locataire :', url); }
   };
 
   const filteredTenants = tenants.filter((t) => {
@@ -68,7 +93,7 @@ export function TenantsListPage() {
           </p>
         </div>
         <Button
-          onClick={() => navigate('/dashboard/tenants/create')}
+          onClick={() => navigate(`${base}/tenants/create`)}
           variant="primary"
           size="md"
         >
@@ -104,7 +129,7 @@ export function TenantsListPage() {
           title="Vous n'avez encore aucun locataire"
           description="Enregistrez les coordonnées de vos locataires pour pouvoir créer des contrats de bail et délivrer des quittances de loyer."
           actionLabel="Ajouter un locataire"
-          onAction={() => navigate('/dashboard/tenants/create')}
+          onAction={() => navigate(`${base}/tenants/create`)}
         />
       ) : filteredTenants.length === 0 ? (
         <div className="rounded-md border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
@@ -118,7 +143,7 @@ export function TenantsListPage() {
                 <th className="px-4 py-3">Locataire</th>
                 <th className="px-4 py-3">Coordonnées</th>
                 <th className="px-4 py-3">Profession / Pièce</th>
-                <th className="px-4 py-3">Statut</th>
+                <th className="px-4 py-3">Loyer du mois</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -161,13 +186,29 @@ export function TenantsListPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge variant={tenant.status === 'active' ? 'success' : 'default'}>
-                      {tenant.status === 'active' ? 'Actif' : 'Inactif'}
-                    </Badge>
+                    {(() => {
+                      const st = monthStatus(tenant.id);
+                      return st ? <Badge variant={st.variant}>{st.label}</Badge> : <span className="text-[11px] text-slate-400">Sans contrat</span>;
+                    })()}
+                    {tenant.pay_online && <div className="mt-1 text-[10px] text-slate-400">Paiement en ligne</div>}
                   </td>
-                  <td className="px-4 py-3.5 text-right space-x-1">
+                  <td className="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
                     <button
-                      onClick={() => navigate(`/dashboard/tenants/${tenant.id}/edit`)}
+                      onClick={() => setPayFor(tenant)}
+                      className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-brand-700"
+                      title="Enregistrer un paiement"
+                    >
+                      <Wallet className="h-3.5 w-3.5" />Payer
+                    </button>
+                    <button
+                      onClick={() => copyLink(tenant)}
+                      className="p-1.5 text-slate-400 hover:text-slate-900 rounded"
+                      title="Copier le lien personnel du locataire (quittances et paiement)"
+                    >
+                      {copied === tenant.id ? <span className="text-[10px] font-semibold text-emerald-600">Copié</span> : <Link2 className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      onClick={() => navigate(`${base}/tenants/${tenant.id}/edit`)}
                       className="p-1.5 text-slate-400 hover:text-slate-900 rounded"
                       title="Modifier"
                     >
@@ -187,6 +228,14 @@ export function TenantsListPage() {
           </table>
         </div>
       )}
+
+      <RecordPaymentModal
+        isOpen={Boolean(payFor)}
+        onClose={() => setPayFor(null)}
+        tenantName={payFor?.full_name || ''}
+        contract={payFor ? contractOf(payFor.id) || null : null}
+        onDone={() => pilothService.tenantContracts().then(setContracts).catch(() => undefined)}
+      />
     </div>
   );
 }
