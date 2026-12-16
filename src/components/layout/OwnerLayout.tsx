@@ -31,6 +31,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
 import { Logo } from '../ui/Logo';
+import { pilothOnboarding } from '../../services/piloth/pilothService';
 import { pushSupported, isPushEnabled, enablePush, disablePush } from '../../services/push/pushClient';
 
 interface OwnerLayoutProps {
@@ -104,6 +105,12 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
   useEffect(() => {
     isPushEnabled().then(setPushOn).catch(() => undefined);
   }, []);
+
+  // Inscription Piloth avec confirmation d'e-mail : le bien saisi est enregistré à la première connexion.
+  useEffect(() => {
+    if (profile?.id) pilothOnboarding.applyPending(profile.id).then((done) => { if (done) navigate('/dashboard/invitations'); }).catch(() => undefined);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   const togglePush = async () => {
     setPushMsg('');

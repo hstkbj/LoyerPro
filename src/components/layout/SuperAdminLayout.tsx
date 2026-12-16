@@ -19,6 +19,7 @@ import {
   HardDrive,
   Briefcase,
   UserCog,
+  BadgeCheck,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Logo } from '../ui/Logo';
@@ -42,6 +43,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Biens confiés', path: '/superadmin/gestion', icon: Briefcase },
       { label: 'Gestionnaires', path: '/superadmin/gestionnaires', icon: UserCog },
+      { label: 'Agents immobiliers', path: '/superadmin/agents', icon: BadgeCheck },
       { label: 'Propriétaires & validation', path: '/superadmin/users', icon: Users },
       { label: 'Documents requis', path: '/superadmin/documents', icon: FileCheck },
     ],

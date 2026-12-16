@@ -143,3 +143,94 @@ export const pilothService = {
     return rows;
   },
 };
+
+// ------------------------------------------------------------------
+// Inscription Piloth : enregistrement du bien et de ses catégories de logements
+// ------------------------------------------------------------------
+import { propertyService } from '../properties/propertyService';
+import {
+  draftCategories, draftTitle, kindOf, totalUnits, unitPrice, type PropertyDraft,
+} from '../../lib/pilothCatalog';
+
+export interface Onboarding {
+  current_usage?: string; management_rating?: string; wishes?: string[]; suggestion?: string;
+}
+
+export interface LotRow {
+  id: string; property_id: string; label: string; unit_count: number; rent_amount: number; charges_amount: number; kind?: string | null;
+}
+
+export const PENDING_DRAFT_KEY = 'daheemo_piloth_pending';
+
+export const pilothOnboarding = {
+  /** Crée le bien, ses catégories (le lien d'invitation de chacune est créé par la base) et mémorise les réponses du propriétaire. */
+  async createFromDraft(draft: PropertyDraft, userId: string, onboarding?: Onboarding) {
+    const supabase = db();
+    const kind = kindOf(draft.kind);
+    const cats = draftCategories(draft);
+    if (!kind || !cats.length) throw new Error('Le bien est incomplet.');
+    const units = totalUnits(cats);
+    const occupiedUnits = draft.occupied ? Math.min(units, Number(draft.occupiedUnits) || units) : 0;
+    const first = cats[0];
+
+    const property = await propertyService.createProperty({
+      user_id: userId,
+      title: draftTitle(draft),
+      type: kind.type,
+      types: [kind.type],
+      usage_category: kind.usage,
+      usage_categories: [kind.usage],
+      country: draft.country,
+      city: draft.city.trim(),
+      neighborhood: draft.neighborhood.trim(),
+      address: draft.street.trim() || undefined,
+      price: kind.group === 'apartment' ? Math.min(...cats.map((c) => Number(c.rent) || 0)) : Number(first.rent) || 0,
+      charges_amount: kind.group === 'apartment' ? undefined : Number(first.charges) || 0,
+      bedrooms: kind.group === 'house' ? first.rooms || 0 : 0,
+      rooms: kind.group === 'premises' ? first.rooms || 0 : undefined,
+      published: false,
+      management_mode: 'pilot',
+      total_units: units,
+      occupied_units: occupiedUnits,
+    } as any);
+
+    const { error } = await supabase.from('rental_lots').insert(cats.map((c, i) => ({
+      user_id: userId, property_id: property.id, label: c.label, kind: c.kind, rooms: c.rooms,
+      unit_count: c.count, rent_amount: Number(c.rent) || 0, charges_amount: Number(c.charges) || 0, position: i,
+    })));
+    if (error) throw new Error(`Les catégories n'ont pas pu être enregistrées : ${error.message}`);
+
+    if (onboarding) {
+      const { data: prof } = await supabase.from('profiles').select('onboarding').eq('id', userId).maybeSingle();
+      await supabase.from('profiles').update({ onboarding: { ...(prof?.onboarding || {}), ...onboarding } }).eq('id', userId);
+    }
+    return property;
+  },
+
+  async listLots(): Promise<LotRow[]> {
+    const { data, error } = await db().from('rental_lots').select('id, property_id, label, unit_count, rent_amount, charges_amount, kind').order('created_at');
+    if (error) throw error;
+    return (data || []) as LotRow[];
+  },
+
+  /** Brouillon conservé quand l'e-mail doit d'abord être confirmé. */
+  savePending(draft: PropertyDraft, onboarding: Onboarding) {
+    try { localStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ draft, onboarding })); } catch { /* stockage indisponible */ }
+  },
+  async applyPending(userId: string): Promise<boolean> {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(PENDING_DRAFT_KEY); } catch { return false; }
+    if (!raw) return false;
+    try { localStorage.removeItem(PENDING_DRAFT_KEY); } catch { /* ignoré */ }
+    try {
+      const { draft, onboarding } = JSON.parse(raw);
+      await this.createFromDraft(draft, userId, onboarding);
+      return true;
+    } catch (e) {
+      console.warn('[piloth] brouillon non appliqué', e);
+      return false;
+    }
+  },
+};
+
+export { unitPrice };

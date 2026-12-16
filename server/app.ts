@@ -5,6 +5,7 @@ import { GoogleAuth } from 'google-auth-library';
 import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRoutes } from './integrations.js';
 import { registerShareRoutes } from './shareMeta.js';
 import { registerGestionRoutes } from './gestion.js';
+import { registerAgentRoutes } from './agents.js';
 import { registerPilothRoutes, recordRentFromTransaction, runPilothReminders } from './piloth.js';
 
 // ------------------------------------------------------------------
@@ -635,6 +636,7 @@ export function createApp() {
 
   registerIntegrationRoutes(app, rateLimit);
   registerGestionRoutes(app, rateLimit);
+  registerAgentRoutes(app, rateLimit);
   registerPilothRoutes(app, rateLimit, getFedaPayConfig);
   registerShareRoutes(app);
 

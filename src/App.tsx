@@ -24,12 +24,17 @@ import { PrivacyPage } from './pages/public/PrivacyPage';
 import { TermsPage } from './pages/public/TermsPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
+import { PilothSignupPage } from './pages/piloth/PilothSignupPage';
+import { AgentSignupPage } from './pages/agent/AgentSignupPage';
+import { AgentLayout } from './components/layout/AgentLayout';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 
 // Dashboard Pages (chargées à la demande : le site public reste léger)
 
 const DashboardOverviewPage = lazy(() => import('./pages/dashboard/DashboardOverviewPage').then((m) => ({ default: m.DashboardOverviewPage })));
+const PilothPropertyCreatePage = lazy(() => import('./pages/dashboard/properties/PilothPropertyCreatePage').then((m) => ({ default: m.PilothPropertyCreatePage })));
+const AgentDashboardPage = lazy(() => import('./pages/agent/AgentDashboardPage').then((m) => ({ default: m.AgentDashboardPage })));
+const SuperAdminAgentsPage = lazy(() => import('./pages/superadmin/SuperAdminAgentsPage').then((m) => ({ default: m.SuperAdminAgentsPage })));
 const PropertiesListPage = lazy(() => import('./pages/dashboard/properties/PropertiesListPage').then((m) => ({ default: m.PropertiesListPage })));
 const PropertyFormPage = lazy(() => import('./pages/dashboard/properties/PropertyFormPage').then((m) => ({ default: m.PropertyFormPage })));
 const TenantsListPage = lazy(() => import('./pages/dashboard/tenants/TenantsListPage').then((m) => ({ default: m.TenantsListPage })));
@@ -123,7 +128,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 
 // Protected Route wrapper for Owner/Dashboard
 function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
-  const { user, isSuperAdmin, isManager, loading, isSupabaseConfigured } = useAuth();
+  const { user, isSuperAdmin, isManager, isAgent, loading, isSupabaseConfigured } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -145,6 +150,8 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/superadmin/dashboard" replace />;
   }
 
+  if (isAgent) return <Navigate to="/agent" replace />;
+
   // Le gestionnaire (équipe Daheemo Mandah) a son propre espace, distinct du superadmin.
   if (isManager) {
     const managerPath = location.pathname.replace(/^\/dashboard/, '/gestion');
@@ -152,6 +159,22 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
   }
 
   return <OwnerLayout>{children}</OwnerLayout>;
+}
+
+// Espace agent immobilier
+function ProtectedAgentRoute({ children }: { children: React.ReactNode }) {
+  const { user, isSuperAdmin, isAgent, loading, isSupabaseConfigured } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-xs text-slate-500 font-medium">Chargement de votre session...</div>
+      </div>
+    );
+  }
+  if (isSupabaseConfigured && !user) return <Navigate to="/login" replace />;
+  if (isSuperAdmin) return <Navigate to="/superadmin/dashboard" replace />;
+  if (isSupabaseConfigured && !isAgent) return <Navigate to="/dashboard" replace />;
+  return <AgentLayout>{children}</AgentLayout>;
 }
 
 // Protected Route wrapper for Gestionnaire
@@ -224,14 +247,20 @@ export default function App() {
           {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/auth/register" element={<RegisterPage />} />
+          <Route path="/register" element={<PilothSignupPage />} />
+          <Route path="/devenir-agent" element={<AgentSignupPage />} />
+          <Route path="/auth/register" element={<PilothSignupPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
 
           {/* Owner Dashboard Routes */}
           <Route path="/dashboard" element={<ProtectedOwnerRoute><DashboardOverviewPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/properties" element={<ProtectedOwnerRoute><PropertiesListPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/properties/new" element={<ProtectedOwnerRoute><PilothPropertyCreatePage /></ProtectedOwnerRoute>} />
+          <Route path="/agent" element={<ProtectedAgentRoute><AgentDashboardPage /></ProtectedAgentRoute>} />
+          <Route path="/agent/properties/create" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
+          <Route path="/agent/properties/:id/edit" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
+          <Route path="/superadmin/agents" element={<ProtectedAdminRoute><SuperAdminAgentsPage /></ProtectedAdminRoute>} />
           <Route path="/dashboard/properties/create" element={<ProtectedOwnerRoute><PropertyFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/properties/:id/edit" element={<ProtectedOwnerRoute><PropertyFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants" element={<ProtectedOwnerRoute><TenantsListPage /></ProtectedOwnerRoute>} />

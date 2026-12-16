@@ -8,6 +8,7 @@ import { contractService } from '../../services/contracts/contractService';
 import { paymentService } from '../../services/payments/paymentService';
 import { visitService } from '../../services/visits/visitService';
 import type { Property, Tenant, Payment, VisitRequest } from '../../types';
+import { pilothOnboarding, type LotRow } from '../../services/piloth/pilothService';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import {
@@ -37,6 +38,8 @@ export function DashboardOverviewPage() {
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [pendingVisits, setPendingVisits] = useState<VisitRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lots, setLots] = useState<LotRow[]>([]);
+  useEffect(() => { pilothOnboarding.listLots().then(setLots).catch(() => setLots([])); }, []);
 
   // Financial stats (strictly computed from real payments & contracts)
   const [monthlyCollected, setMonthlyCollected] = useState(0);
@@ -96,6 +99,14 @@ export function DashboardOverviewPage() {
 
   return (
     <div className="space-y-8">
+      {lots.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 rounded-2xl bg-brand-600 p-4 text-center text-white shadow-xs">
+          <div><div className="text-2xl font-extrabold">{new Set(lots.map((l) => l.property_id)).size}</div><div className="text-[11px] opacity-90">Bien{new Set(lots.map((l) => l.property_id)).size > 1 ? 's' : ''}</div></div>
+          <div><div className="text-2xl font-extrabold">{lots.reduce((a, l) => a + l.unit_count, 0)}</div><div className="text-[11px] opacity-90">Logements</div></div>
+          <div><div className="text-2xl font-extrabold">{Math.round(lots.reduce((a, l) => a + l.unit_count * (Number(l.rent_amount) + Number(l.charges_amount)), 0)).toLocaleString('fr-FR')} F</div><div className="text-[11px] opacity-90">Loyers / mois</div></div>
+        </div>
+      )}
+
       {/* Welcome header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

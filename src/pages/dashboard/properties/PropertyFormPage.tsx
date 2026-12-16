@@ -43,10 +43,11 @@ export function PropertyFormPage() {
   // Le même formulaire sert à l'équipe Daheemo pour les biens confiés en Gestion.
   const fromAdmin = location.pathname.startsWith('/superadmin');
   const fromManager = location.pathname.startsWith('/gestion');
+  const fromAgent = location.pathname.startsWith('/agent');
   const fromStaff = fromAdmin || fromManager;
   const { id } = useParams<{ id: string }>();
   const staffBase = fromManager ? '/gestion' : '/superadmin/gestion';
-  const backPath = fromStaff ? (id ? `${staffBase}/${id}` : staffBase) : '/dashboard/properties';
+  const backPath = fromStaff ? (id ? `${staffBase}/${id}` : staffBase) : fromAgent ? '/agent' : '/dashboard/properties';
   const isEditing = Boolean(id);
   const { formatPrice } = useGeo();
 

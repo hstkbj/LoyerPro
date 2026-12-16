@@ -26,6 +26,7 @@ export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
   { type: 'Terrain', usage: 'commercial' },
   { type: 'Espace publicitaire', usage: 'commercial' },
   { type: 'Rooftop', usage: 'commercial' },
+  { type: 'Autres', usage: 'special' },
 ];
 
 export const PROPERTY_TYPE_FILTERS: { value: string; label: string; types: PropertyType[] }[] = [

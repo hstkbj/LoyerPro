@@ -9,6 +9,7 @@ interface AuthContextType {
   role: UserRole;
   isSuperAdmin: boolean;
   isManager: boolean;
+  isAgent: boolean;
   isVerified: boolean;
   verificationStatus: VerificationStatus;
   loading: boolean;
@@ -527,9 +528,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Les anciens comptes « agence » sont traités comme des propriétaires.
-  const role: UserRole = profile?.role === 'superadmin' ? 'superadmin' : profile?.role === 'gestionnaire' ? 'gestionnaire' : 'owner';
+  const role: UserRole = profile?.role === 'superadmin' ? 'superadmin' : profile?.role === 'gestionnaire' ? 'gestionnaire' : profile?.role === 'agent' ? 'agent' : 'owner';
   const isSuperAdmin = role === 'superadmin';
   const isManager = role === 'gestionnaire';
+  const isAgent = role === 'agent';
   const verificationStatus: VerificationStatus = profile?.verification_status || 'unverified';
   const isVerified = verificationStatus === 'verified';
 
@@ -539,6 +541,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role,
     isSuperAdmin,
     isManager,
+    isAgent,
     isVerified,
     verificationStatus,
     loading,
@@ -551,7 +554,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     adminVerifyUser,
     adminToggleSuspend,
     configureSupabase,
-  }), [user, profile, role, isSuperAdmin, isManager, isVerified, verificationStatus, loading, isSupabaseConfigured]);
+  }), [user, profile, role, isSuperAdmin, isManager, isAgent, isVerified, verificationStatus, loading, isSupabaseConfigured]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -152,6 +152,7 @@ export function InvitationsPage() {
                   </div>
                   <Badge variant={inv.active && !expired ? 'success' : 'default'}>{expired ? 'Expiré' : inv.active ? 'Actif' : 'Désactivé'}</Badge>
                 </div>
+                <p className="rounded-lg bg-brand-50 px-2.5 py-2 text-[11px] text-brand-800">Invitez vos locataires <b>{inv.label}</b> à rejoindre Piloth : envoyez-leur ce lien, il ne sert que pour cette catégorie.</p>
                 <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Loyer</span><b>{fcfa(inv.rent_amount)}</b></div>
                 <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Places prises</span><b>{taken} / {inv.capacity}</b></div>
                 <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600"><Link2 className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{inviteUrl(inv.token)}</span></div>

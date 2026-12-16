@@ -1,6 +1,7 @@
 import { Seo } from '../../components/seo/Seo';
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { propertyService } from '../../services/properties/propertyService';
 import type { Property } from '../../types';
 import { PropertyCard } from '../../components/public/PropertyCard';
@@ -26,6 +27,8 @@ const PAGE_SIZE = 15;
 export function PropertiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentCurrency } = useGeo();
+  const { user, isAgent } = useAuth();
+  const publishTo = isAgent ? '/agent/properties/create' : user ? '/dashboard/properties/create' : '/devenir-agent';
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -509,6 +512,12 @@ export function PropertiesPage() {
               )}
             </div>
           )}
+        </section>
+
+        <section className="mt-10 rounded-2xl border border-brand-100 bg-brand-50 p-6 text-center">
+          <h2 className="font-display text-lg font-bold text-ink">Vous avez un bien à louer ou à vendre ?</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">Agents immobiliers et propriétaires : publiez votre annonce sur Daheemo.</p>
+          <Link to={publishTo} className="mt-4 inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700">Publier une annonce</Link>
         </section>
       </div>
 

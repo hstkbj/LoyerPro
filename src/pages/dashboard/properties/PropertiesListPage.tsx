@@ -85,14 +85,22 @@ export function PropertiesListPage() {
             Gérez vos appartements, villas, studios et locaux commerciaux.
           </p>
         </div>
-        <Button
-          onClick={() => navigate('/dashboard/properties/create')}
-          variant="primary"
-          size="md"
-        >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Ajouter un bien
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {!includeManaged && (
+            <Button onClick={() => navigate('/dashboard/properties/new')} variant="primary" size="md">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Ajouter un nouveau bien
+            </Button>
+          )}
+          <Button
+            onClick={() => navigate(includeManaged ? '/gestion/properties/create' : '/dashboard/properties/create')}
+            variant={includeManaged ? 'primary' : 'outline'}
+            size="md"
+          >
+            <Globe className="mr-1.5 h-4 w-4" />
+            Publier une annonce
+          </Button>
+        </div>
       </div>
 
       {/* Filter Toolbar */}
@@ -134,7 +142,7 @@ export function PropertiesListPage() {
           title="Vous n'avez encore aucun bien"
           description="Commencez par ajouter votre premier bien pour le gérer, éditer des baux et le publier sur le site public."
           actionLabel="Ajouter un bien"
-          onAction={() => navigate('/dashboard/properties/create')}
+          onAction={() => navigate(includeManaged ? '/gestion/properties/create' : '/dashboard/properties/new')}
         />
       ) : filteredProperties.length === 0 ? (
         <div className="rounded-md border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">

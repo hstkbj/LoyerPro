@@ -9,6 +9,7 @@ import { Honeypot } from '../../components/ui/Honeypot';
 import { Seo } from '../../components/seo/Seo';
 import { checkSpam, createSpamGuard } from '../../lib/antiSpam';
 import * as v from '../../lib/validation';
+import { agentLoginEmail, isValidBeninPhone } from '../../lib/phone';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = v.compact({
-      email: v.email(email),
+      email: email.includes('@') ? v.email(email) : (isValidBeninPhone(email) ? undefined : 'Saisissez votre e-mail ou votre numéro de téléphone.'),
       password: v.required(password, 'Le mot de passe'),
     });
     setFieldErrors(errs);
@@ -42,7 +43,7 @@ export function LoginPage() {
     setLoading(true);
     setError('');
 
-    const res = await signIn(email.trim(), password);
+    const res = await signIn(email.includes('@') ? email.trim() : agentLoginEmail(email), password);
     setLoading(false);
 
     if (res.error) {
@@ -78,13 +79,12 @@ export function LoginPage() {
           <form onSubmit={handleSubmit} noValidate className="relative space-y-4">
             <Honeypot value={honeypot} onChange={setHoneypot} />
             <Input
-              label="Adresse Email"
-              type="email"
+              label="E-mail ou téléphone (agents)"
+              type="text"
               required
-              autoComplete="email"
-              inputMode="email"
+              autoComplete="username"
               error={fieldErrors.email}
-              placeholder="bailleur@exemple.bj"
+              placeholder="bailleur@exemple.bj ou 97 00 00 00"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />

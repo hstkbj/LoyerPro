@@ -1,4 +1,4 @@
-export type UserRole = 'owner' | 'agency' | 'superadmin' | 'gestionnaire';
+export type UserRole = 'owner' | 'agency' | 'superadmin' | 'gestionnaire' | 'agent';
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
@@ -32,6 +32,11 @@ export interface Profile {
   verification_documents?: VerificationDocument[];
   verified_at?: string;
   rejection_reason?: string;
+  avatar_url?: string | null;
+  neighborhood?: string | null;
+  intervention_zone?: string | null;
+  agent_property_types?: string[] | null;
+  onboarding?: Record<string, unknown> | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -55,7 +60,8 @@ export type PropertyType =
   | 'Salle de fête'
   | 'Terrain'
   | 'Espace publicitaire'
-  | 'Rooftop';
+  | 'Rooftop'
+  | 'Autres';
 
 export type PropertyCondition = 'new_build' | 'recent_build' | 'renovated' | 'good';
 
