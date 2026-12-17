@@ -27,6 +27,37 @@ function tempPassword(): string {
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 
 export function registerAgentRoutes(app: express.Express, rateLimit: Rate) {
+  // Propriétaire Piloth inscrit SANS e-mail : compte créé côté serveur (téléphone + mot de passe).
+  app.post('/api/owners/register', rateLimit('owner-register', 10, 3600_000), async (req, res) => {
+    try {
+      if (clean(req.body?.website, 50)) return res.json({ ok: true });
+      const full_name = clean(req.body?.full_name, 120);
+      const phoneLocal = canonicalPhone(clean(req.body?.phone_local, 30));
+      const phoneFull = clean(req.body?.phone, 30);
+      const country = clean(req.body?.country, 60);
+      const city = clean(req.body?.city, 80);
+      const password = String(req.body?.password || '');
+      const referred_by = clean(req.body?.referred_by, 20);
+      if (full_name.length < 2) return res.status(400).json({ error: 'Nom et prénom requis.' });
+      if (!/^\d{6,12}$/.test(phoneLocal)) return res.status(400).json({ error: 'Numéro de téléphone invalide.' });
+      if (password.length < 8) return res.status(400).json({ error: 'Mot de passe : 8 caractères minimum.' });
+      const admin = getAdmin();
+      const login_email = `owner-${phoneLocal}@owners.daheemo.com`;
+      const { data, error } = await admin.auth.admin.createUser({
+        email: login_email, password, email_confirm: true,
+        user_metadata: { full_name, phone: phoneFull, role: 'owner', country, city, referred_by: referred_by || undefined },
+      });
+      if (error || !data?.user) {
+        const dup = /already|registered|exists/i.test(error?.message || '');
+        return res.status(dup ? 409 : 400).json({ error: dup ? 'Un compte existe déjà avec ce numéro. Connectez-vous.' : (error?.message || 'Création impossible.') });
+      }
+      await admin.from('profiles').update({ country, city, phone: phoneFull }).eq('id', data.user.id);
+      res.json({ ok: true, login_email });
+    } catch (e) {
+      res.status(500).json({ error: (e as Error).message || 'Erreur serveur.' });
+    }
+  });
+
   app.post('/api/agents/register', rateLimit('agent-register', 10, 3600_000), async (req, res) => {
     try {
       if (clean(req.body?.website, 50)) return res.json({ ok: true }); // pot de miel

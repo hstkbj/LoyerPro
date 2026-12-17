@@ -84,7 +84,7 @@ export function InvitationsPage() {
   const approve = async (r: JoinRequest) => {
     setBusy(r.id); setError(''); setNotice('');
     try {
-      await pilothService.approveRequest(r.id, Math.max(1, Math.min(31, Number(days[r.id]) || 5)));
+      await pilothService.approveRequest(r.id, days[r.id] ? Math.max(1, Math.min(31, Number(days[r.id]) || 5)) : null);
       setNotice(`${r.full_name} est enregistré(e) avec son contrat. Retrouvez-le dans « Locataires ».`);
       await load();
     } catch (e: any) { setError(e.message || 'Validation impossible.'); }
@@ -125,7 +125,7 @@ export function InvitationsPage() {
                 <div className="flex items-end gap-2">
                   <div>
                     <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">Jour de paiement</label>
-                    <input type="number" min={1} max={31} className="h-9 w-20 rounded-lg border border-slate-300 px-2 text-sm" value={days[r.id] ?? '5'} onChange={(e) => setDays((d) => ({ ...d, [r.id]: e.target.value }))} />
+                    <input type="number" min={1} max={31} className="h-9 w-20 rounded-lg border border-slate-300 px-2 text-sm" value={days[r.id] ?? ''} placeholder="auto" onChange={(e) => setDays((d) => ({ ...d, [r.id]: e.target.value }))} />
                   </div>
                   <Button size="sm" isLoading={busy === r.id} onClick={() => approve(r)}><Check className="mr-1 h-4 w-4" />Valider</Button>
                   <Button size="sm" variant="ghost" onClick={() => reject(r)}><X className="mr-1 h-4 w-4" />Refuser</Button>

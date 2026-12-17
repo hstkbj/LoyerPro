@@ -9,7 +9,7 @@ import { Honeypot } from '../../components/ui/Honeypot';
 import { Seo } from '../../components/seo/Seo';
 import { checkSpam, createSpamGuard } from '../../lib/antiSpam';
 import * as v from '../../lib/validation';
-import { agentLoginEmail, isValidBeninPhone } from '../../lib/phone';
+import { agentLoginEmail, ownerLoginEmail, canonicalPhone } from '../../lib/phone';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = v.compact({
-      email: email.includes('@') ? v.email(email) : (isValidBeninPhone(email) ? undefined : 'Saisissez votre e-mail ou votre numéro de téléphone.'),
+      email: email.includes('@') ? v.email(email) : (/^\d{6,12}$/.test(canonicalPhone(email)) ? undefined : 'Saisissez votre e-mail ou votre numéro de téléphone.'),
       password: v.required(password, 'Le mot de passe'),
     });
     setFieldErrors(errs);
@@ -43,7 +43,9 @@ export function LoginPage() {
     setLoading(true);
     setError('');
 
-    const res = await signIn(email.includes('@') ? email.trim() : agentLoginEmail(email), password);
+    let res = await signIn(email.includes('@') ? email.trim() : ownerLoginEmail(email), password);
+    // Un numéro peut aussi être celui d'un agent immobilier.
+    if (res.error && !email.includes('@')) res = (await signIn(agentLoginEmail(email), password)).error ? res : { };
     setLoading(false);
 
     if (res.error) {

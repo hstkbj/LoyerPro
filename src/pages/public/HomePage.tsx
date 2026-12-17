@@ -396,7 +396,7 @@ export function HomePage() {
                   </li>
                 ))}
               </ol>
-              <Link to="/register" className="mt-7 inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-50">
+              <Link to="/piloth" className="mt-7 inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-50">
                 Créer mon compte gratuitement
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -414,6 +414,10 @@ export function HomePage() {
             <h3 className="text-xl font-bold text-ink">Daheemo Piloth</h3>
             <p className="mt-1 text-2xl font-bold text-ink">Gratuit</p>
             <p className="mt-3 text-sm text-slate-600">Gérez vous-même vos locations depuis un seul espace : publiez vos biens, suivez contrats, loyers et quittances, et gardez le contrôle de votre patrimoine.</p>
+            <Link to="/piloth" className="mt-5 inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+              Créer un compte gratuitement
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </article>
           <article className="rounded-xl border-2 border-brand-600 bg-white p-7">
             <h3 className="text-xl font-bold text-ink">Daheemo Mandah</h3>

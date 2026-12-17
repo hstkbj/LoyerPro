@@ -60,7 +60,7 @@ export async function getSmtpConfig() {
 export async function getMailTransport() {
   const c = await getSmtpConfig();
   if (!c.ok) return null;
-  return nodemailer.createTransport({
+  const transport = nodemailer.createTransport({
     host: c.host,
     port: c.port,
     secure: c.port === 465,
@@ -69,6 +69,14 @@ export async function getMailTransport() {
     greetingTimeout: 6000,
     socketTimeout: 8000,
   });
+  // Les comptes créés sans e-mail ont une adresse technique : on n'y envoie rien.
+  const send = transport.sendMail.bind(transport);
+  (transport as any).sendMail = (opts: any, ...rest: any[]) => {
+    const to = Array.isArray(opts?.to) ? opts.to.join(',') : String(opts?.to || '');
+    if (/@(agents|owners)\.daheemo\.com/i.test(to)) return Promise.resolve({ accepted: [], rejected: [], skipped: true });
+    return (send as any)(opts, ...rest);
+  };
+  return transport;
 }
 
 export async function getMailFrom() {

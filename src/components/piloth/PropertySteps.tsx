@@ -3,7 +3,7 @@ import { Building, Building2, Check, DoorOpen, Home, Landmark, MoreHorizontal, P
 import { MoneyInput } from '../ui/MoneyInput';
 import { fieldClass, labelClass } from '../../pages/dashboard/operations/shared';
 import {
-  APARTMENT_TYPES, PROPERTY_KINDS, kindOf, newCategory, totalMonthly, totalUnits, unitPrice,
+  APARTMENT_TYPES, PROPERTY_KINDS, dayOf, kindOf, newCategory, totalMonthly, totalUnits, unitPrice,
   type KindId, type PropertyDraft,
 } from '../../lib/pilothCatalog';
 import { fcfa } from '../../lib/rentMonths';
@@ -12,6 +12,40 @@ const KIND_ICONS: Record<KindId, React.ComponentType<{ className?: string }>> = 
   apartment: Building2, house: Home, personal_entry: DoorOpen, villa: Landmark, office: Briefcase,
   shop: Store, building: Building, warehouse: Warehouse, bar: UtensilsCrossed, other: MoreHorizontal,
 };
+
+/** « Date d'encaissement » : le 5 du mois par défaut, modifiable. Sert aux rappels et relances. */
+function DueDayField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <label className={labelClass}>Date d'encaissement 📅</label>
+      <div className="flex items-center gap-2">
+        <input type="number" min={1} max={31} inputMode="numeric" className={`${fieldClass} max-w-[90px]`} value={value}
+          onChange={(e) => onChange(e.target.value)} onBlur={() => onChange(String(dayOf(value)))} aria-label="Jour d'encaissement du loyer" />
+        <span className="text-xs text-slate-500">{Number(value) === 5 || !value ? 'du mois (le 5 par défaut)' : 'du mois'}</span>
+      </div>
+      <p className="mt-1 text-[11px] text-slate-500">Si vos loyers ne tombent pas le 5, changez le jour : Piloth s'en sert pour les rappels et relances en cas de retard.</p>
+    </div>
+  );
+}
+
+/** Choix rapide 1…N + bouton « Autre » qui ouvre une saisie libre (au-delà de N). */
+function CountPicker({ max, value, onChange, format }: { max: number; value: string; onChange: (v: string) => void; format?: (n: number) => string }) {
+  const n = Number(value) || 0;
+  const [other, setOther] = useState(n > max);
+  const chip = (on: boolean) => `h-9 min-w-9 rounded-full border px-3 text-xs font-semibold ${on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 text-slate-600 hover:border-slate-400'}`;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      {Array.from({ length: max }, (_, i) => i + 1).map((k) => (
+        <button key={k} type="button" aria-pressed={!other && n === k} onClick={() => { setOther(false); onChange(String(k)); }} className={chip(!other && n === k)}>{format ? format(k) : k}</button>
+      ))}
+      <button type="button" aria-pressed={other} onClick={() => { setOther(true); if (n && n <= max) onChange(''); }} className={chip(other)}>Autre</button>
+      {other && (
+        <input type="number" min={max + 1} max={999} inputMode="numeric" autoFocus placeholder={`Plus de ${max}`} aria-label="Nombre exact"
+          value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 3))} className="h-9 w-28 rounded-full border border-brand-600 px-3 text-xs" />
+      )}
+    </div>
+  );
+}
 
 interface StepProps {
   draft: PropertyDraft;
@@ -50,6 +84,7 @@ export function DescribeStep({ draft, setDraft }: StepProps) {
   const [count, setCount] = useState('1');
   const [rent, setRent] = useState('');
   const [charges, setCharges] = useState('');
+  const [dueDay, setDueDay] = useState('5');
   const [err, setErr] = useState('');
 
   if (!kind) return <p className="text-sm text-slate-500">Choisissez d'abord le type de bien.</p>;
@@ -57,27 +92,19 @@ export function DescribeStep({ draft, setDraft }: StepProps) {
   // ---- Maison / Villa / Entrée personnelle / Locaux : une seule catégorie, créée automatiquement ----
   if (kind.group !== 'apartment') {
     const isHouse = kind.group === 'house';
-    const quick = isHouse ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+    const quick = isHouse ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const rooms = Number(draft.rooms) || 0;
     return (
       <div className="space-y-5">
         <div>
           <span className={labelClass}>{isHouse ? 'Combien de chambres ?' : 'Nombre de pièces'}</span>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {quick.map((n) => (
-              <button key={n} type="button" onClick={() => setDraft((d) => ({ ...d, rooms: String(n) }))}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${rooms === n ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 text-slate-600 hover:border-slate-400'}`}>
-                {isHouse ? `${n} Chambre${n > 1 ? 's' : ''} 1 Salon` : `${n} pièce${n > 1 ? 's' : ''}`}
-              </button>
-            ))}
-            <input type="number" min={1} max={99} inputMode="numeric" placeholder="Autre nombre" value={quick.includes(rooms) ? '' : draft.rooms}
-              onChange={(e) => setDraft((d) => ({ ...d, rooms: e.target.value }))} className="h-9 w-32 rounded-full border border-slate-300 px-3 text-xs" />
-          </div>
+          <CountPicker max={quick.length} value={draft.rooms} onChange={(v) => setDraft((d) => ({ ...d, rooms: v }))} format={(n) => (isHouse ? `${n} Chambre${n > 1 ? 's' : ''} 1 Salon` : `${n} pièce${n > 1 ? 's' : ''}`)} />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div><label className={labelClass}>Loyer mensuel (FCFA)</label><MoneyInput className={fieldClass} value={draft.rent} onValueChange={(v) => setDraft((d) => ({ ...d, rent: v }))} placeholder="200 000" /></div>
           <div><label className={labelClass}>Charges (FCFA)</label><MoneyInput className={fieldClass} value={draft.charges} onValueChange={(v) => setDraft((d) => ({ ...d, charges: v }))} placeholder="5 000" /></div>
         </div>
+        <DueDayField value={draft.dueDay} onChange={(v) => setDraft((d) => ({ ...d, dueDay: v }))} />
         {rooms > 0 && Number(draft.rent) > 0 && (
           <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
             Une catégorie est créée automatiquement : <b>{kind.label} de {rooms} {isHouse ? `Chambre${rooms > 1 ? 's' : ''} 1 Salon` : `pièce${rooms > 1 ? 's' : ''}`}</b> · {fcfa(unitPrice(draft))}
@@ -102,22 +129,15 @@ export function DescribeStep({ draft, setDraft }: StepProps) {
     if (!(n >= 1)) return setErr('Indiquez combien il y en a.');
     if (n > left) return setErr(`Il ne reste que ${left} appartement${left > 1 ? 's' : ''} à répartir.`);
     if (!(Number(rent) > 0)) return setErr('Indiquez le loyer.');
-    setDraft((d) => ({ ...d, categories: [...d.categories, newCategory({ kind: aptType, label, rooms, count: n, rent, charges })] }));
-    setAptType(''); setCustomLabel(''); setCount('1'); setRent(''); setCharges('');
+    setDraft((d) => ({ ...d, categories: [...d.categories, newCategory({ kind: aptType, label, rooms, count: n, rent, charges, dueDay: String(dayOf(dueDay)) })] }));
+    setAptType(''); setCustomLabel(''); setCount('1'); setRent(''); setCharges(''); setDueDay('5');
   };
 
   return (
     <div className="space-y-5">
       <div>
         <label className={labelClass}>Combien d'appartements ?</label>
-        <div className="mt-1 flex flex-wrap gap-2">
-          {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-            <button key={n} type="button" onClick={() => setDraft((d) => ({ ...d, apartmentCount: String(n) }))}
-              className={`h-9 min-w-9 rounded-full border px-3 text-xs font-semibold ${total === n ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 text-slate-600 hover:border-slate-400'}`}>{n}</button>
-          ))}
-          <input type="number" min={1} max={200} inputMode="numeric" placeholder="Autre" value={[1, 2, 3, 4, 5, 6, 8, 10].includes(total) ? '' : draft.apartmentCount}
-            onChange={(e) => setDraft((d) => ({ ...d, apartmentCount: e.target.value }))} className="h-9 w-20 rounded-full border border-slate-300 px-3 text-xs" />
-        </div>
+        <CountPicker max={10} value={draft.apartmentCount} onChange={(v) => setDraft((d) => ({ ...d, apartmentCount: v }))} />
       </div>
 
       {draft.categories.length > 0 && (
@@ -127,7 +147,7 @@ export function DescribeStep({ draft, setDraft }: StepProps) {
             <div key={c.id} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
               <div>
                 <div className="font-semibold text-slate-900">{c.label} ×{c.count}</div>
-                <div className="text-[11px] text-slate-500">{fcfa(unitPrice(c))} chacun{Number(c.charges) > 0 ? ` (dont ${fcfa(Number(c.charges))} de charges)` : ''} · {fcfa(unitPrice(c) * c.count)} / mois</div>
+                <div className="text-[11px] text-slate-500">{fcfa(unitPrice(c))} chacun{Number(c.charges) > 0 ? ` (dont ${fcfa(Number(c.charges))} de charges)` : ''} · {fcfa(unitPrice(c) * c.count)} / mois · encaissement le {dayOf(c.dueDay)}</div>
               </div>
               <button type="button" aria-label="Retirer la catégorie" onClick={() => setDraft((d) => ({ ...d, categories: d.categories.filter((x) => x.id !== c.id) }))} className="rounded p-1.5 text-slate-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
             </div>
@@ -156,6 +176,7 @@ export function DescribeStep({ draft, setDraft }: StepProps) {
               <div><label className={labelClass}>Combien ?</label><input type="number" min={1} max={left} inputMode="numeric" className={fieldClass} value={count} onChange={(e) => setCount(e.target.value)} /></div>
               <div><label className={labelClass}>Loyer (FCFA)</label><MoneyInput className={fieldClass} value={rent} onValueChange={setRent} placeholder="45 000" /></div>
               <div><label className={labelClass}>Charges (FCFA)</label><MoneyInput className={fieldClass} value={charges} onValueChange={setCharges} placeholder="0" /></div>
+              <div className="sm:col-span-3"><DueDayField value={dueDay} onChange={setDueDay} /></div>
             </div>
           )}
           {err && <p className="text-xs text-rose-600">{err}</p>}
@@ -173,13 +194,13 @@ export function LocationStep({ draft, setDraft, countries, cities }: StepProps &
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className={labelClass}>Pays</label>
+          <label className={labelClass}>Pays du bien</label>
           <select className={fieldClass} value={draft.country} onChange={(e) => setDraft((d) => ({ ...d, country: e.target.value }))}>
             {countries.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div>
-          <label className={labelClass}>Ville</label>
+          <label className={labelClass}>Ville où se trouve le bien</label>
           <input className={fieldClass} list="piloth-cities" placeholder="Ex. Cotonou" value={draft.city} onChange={(e) => setDraft((d) => ({ ...d, city: e.target.value }))} />
           <datalist id="piloth-cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
         </div>

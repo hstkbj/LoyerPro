@@ -63,7 +63,7 @@ export const pilothService = {
     return (data || []) as unknown as JoinRequest[];
   },
 
-  async approveRequest(id: string, paymentDay: number) {
+  async approveRequest(id: string, paymentDay: number | null) {
     const { data, error } = await db().rpc('approve_tenant_join_request', { p_request_id: id, p_payment_day: paymentDay });
     if (error) throw error;
     return data as string;
@@ -149,11 +149,11 @@ export const pilothService = {
 // ------------------------------------------------------------------
 import { propertyService } from '../properties/propertyService';
 import {
-  draftCategories, draftTitle, kindOf, totalUnits, unitPrice, type PropertyDraft,
+  draftCategories, draftTitle, kindOf, totalUnits, unitPrice, dayOf, type PropertyDraft,
 } from '../../lib/pilothCatalog';
 
 export interface Onboarding {
-  current_usage?: string; management_rating?: string; wishes?: string[]; suggestion?: string;
+  current_usage?: string[]; management_rating?: string; wishes?: string[]; suggestion?: string;
 }
 
 export interface LotRow {
@@ -196,7 +196,7 @@ export const pilothOnboarding = {
 
     const { error } = await supabase.from('rental_lots').insert(cats.map((c, i) => ({
       user_id: userId, property_id: property.id, label: c.label, kind: c.kind, rooms: c.rooms,
-      unit_count: c.count, rent_amount: Number(c.rent) || 0, charges_amount: Number(c.charges) || 0, position: i,
+      unit_count: c.count, rent_amount: Number(c.rent) || 0, charges_amount: Number(c.charges) || 0, due_day: dayOf(c.dueDay), position: i,
     })));
     if (error) throw new Error(`Les catégories n'ont pas pu être enregistrées : ${error.message}`);
 

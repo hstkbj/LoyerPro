@@ -48,7 +48,7 @@ export function ServicesPage() {
               <p className="mt-5 text-lg leading-relaxed text-slate-700">Daheemo a pour objectif de simplifier la location : aider les propriétaires à gérer leurs biens et permettre aux locataires de trouver des logements auprès de bailleurs vérifiés.</p>
               <p className="mt-3 text-slate-600">Choisissez l’autonomie avec Daheemo Piloth ou déléguez la gestion locative à notre équipe avec Daheemo Mandah.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link to="/register" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Essayer Piloth</Link>
+                <Link to="/piloth" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Essayer Piloth</Link>
                 <Link to="/confier-mon-bien" className="rounded-md border border-brand-600 bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50">Confier mon bien</Link>
               </div>
             </div>
@@ -67,7 +67,7 @@ export function ServicesPage() {
               ))}
             </ul>
             <p className="mt-4 text-xs text-slate-500">Une commission, dont le taux figure au contrat, s'applique à chaque nouveau locataire.</p>
-            <Link to="/register" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Piloth</Link>
+            <Link to="/piloth" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Piloth</Link>
           </article>
 
           <article className="flex flex-col rounded-xl border-2 border-brand-600 bg-white p-7 shadow-sm">
@@ -142,7 +142,7 @@ export function ServicesPage() {
               <p className="text-sm font-semibold uppercase tracking-wider text-pink-100">Daheemo Piloth</p>
               <h2 id="titre-gratuite" className="mt-3 text-3xl font-bold">Gratuit, pour toujours.</h2>
               <p className="mt-3 text-lg text-white/90">Sans engagement. Et c’est vous qui pilotez votre patrimoine.</p>
-              <Link to="/register" className="mt-7 inline-flex rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50">Commencer Piloth</Link>
+              <Link to="/piloth" className="mt-7 inline-flex rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50">Commencer Piloth</Link>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">

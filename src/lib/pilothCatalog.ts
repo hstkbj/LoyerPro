@@ -33,6 +33,7 @@ export interface Category {
   count: number;     // nombre de logements de la catégorie
   rent: string;      // loyer (chiffres bruts)
   charges: string;   // charges (chiffres bruts)
+  dueDay: string;    // jour d'encaissement du loyer (1-31), 5 par défaut
 }
 
 export const unitPrice = (c: Pick<Category, 'rent' | 'charges'>) => (Number(c.rent) || 0) + (Number(c.charges) || 0);
@@ -47,6 +48,7 @@ export interface PropertyDraft {
   rooms: string;               // chambres (maison, villa, entrée personnelle) ou pièces (local)
   rent: string;                // loyer mensuel (hors appartement)
   charges: string;
+  dueDay: string;              // jour d'encaissement (hors appartement)
   country: string;
   city: string;
   neighborhood: string;
@@ -56,7 +58,7 @@ export interface PropertyDraft {
 }
 
 export const emptyDraft = (country = 'Bénin', city = ''): PropertyDraft => ({
-  kind: '', apartmentCount: '', categories: [], rooms: '', rent: '', charges: '',
+  kind: '', apartmentCount: '', categories: [], rooms: '', rent: '', charges: '', dueDay: '5',
   country, city, neighborhood: '', street: '', occupied: null, occupiedUnits: '',
 });
 
@@ -71,7 +73,7 @@ export function singleCategory(d: PropertyDraft): Category | null {
   let label: string;
   if (kind.group === 'house') label = `${kind.label} de ${n || '…'} Chambre${n > 1 ? 's' : ''} 1 Salon`;
   else label = `${kind.label} de ${n || '…'} pièce${n > 1 ? 's' : ''}`;
-  return { id: 'single', kind: kind.group, label, rooms: n || null, count: 1, rent, charges };
+  return { id: 'single', kind: kind.group, label, rooms: n || null, count: 1, rent, charges, dueDay: d.dueDay || '5' };
 }
 
 /** Catégories finales du brouillon (celles saisies pour un appartement, la catégorie automatique sinon). */
@@ -83,6 +85,7 @@ export function draftCategories(d: PropertyDraft): Category[] {
   return c && Number(d.rooms) > 0 && Number(d.rent) > 0 ? [c] : [];
 }
 
+export const dayOf = (v: string) => Math.max(1, Math.min(31, Math.round(Number(v)) || 5));
 export const newCategory = (partial: Omit<Category, 'id'>): Category => ({ id: newId(), ...partial });
 
 /** Messages à corriger pour le type et la description (étape « Présentons votre bien »). */
@@ -122,7 +125,13 @@ export function draftTitle(d: PropertyDraft): string {
   return `${cat?.label || kind.label}${where ? ` · ${where}` : ''}`;
 }
 
-export const WISHES = ['Suivi simple de mes biens et locataires', 'Transparence sur les loyers', 'Rappels automatiques de paiement', 'Quittances automatiques', 'Suivi des charges et dépenses'];
+export const WISHES = [
+  'Suivi simple de mes biens et locataires',
+  'Transparence totale sur mes revenus et une vue 360° sur la gestion',
+  'Rappels automatiques de paiement',
+  'Génération automatique des quittances, devis...',
+  'Suivi des finances : encaissement, charges, dépenses...',
+];
 export const CURRENT_USAGES = [
   { id: 'housing', label: 'Habitation' }, { id: 'office', label: 'Bureau' }, { id: 'shop', label: 'Commerce' },
   { id: 'mixed', label: 'Mixte' }, { id: 'other', label: 'Autre' },

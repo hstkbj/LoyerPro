@@ -40,7 +40,7 @@ export function PublicFooter() {
           <nav aria-label="Bailleurs et agences">
             <h2 className="mb-4 font-sans text-xs font-semibold uppercase tracking-wider text-white">Bailleurs et agences</h2>
             <ul className="space-y-2.5">
-              <li><Link to="/register" className={linkClass}>Créer un compte</Link></li>
+              <li><Link to="/piloth" className={linkClass}>Daheemo Piloth (gratuit)</Link></li>
               <li><Link to="/services" className={linkClass}>Offres Daheemo Piloth et Mandah</Link></li>
               <li><Link to="/confier-mon-bien" className={linkClass}>Confier mon bien</Link></li>
               <li><Link to="/about#verification" className={linkClass}>Vérification d'identité</Link></li>

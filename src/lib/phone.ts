@@ -11,3 +11,8 @@ export const isValidBeninPhone = (raw: string) => /^\d{8}$/.test(canonicalPhone(
 
 /** Les agents n'ont pas toujours d'e-mail : leur identifiant de connexion technique est dérivé du téléphone. */
 export const agentLoginEmail = (phone: string) => `agent-${canonicalPhone(phone)}@agents.daheemo.com`;
+
+/** Propriétaire inscrit sans e-mail : identifiant technique dérivé du téléphone. */
+export const ownerLoginEmail = (phone: string) => `owner-${canonicalPhone(phone)}@owners.daheemo.com`;
+/** Adresses techniques : aucun e-mail réel ne doit leur être envoyé. */
+export const isSyntheticEmail = (e?: string | null) => /@(agents|owners)\.daheemo\.com$/i.test(e || '');

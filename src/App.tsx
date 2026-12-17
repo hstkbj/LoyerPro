@@ -25,6 +25,7 @@ import { TermsPage } from './pages/public/TermsPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { PilothSignupPage } from './pages/piloth/PilothSignupPage';
+import { PilothLandingPage } from './pages/piloth/PilothLandingPage';
 import { AgentSignupPage } from './pages/agent/AgentSignupPage';
 import { AgentLayout } from './components/layout/AgentLayout';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
@@ -229,6 +230,7 @@ export default function App() {
           <Routes>
             {/* Public Portal */}
             <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+            <Route path="/piloth" element={<PublicLayout><PilothLandingPage /></PublicLayout>} />
             <Route path="/services" element={<PublicLayout><ServicesPage /></PublicLayout>} />
             <Route path="/confier-mon-bien" element={<PublicLayout><ManagementRequestPage /></PublicLayout>} />
             <Route path="/properties" element={<PublicLayout><PropertiesPage /></PublicLayout>} />
