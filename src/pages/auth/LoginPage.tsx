@@ -9,7 +9,7 @@ import { Honeypot } from '../../components/ui/Honeypot';
 import { Seo } from '../../components/seo/Seo';
 import { checkSpam, createSpamGuard } from '../../lib/antiSpam';
 import * as v from '../../lib/validation';
-import { agentLoginEmail, ownerLoginEmail, canonicalPhone } from '../../lib/phone';
+import { agentLoginEmail, ownerLoginEmail, tenantLoginEmail, canonicalPhone } from '../../lib/phone';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -45,7 +45,12 @@ export function LoginPage() {
 
     let res = await signIn(email.includes('@') ? email.trim() : ownerLoginEmail(email), password);
     // Un numéro peut aussi être celui d'un agent immobilier.
-    if (res.error && !email.includes('@')) res = (await signIn(agentLoginEmail(email), password)).error ? res : { };
+    if (res.error && !email.includes('@')) {
+      for (const alt of [agentLoginEmail(email), tenantLoginEmail(email)]) {
+        const r2 = await signIn(alt, password);
+        if (!r2.error) { res = {}; break; }
+      }
+    }
     setLoading(false);
 
     if (res.error) {

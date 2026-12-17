@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { CheckCircle2, Info, Lock, MapPin, ShieldCheck, Upload } from 'lucide-react';
 import { Logo } from '../../components/ui/Logo';
 import { Button } from '../../components/ui/Button';
@@ -12,9 +13,14 @@ const field = 'flex h-11 w-full rounded-lg border border-slate-300 bg-white px-3
 const lbl = 'mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-700';
 const ALLOWED = ['application/pdf', 'image/jpeg', 'image/png'];
 
-/** Page publique ouverte depuis le lien personnel envoyé au locataire : aucun compte à créer. */
+/** Page publique ouverte depuis le lien personnel envoyé au locataire : le compte du locataire est créé automatiquement. */
 export function InvitationPage() {
   const { token = '' } = useParams();
+  const navigate = useNavigate();
+  const { signIn } = useAuth();
+  const [password, setPassword] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [entering, setEntering] = useState(false);
   const [info, setInfo] = useState<InviteInfo | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'invalid' | 'done'>('loading');
   const [error, setError] = useState('');
@@ -51,6 +57,7 @@ export function InvitationPage() {
     setError('');
     if (fullName.trim().length < 3) return setError('Indiquez votre nom et prénom.');
     if (phone.replace(/\D/g, '').length < 8) return setError('Numéro de téléphone invalide.');
+    if (password.length < 8) return setError('Choisissez un mot de passe de 8 caractères minimum.');
     if (!file) return setError("Ajoutez votre pièce d'identité.");
     if (!moveIn) return setError("Indiquez votre date d'entrée.");
     const supabase = getSupabase();
@@ -63,10 +70,11 @@ export function InvitationPage() {
       if (up.error) throw new Error("Le dépôt de la pièce d'identité a échoué. Réessayez.");
       const r = await fetch(`/api/invitation/${encodeURIComponent(token)}/join`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName, phone: `+229${phone.replace(/\D/g, '').replace(/^229/, '')}`, email, profession, move_in_date: moveIn, pay_online: payOnline, doc_path: path }),
+        body: JSON.stringify({ full_name: fullName, phone: `+229${phone.replace(/\D/g, '').replace(/^229/, '')}`, email, profession, move_in_date: moveIn, pay_online: payOnline, doc_path: path, password }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "L'envoi a échoué.");
+      setLoginEmail(j.login_email || '');
       setState('done');
     } catch (err: any) {
       setError(err.message || "L'envoi a échoué.");
@@ -92,7 +100,16 @@ export function InvitationPage() {
           <div className="rounded-xl border border-emerald-200 bg-white p-8 text-center shadow-xs">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
             <h1 className="mt-3 text-lg font-bold text-slate-900">Demande envoyée</h1>
-            <p className="mt-1 text-sm text-slate-600">Votre bailleur va vérifier vos informations. Vous n'avez rien d'autre à faire : aucun compte n'est nécessaire.</p>
+            <p className="mt-1 text-sm text-slate-600">Votre compte Daheemo est créé. Votre bailleur va vérifier votre dossier ; en attendant, retrouvez votre logement et vos informations dans votre espace.</p>
+            {error && <p className="mt-2 text-xs text-rose-700">{error}</p>}
+            <Button size="lg" className="mt-5 w-full" isLoading={entering} onClick={async () => {
+              setEntering(true); setError('');
+              const r = await signIn(loginEmail, password);
+              setEntering(false);
+              if (r.error) return setError('Connexion impossible pour le moment. Utilisez « Se connecter » avec votre numéro et votre mot de passe.');
+              navigate('/locataire');
+            }}>Accédez à votre compte</Button>
+            <p className="mt-3 text-[11px] text-slate-500">Plus tard : <Link to="/login" className="font-semibold text-brand-700 underline">Connexion</Link> avec votre numéro de téléphone et votre mot de passe.</p>
           </div>
         )}
 
@@ -125,6 +142,11 @@ export function InvitationPage() {
                   <Upload className="h-4 w-4" /><span className="truncate">{file ? file.name : 'Choisir un fichier (5 Mo max)'}</span>
                   <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(e) => pick(e.target.files?.[0] || null)} />
                 </label>
+              </div>
+              <div>
+                <label className={lbl}>Mot de passe de votre compte</label>
+                <input className={field} type="password" autoComplete="new-password" minLength={8} placeholder="8 caractères minimum" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <p className="mt-1 text-[11px] text-slate-500">Votre compte est créé avec ces informations. Vous vous connectez ensuite avec votre numéro et ce mot de passe.</p>
               </div>
               <div><label className={lbl}>Profession</label><input className={field} value={profession} onChange={(e) => setProfession(e.target.value)} /></div>
               <div>

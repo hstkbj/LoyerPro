@@ -62,7 +62,7 @@ export function InvitationsPage() {
   };
 
   const message = (inv: Invitation) =>
-    `Bonjour, voici votre lien personnel pour rejoindre « ${inv.label} »${inv.property?.title ? ` (${inv.property.title})` : ''}. Remplissez le formulaire en 2 minutes, sans créer de compte : ${inviteUrl(inv.token)}`;
+    `Bonjour, voici votre lien personnel pour rejoindre « ${inv.label} »${inv.property?.title ? ` (${inv.property.title})` : ''}. Remplissez le formulaire en 2 minutes : votre compte locataire est créé automatiquement : ${inviteUrl(inv.token)}`;
 
   const copy = async (inv: Invitation) => {
     try { await navigator.clipboard.writeText(inviteUrl(inv.token)); setCopied(inv.id); setTimeout(() => setCopied(''), 2000); }
@@ -102,7 +102,7 @@ export function InvitationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Invitations locataires"
-        description="Envoyez un lien unique par dossier : le locataire remplit ses informations en 2 minutes, sans créer de compte. L'enregistrement manuel reste disponible dans « Locataires »."
+        description="Envoyez un lien unique par dossier : le locataire remplit ses informations en 2 minutes et son compte est créé automatiquement. L'enregistrement manuel reste disponible dans « Locataires »."
         action={<Button onClick={() => { setError(''); setOpen(true); }}><Plus className="mr-1.5 h-4 w-4" />Nouvelle invitation</Button>}
       />
       {error && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}

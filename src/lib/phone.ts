@@ -15,4 +15,5 @@ export const agentLoginEmail = (phone: string) => `agent-${canonicalPhone(phone)
 /** Propriétaire inscrit sans e-mail : identifiant technique dérivé du téléphone. */
 export const ownerLoginEmail = (phone: string) => `owner-${canonicalPhone(phone)}@owners.daheemo.com`;
 /** Adresses techniques : aucun e-mail réel ne doit leur être envoyé. */
-export const isSyntheticEmail = (e?: string | null) => /@(agents|owners)\.daheemo\.com$/i.test(e || '');
+export const isSyntheticEmail = (e?: string | null) => /@(agents|owners|tenants)\.daheemo\.com$/i.test(e || '');
+export const tenantLoginEmail = (phone: string) => `tenant-${canonicalPhone(phone)}@tenants.daheemo.com`;

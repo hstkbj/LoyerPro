@@ -16,8 +16,9 @@ interface Space {
 }
 
 /** Espace du locataire, sans compte : lien secret → ses quittances + paiement du loyer en ligne. */
-export function TenantSpacePage() {
-  const { token = '' } = useParams();
+export function TenantSpacePage({ tokenProp, embedded }: { tokenProp?: string; embedded?: boolean } = {}) {
+  const routeParams = useParams();
+  const token = tokenProp ?? routeParams.token ?? '';
   const [params] = useSearchParams();
   const [data, setData] = useState<Space | null>(null);
   const [error, setError] = useState('');
@@ -74,9 +75,9 @@ export function TenantSpacePage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8">
-      <div className="mx-auto max-w-xl space-y-5">
-        <div className="flex justify-center"><Logo /></div>
+    <div className={embedded ? '' : 'min-h-screen bg-slate-50 px-4 py-8'}>
+      <div className={embedded ? 'space-y-5' : 'mx-auto max-w-xl space-y-5'}>
+        {!embedded && <div className="flex justify-center"><Logo /></div>}
         {loading ? <div className="h-48 animate-pulse rounded-xl bg-slate-200" /> : !data ? (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs">
             <Lock className="mx-auto h-10 w-10 text-slate-400" />
@@ -85,12 +86,12 @@ export function TenantSpacePage() {
           </div>
         ) : (
           <>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            {!embedded && <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
               <h1 className="text-lg font-bold text-slate-900">Bonjour {data.tenant.full_name.split(' ')[0]}</h1>
               <p className="text-xs text-slate-500">{data.property?.title}{data.property?.address ? ` · ${data.property.address}` : ''}</p>
               {data.owner.name && <p className="mt-1 text-xs text-slate-500">Bailleur : {data.owner.name}{data.owner.phone ? ` · ${data.owner.phone}` : ''}</p>}
               <p className="mt-2 flex items-center gap-1 text-[11px] text-slate-400"><Lock className="h-3 w-3" />Page personnelle : ne partagez pas ce lien.</p>
-            </div>
+            </div>}
 
             {msg && <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />{msg}</div>}
             {error && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}

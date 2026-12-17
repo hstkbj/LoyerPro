@@ -1,4 +1,4 @@
-export type UserRole = 'owner' | 'agency' | 'superadmin' | 'gestionnaire' | 'agent';
+export type UserRole = 'owner' | 'agency' | 'superadmin' | 'gestionnaire' | 'agent' | 'tenant';
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 

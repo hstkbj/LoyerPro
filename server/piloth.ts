@@ -1,4 +1,5 @@
 import type express from 'express';
+import { canonicalPhone } from './phoneUtil.js';
 import {
   getAdmin, escapeHtml, getMailTransport, getMailFromHeader, getTwilioConfig, sendTwilio, toE164, pushToUser, logMessage,
 } from './integrations.js';
@@ -147,17 +148,39 @@ export function registerPilothRoutes(app: express.Express, rateLimit: Rate, getF
     if (!inv) return res.status(404).json({ error: "Ce lien d'invitation n'est plus valide." });
     if (!doc.startsWith(`pending/${inv.id}/`) || doc.includes('..')) return res.status(400).json({ error: "La pièce d'identité est requise." });
 
+    const password = String(b.password || '');
+    if (password.length < 8) return res.status(400).json({ error: 'Choisissez un mot de passe de 8 caractères minimum.' });
+
+    // Le locataire reçoit automatiquement un compte (connexion : téléphone + mot de passe).
+    const key = canonicalPhone(phone);
+    if (!/^\d{8}$/.test(key)) return res.status(400).json({ error: 'Numéro de téléphone invalide (numéro béninois à 8 chiffres).' });
+    const login_email = `tenant-${key}@tenants.daheemo.com`;
+    const created = await admin.auth.admin.createUser({
+      email: login_email, password, email_confirm: true,
+      user_metadata: { full_name, phone: toE164(phone, '229') || phone },
+    });
+    if (created.error || !created.data?.user) {
+      const dup = /already|registered|exists/i.test(created.error?.message || '');
+      return res.status(dup ? 409 : 400).json({ error: dup ? 'Un compte existe déjà avec ce numéro. Connectez-vous à votre espace locataire.' : (created.error?.message || 'Création du compte impossible.') });
+    }
+    const accountId = created.data.user.id;
+    const { error: pe } = await admin.from('profiles').upsert({
+      id: accountId, email: login_email, full_name, phone: toE164(phone, '229') || phone, role: 'tenant', is_suspended: false,
+    }, { onConflict: 'id' });
+    if (pe) { await admin.auth.admin.deleteUser(accountId); return res.status(500).json({ error: 'Création du compte impossible.' }); }
+    await admin.from('subscriptions').delete().eq('user_id', accountId);
+
     const { error } = await admin.rpc('submit_tenant_join', {
       p_token: token, p_full_name: full_name, p_phone: phone, p_email: email, p_profession: profession,
-      p_move_in: move_in, p_pay_online: Boolean(b.pay_online), p_doc_path: doc,
+      p_move_in: move_in, p_pay_online: Boolean(b.pay_online), p_doc_path: doc, p_account_id: accountId,
     });
-    if (error) return res.status(400).json({ error: error.message.replace(/^.*?:\s*/, '') });
+    if (error) { await admin.auth.admin.deleteUser(accountId); return res.status(400).json({ error: error.message.replace(/^.*?:\s*/, '') }); }
 
     try {
       await notifyOwnerSide(admin, inv.property, inv.user_id, 'Nouveau locataire à valider',
         `${full_name} a rempli l'invitation « ${inv.label} ». Vérifiez sa pièce d'identité puis validez.`, '/dashboard/invitations', '/gestion/invitations');
     } catch { /* non bloquant */ }
-    res.json({ ok: true });
+    res.json({ ok: true, login_email });
   });
 
   // ---------- Espace locataire sans compte ----------
@@ -180,6 +203,46 @@ export function registerPilothRoutes(app: express.Express, rateLimit: Rate, getF
       property: contract ? { title: (contract as any).property?.title, address: [(contract as any).property?.address, (contract as any).property?.neighborhood, (contract as any).property?.city].filter(Boolean).join(', ') } : null,
       rent_amount: contract?.rent_amount ?? null,
       due, receipts: receipts || [],
+    });
+  });
+
+  // ---------- Compte locataire connecté : logement, propriétaire, informations personnelles ----------
+  app.get('/api/me/tenant', rateLimit('me-tenant', 120, 600_000), async (req, res) => {
+    const admin = getAdmin(); if (!admin) return res.status(503).json({ error: 'Service indisponible.' });
+    const jwt = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!jwt) return res.status(401).json({ error: 'Connexion requise.' });
+    const { data: u } = await admin.auth.getUser(jwt);
+    const uid = u?.user?.id; if (!uid) return res.status(401).json({ error: 'Session expirée.' });
+    const { data: me } = await admin.from('profiles').select('id, role, full_name, phone').eq('id', uid).maybeSingle();
+    if (!me || me.role !== 'tenant') return res.status(403).json({ error: 'Accès réservé aux locataires.' });
+
+    const { data: reqRow } = await admin.from('tenant_join_requests')
+      .select('id, status, full_name, phone, email, profession, move_in_date, pay_online, invitation_id, property_id, user_id, tenant_id, created_at')
+      .eq('account_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (!reqRow) return res.json({ profile: { full_name: me.full_name, phone: me.phone }, status: 'none' });
+
+    const { data: inv } = await admin.from('tenant_invitations').select('lot_id, label, rent_amount').eq('id', reqRow.invitation_id).maybeSingle();
+    const { data: lot } = inv?.lot_id ? await admin.from('rental_lots').select('kind, rooms, rent_amount, charges_amount, due_day, label').eq('id', inv.lot_id).maybeSingle() : { data: null as any };
+    const { data: prop } = await admin.from('properties').select('title, type, city, neighborhood, address').eq('id', reqRow.property_id).maybeSingle();
+    const { data: owner } = await admin.from('profiles').select('full_name, agency_name, phone, email').eq('id', reqRow.user_id).maybeSingle();
+
+    let access_token: string | null = null;
+    if (reqRow.status === 'approved' && reqRow.tenant_id) {
+      const { data: t } = await admin.from('tenants').select('access_token').eq('id', reqRow.tenant_id).maybeSingle();
+      access_token = t?.access_token || null;
+    }
+    const ownerEmail = owner?.email && !/@(agents|owners|tenants)\.daheemo\.com$/i.test(owner.email) ? owner.email : '';
+    res.json({
+      status: reqRow.status,
+      profile: { full_name: reqRow.full_name, phone: reqRow.phone, email: reqRow.email || '', profession: reqRow.profession || '', move_in_date: reqRow.move_in_date, pay_online: reqRow.pay_online },
+      housing: {
+        label: lot?.label || inv?.label || '', kind: lot?.kind || '', rooms: lot?.rooms ?? null,
+        rent: lot ? Number(lot.rent_amount) : Number(inv?.rent_amount || 0), charges: lot ? Number(lot.charges_amount) : 0,
+        total: Number(inv?.rent_amount || 0), due_day: lot?.due_day ?? 5,
+        property_title: prop?.title || '', property_type: prop?.type || '', neighborhood: prop?.neighborhood || '', city: prop?.city || '', address: prop?.address || '',
+      },
+      owner: { name: owner?.agency_name || owner?.full_name || '', full_name: owner?.full_name || '', phone: owner?.phone || '', email: ownerEmail },
+      access_token,
     });
   });
 

@@ -34,6 +34,7 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 
 const DashboardOverviewPage = lazy(() => import('./pages/dashboard/DashboardOverviewPage').then((m) => ({ default: m.DashboardOverviewPage })));
 const PilothPropertyCreatePage = lazy(() => import('./pages/dashboard/properties/PilothPropertyCreatePage').then((m) => ({ default: m.PilothPropertyCreatePage })));
+const TenantAccountPage = lazy(() => import('./pages/tenant/TenantAccountPage').then((m) => ({ default: m.TenantAccountPage })));
 const AgentDashboardPage = lazy(() => import('./pages/agent/AgentDashboardPage').then((m) => ({ default: m.AgentDashboardPage })));
 const SuperAdminAgentsPage = lazy(() => import('./pages/superadmin/SuperAdminAgentsPage').then((m) => ({ default: m.SuperAdminAgentsPage })));
 const PropertiesListPage = lazy(() => import('./pages/dashboard/properties/PropertiesListPage').then((m) => ({ default: m.PropertiesListPage })));
@@ -129,7 +130,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 
 // Protected Route wrapper for Owner/Dashboard
 function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
-  const { user, isSuperAdmin, isManager, isAgent, loading, isSupabaseConfigured } = useAuth();
+  const { user, isSuperAdmin, isManager, isAgent, isTenant, loading, isSupabaseConfigured } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -152,6 +153,7 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (isAgent) return <Navigate to="/agent" replace />;
+  if (isTenant) return <Navigate to="/locataire" replace />;
 
   // Le gestionnaire (équipe Daheemo Mandah) a son propre espace, distinct du superadmin.
   if (isManager) {
@@ -160,6 +162,15 @@ function ProtectedOwnerRoute({ children }: { children: React.ReactNode }) {
   }
 
   return <OwnerLayout>{children}</OwnerLayout>;
+}
+
+// Espace locataire (compte créé via le lien d'invitation)
+function ProtectedTenantRoute({ children }: { children: React.ReactNode }) {
+  const { user, isTenant, loading, isSupabaseConfigured } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="text-xs text-slate-500 font-medium">Chargement de votre session...</div></div>;
+  if (isSupabaseConfigured && !user) return <Navigate to="/login" replace />;
+  if (isSupabaseConfigured && !isTenant) return <Navigate to="/dashboard" replace />;
+  return <>{children}</>;
 }
 
 // Espace agent immobilier
@@ -259,6 +270,7 @@ export default function App() {
           <Route path="/dashboard" element={<ProtectedOwnerRoute><DashboardOverviewPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/properties" element={<ProtectedOwnerRoute><PropertiesListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/properties/new" element={<ProtectedOwnerRoute><PilothPropertyCreatePage /></ProtectedOwnerRoute>} />
+          <Route path="/locataire" element={<ProtectedTenantRoute><TenantAccountPage /></ProtectedTenantRoute>} />
           <Route path="/agent" element={<ProtectedAgentRoute><AgentDashboardPage /></ProtectedAgentRoute>} />
           <Route path="/agent/properties/create" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/agent/properties/:id/edit" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />

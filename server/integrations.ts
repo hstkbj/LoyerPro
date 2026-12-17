@@ -73,7 +73,7 @@ export async function getMailTransport() {
   const send = transport.sendMail.bind(transport);
   (transport as any).sendMail = (opts: any, ...rest: any[]) => {
     const to = Array.isArray(opts?.to) ? opts.to.join(',') : String(opts?.to || '');
-    if (/@(agents|owners)\.daheemo\.com/i.test(to)) return Promise.resolve({ accepted: [], rejected: [], skipped: true });
+    if (/@(agents|owners|tenants)\.daheemo\.com/i.test(to)) return Promise.resolve({ accepted: [], rejected: [], skipped: true });
     return (send as any)(opts, ...rest);
   };
   return transport;

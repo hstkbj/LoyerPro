@@ -258,7 +258,7 @@ export function OwnerLayout({ children }: OwnerLayoutProps) {
           <Button
             size="sm"
             variant="primary"
-            onClick={() => navigate('/dashboard/properties/create')}
+            onClick={() => navigate('/dashboard/properties/new')}
             className="text-xs h-9 shrink-0"
           >
             <Plus className="mr-1 h-3.5 w-3.5" />

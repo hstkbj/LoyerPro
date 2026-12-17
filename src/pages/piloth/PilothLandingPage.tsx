@@ -4,7 +4,7 @@ import { ArrowRight, Bell, CheckCircle2, FileText, LineChart, Link2, Smartphone,
 import { Seo } from '../../components/seo/Seo';
 
 const FEATURES = [
-  { icon: Link2, title: 'Un lien par catégorie de logements', text: 'Envoyez-le par WhatsApp : vos locataires rejoignent Piloth sans créer de compte.' },
+  { icon: Link2, title: 'Un lien par catégorie de logements', text: 'Envoyez-le par WhatsApp : leur compte locataire est créé automatiquement.' },
   { icon: Bell, title: 'Rappels automatiques', text: 'Votre locataire est prévenu avant et après la date d’encaissement, avec son lien de paiement.' },
   { icon: FileText, title: 'Quittances automatiques', text: 'Chaque loyer encaissé génère sa quittance, prête à être envoyée.' },
   { icon: Wallet, title: 'Suivi des finances', text: 'Encaissements, charges et dépenses : vous savez toujours où vous en êtes.' },
