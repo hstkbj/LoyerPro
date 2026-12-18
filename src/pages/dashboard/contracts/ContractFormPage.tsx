@@ -114,7 +114,7 @@ export function ContractFormPage() {
         <p className="text-xs text-slate-500">
           Vous devez d'abord créer au moins un bien immobilier avant de pouvoir établir un contrat de bail.
         </p>
-        <Button onClick={() => navigate('/dashboard/properties/create')} variant="primary">
+        <Button onClick={() => navigate('/dashboard/properties/new')} variant="primary">
           Créer un bien
         </Button>
       </div>

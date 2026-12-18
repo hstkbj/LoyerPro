@@ -332,8 +332,8 @@ export function HomePage() {
               >
                 Changer de pays ou de ville
               </button>
-              <Link to="/register" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
-                Publier un bien
+              <Link to="/devenir-agent" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                Publier une annonce (agents)
               </Link>
             </div>
           </div>

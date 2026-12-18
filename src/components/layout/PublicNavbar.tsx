@@ -100,10 +100,10 @@ export function PublicNavbar() {
                   Espace agent
                 </Link>
                 <Link
-                  to="/register"
+                  to="/piloth"
                   className="inline-flex items-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                 >
-                  Publier mon bien
+                  Espace propriétaire
                 </Link>
               </>
             )}
@@ -154,8 +154,8 @@ export function PublicNavbar() {
                 </>
               ) : (
                 <>
-                  <Link to="/register" className="rounded-md bg-brand-600 px-4 py-3.5 text-center text-base font-semibold text-white">
-                    Publier mon bien
+                  <Link to="/piloth" className="rounded-md bg-brand-600 px-4 py-3.5 text-center text-base font-semibold text-white">
+                    Espace propriétaire
                   </Link>
                   <Link to="/devenir-agent" className="rounded-md border border-brand-300 bg-brand-50 px-4 py-3.5 text-center text-base font-semibold text-brand-700">
                     Je suis agent immobilier

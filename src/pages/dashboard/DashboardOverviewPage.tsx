@@ -139,7 +139,7 @@ export function DashboardOverviewPage() {
           <Button
             size="sm"
             variant="primary"
-            onClick={() => navigate('/dashboard/properties/create')}
+            onClick={() => navigate('/dashboard/properties/new')}
             className="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white"
           >
             <Plus className="mr-1 h-3.5 w-3.5" />
@@ -202,11 +202,11 @@ export function DashboardOverviewPage() {
               Bienvenue sur votre espace de gestion Daheemo
             </h3>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-              Vous n'avez pas encore configuré votre première chambre ou logement. Ajoutez vos biens pour éditer vos baux, suivre vos encaissements et publier des annonces vérifiées.
+              Vous n'avez pas encore configuré votre première chambre ou logement. Ajoutez vos biens pour éditer vos baux, suivre vos encaissements et gérer vos locataires.
             </p>
           </div>
           <Button
-            onClick={() => navigate('/dashboard/properties/create')}
+            onClick={() => navigate('/dashboard/properties/new')}
             variant="primary"
             size="md"
             className="mt-4 sm:mt-0 shrink-0 bg-brand-600 hover:bg-brand-700 text-white font-bold"

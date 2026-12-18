@@ -45,6 +45,8 @@ export function PropertyFormPage() {
   const fromManager = location.pathname.startsWith('/gestion');
   const fromAgent = location.pathname.startsWith('/agent');
   const fromStaff = fromAdmin || fromManager;
+  // Seuls l'équipe Daheemo et les agents publient sur le site : le propriétaire confie son bien (Piloth / Mandah).
+  const canPublish = fromStaff || fromAgent;
   const { id } = useParams<{ id: string }>();
   const staffBase = fromManager ? '/gestion' : '/superadmin/gestion';
   const backPath = fromStaff ? (id ? `${staffBase}/${id}` : staffBase) : fromAgent ? '/agent' : '/dashboard/properties';
@@ -431,9 +433,9 @@ export function PropertyFormPage() {
         amenities,
         photos,
         videos,
-        is_draft: asDraft,
+        is_draft: canPublish ? asDraft : !isPublished,
         // Un brouillon n'est jamais visible sur le site public.
-        is_published: publish,
+        is_published: canPublish ? publish : isPublished,
       };
       if (isEditing && id) await propertyService.updateProperty(id, payload);
       else {
@@ -829,7 +831,7 @@ export function PropertyFormPage() {
                   <dt className="text-slate-500">Loyer</dt><dd className="font-medium text-slate-900">{priceNum ? formatPrice(priceNum) : '-'}{chargesNum ? ` + ${formatPrice(chargesNum)} de charges` : ''}</dd>
                   <dt className="text-slate-500">Médias</dt><dd className="font-medium text-slate-900">{photos.length} photo(s), {videos.length} vidéo(s)</dd>
                 </dl>
-                <div className={`flex items-start gap-3 rounded-lg border p-3 ${isPublished ? 'border-brand-200 bg-brand-50' : 'border-slate-200 bg-slate-50'}`}>
+                {canPublish && <div className={`flex items-start gap-3 rounded-lg border p-3 ${isPublished ? 'border-brand-200 bg-brand-50' : 'border-slate-200 bg-slate-50'}`}>
                   {isPublished ? <Globe className="mt-0.5 h-4 w-4 text-brand-600" /> : <EyeOff className="mt-0.5 h-4 w-4 text-slate-500" />}
                   <div>
                     <p className="text-xs font-semibold text-slate-900">{isPublished ? 'Cette annonce est en ligne' : isEditing ? 'Cette annonce est un brouillon' : "Cette annonce n'est pas encore en ligne"}</p>
@@ -841,7 +843,7 @@ export function PropertyFormPage() {
                           : "Cliquez sur « Publier maintenant » pour la mettre en ligne, ou sur « Enregistrer en brouillon » pour la publier plus tard. Rien n'est publié tant que vous n'avez pas cliqué."}
                     </p>
                   </div>
-                </div>
+                </div>}
               </>
             )}
           </div>
@@ -851,7 +853,7 @@ export function PropertyFormPage() {
               {step === 0 ? 'Annuler' : 'Précédent'}
             </Button>
             <div className="flex flex-wrap items-center gap-2">
-              {!isEditing && (
+              {!isEditing && canPublish && (
                 <Button type="button" variant="outline" isLoading={loading} onClick={() => save(false)}>
                   Enregistrer en brouillon
                 </Button>
@@ -865,13 +867,15 @@ export function PropertyFormPage() {
                   <Button type="button" variant="outline" isLoading={loading} onClick={() => save(isPublished)}>
                     Enregistrer
                   </Button>
-                  <Button type="button" variant="primary" isLoading={loading} onClick={() => save(!isPublished)}>
-                    {isPublished ? 'Retirer du site (brouillon)' : 'Publier maintenant'}
-                  </Button>
+                  {canPublish && (
+                    <Button type="button" variant="primary" isLoading={loading} onClick={() => save(!isPublished)}>
+                      {isPublished ? 'Retirer du site (brouillon)' : 'Publier maintenant'}
+                    </Button>
+                  )}
                 </>
               ) : (
-                <Button type="button" variant="primary" isLoading={loading} onClick={() => save(true)}>
-                  Publier maintenant
+                <Button type="button" variant="primary" isLoading={loading} onClick={() => save(canPublish)}>
+                  {canPublish ? 'Publier maintenant' : 'Enregistrer'}
                 </Button>
               )}
             </div>

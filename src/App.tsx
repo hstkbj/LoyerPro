@@ -277,7 +277,7 @@ export default function App() {
           <Route path="/agent/properties/create" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/agent/properties/:id/edit" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/superadmin/agents" element={<ProtectedAdminRoute><SuperAdminAgentsPage /></ProtectedAdminRoute>} />
-          <Route path="/dashboard/properties/create" element={<ProtectedOwnerRoute><PropertyFormPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/properties/create" element={<Navigate to="/dashboard/properties/new" replace />} />
           <Route path="/dashboard/properties/:id/edit" element={<ProtectedOwnerRoute><PropertyFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants" element={<ProtectedOwnerRoute><TenantsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants/create" element={<ProtectedOwnerRoute><TenantFormPage /></ProtectedOwnerRoute>} />

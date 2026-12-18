@@ -93,14 +93,17 @@ export function PropertiesListPage() {
               Ajouter un nouveau bien
             </Button>
           )}
-          <Button
-            onClick={() => navigate(includeManaged ? '/gestion/properties/create' : '/dashboard/properties/create')}
-            variant={includeManaged ? 'primary' : 'outline'}
-            size="md"
-          >
-            <Globe className="mr-1.5 h-4 w-4" />
-            Publier une annonce
-          </Button>
+          {includeManaged ? (
+            <Button onClick={() => navigate('/gestion/properties/create')} variant="primary" size="md">
+              <Globe className="mr-1.5 h-4 w-4" />
+              Publier une annonce
+            </Button>
+          ) : (
+            <Button onClick={() => navigate('/dashboard/services')} variant="outline" size="md">
+              <Globe className="mr-1.5 h-4 w-4" />
+              Confier mon bien à Daheemo
+            </Button>
+          )}
         </div>
       </div>
 

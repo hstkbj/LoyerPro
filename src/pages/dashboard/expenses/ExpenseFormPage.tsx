@@ -93,7 +93,7 @@ export function ExpenseFormPage() {
         <p className="text-xs text-slate-500">
           Ajoutez un bien avant de pouvoir lui imputer une dépense ou facture de travaux.
         </p>
-        <Button onClick={() => navigate('/dashboard/properties/create')} variant="primary">
+        <Button onClick={() => navigate('/dashboard/properties/new')} variant="primary">
           Ajouter un bien
         </Button>
       </div>
