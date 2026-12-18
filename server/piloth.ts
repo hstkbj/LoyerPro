@@ -167,14 +167,26 @@ export function registerPilothRoutes(app: express.Express, rateLimit: Rate, getF
     const { error: pe } = await admin.from('profiles').upsert({
       id: accountId, email: login_email, full_name, phone: toE164(phone, '229') || phone, role: 'tenant', is_suspended: false,
     }, { onConflict: 'id' });
-    if (pe) { await admin.auth.admin.deleteUser(accountId); return res.status(500).json({ error: 'Création du compte impossible.' }); }
+    if (pe) {
+      await admin.auth.admin.deleteUser(accountId);
+      console.error('[piloth] profil locataire', pe.message);
+      const outdated = /profiles_role_check|violates check constraint/i.test(pe.message);
+      return res.status(500).json({ error: outdated
+        ? "Création du compte impossible : la base de données n'est pas à jour (migration 0019 à appliquer). Prévenez l'administrateur."
+        : `Création du compte impossible : ${pe.message}` });
+    }
     await admin.from('subscriptions').delete().eq('user_id', accountId);
 
     const { error } = await admin.rpc('submit_tenant_join', {
       p_token: token, p_full_name: full_name, p_phone: phone, p_email: email, p_profession: profession,
       p_move_in: move_in, p_pay_online: Boolean(b.pay_online), p_doc_path: doc, p_account_id: accountId,
     });
-    if (error) { await admin.auth.admin.deleteUser(accountId); return res.status(400).json({ error: error.message.replace(/^.*?:\s*/, '') }); }
+    if (error) {
+      await admin.auth.admin.deleteUser(accountId);
+      console.error('[piloth] submit_tenant_join', error.message);
+      const outdated = /submit_tenant_join|schema cache|p_account_id/i.test(error.message);
+      return res.status(400).json({ error: outdated ? "Envoi impossible : la base de données n'est pas à jour (migration 0019 à appliquer)." : error.message.replace(/^.*?:\s*/, '') });
+    }
 
     try {
       await notifyOwnerSide(admin, inv.property, inv.user_id, 'Nouveau locataire à valider',
