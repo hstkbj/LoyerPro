@@ -4,6 +4,7 @@ import { getSupabase } from '../../services/supabase/client';
 import { adminFetch } from '../../services/admin/adminApi';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader, Panel, fieldClass, labelClass, dateFr } from '../dashboard/operations/shared';
+import { dialog } from '../../lib/dialog';
 
 interface Manager { id: string; full_name: string; email: string; phone?: string; is_suspended?: boolean; created_at?: string }
 
@@ -51,7 +52,7 @@ export function SuperAdminManagersPage() {
   };
 
   const reset = async (m: Manager) => {
-    if (!window.confirm(`Générer un nouveau mot de passe temporaire pour ${m.full_name} ?`)) return;
+    if (!(await dialog.confirm(`Générer un nouveau mot de passe temporaire pour ${m.full_name} ?`, { danger: true }))) return;
     setError(''); setSecret(null);
     try {
       const r = await adminFetch<{ temp_password: string; emailed: boolean }>(`/api/admin/gestionnaires/${m.id}/reset-password`, { method: 'POST' });
@@ -60,7 +61,7 @@ export function SuperAdminManagersPage() {
   };
 
   const toggle = async (m: Manager) => {
-    if (!window.confirm(m.is_suspended ? 'Réactiver ce gestionnaire ?' : 'Suspendre ce gestionnaire ? Il ne pourra plus se connecter.')) return;
+    if (!(await dialog.confirm(m.is_suspended ? 'Réactiver ce gestionnaire ?' : 'Suspendre ce gestionnaire ? Il ne pourra plus se connecter.', { danger: true }))) return;
     const r = await adminToggleSuspend(m.id, !m.is_suspended);
     if (r.error) setError(r.error);
     load();

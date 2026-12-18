@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
+import { dialog } from '../../../lib/dialog';
 
 export function PaymentsListPage() {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ export function PaymentsListPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Supprimer ce règlement de loyer ?')) return;
+    if (!(await dialog.confirm('Supprimer ce règlement de loyer ?', { danger: true }))) return;
     try {
       await paymentService.deletePayment(id);
       await loadPayments();

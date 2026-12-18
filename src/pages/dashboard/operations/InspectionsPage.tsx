@@ -9,6 +9,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
 import { PageHeader, Panel, fieldClass, labelClass, useMyProperties, dateFr } from './shared';
+import { dialog } from '../../../lib/dialog';
 
 type Cond = PropertyInspection['overall_condition'];
 const CONDITIONS: Record<Cond, string> = { excellent: 'Excellent', good: 'Bon', fair: 'Moyen', poor: 'Mauvais' };
@@ -172,7 +173,7 @@ export function InspectionsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={it.overall_condition === 'poor' ? 'danger' : it.overall_condition === 'fair' ? 'warning' : 'success'}>{CONDITIONS[it.overall_condition]}</Badge>
-                  <button aria-label="Supprimer" onClick={() => window.confirm('Supprimer cet état des lieux ?') && inspectionService.remove(it.id).then(load)} className="text-slate-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                  <button aria-label="Supprimer" onClick={async () => (await dialog.confirm('Supprimer cet état des lieux ?', { danger: true })) && inspectionService.remove(it.id).then(load)} className="text-slate-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
               {it.rooms.length > 0 && <p className="mt-2 text-xs text-slate-600">{it.rooms.map((r) => `${r.name} : ${CONDITIONS[r.condition]}`).join(' · ')}</p>}

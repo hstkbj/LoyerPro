@@ -7,6 +7,7 @@ import { visitService } from '../../services/visits/visitService';
 import { agentService, type AgentCommission, type AgentPayout } from '../../services/agents/agentService';
 import { Panel, fieldClass, labelClass, dateFr } from '../dashboard/operations/shared';
 import type { Property, VisitRequest } from '../../types';
+import { dialog } from '../../lib/dialog';
 
 const fcfa = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
 const waLink = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
@@ -109,7 +110,7 @@ export function AgentDashboardPage() {
                   <Link to={`/properties/${p.slug || p.id}`} target="_blank" className={small} aria-label="Voir l'annonce"><Eye className="h-3.5 w-3.5" /></Link>
                   <Link to={`/agent/properties/${p.id}/edit`} className={small} aria-label="Modifier"><Pencil className="h-3.5 w-3.5" /></Link>
                   <button className={small} disabled={busy} aria-label={p.published ? 'Mettre en pause' : 'Réactiver'} onClick={() => act(() => propertyService.updateProperty(p.id, { published: !p.published }))}>{p.published ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</button>
-                  <button className={small} disabled={busy} aria-label="Supprimer" onClick={() => { if (window.confirm('Supprimer cette annonce ?')) act(() => propertyService.deleteProperty(p.id)); }}><Trash2 className="h-3.5 w-3.5 text-rose-600" /></button>
+                  <button className={small} disabled={busy} aria-label="Supprimer" onClick={async () => { if (await dialog.confirm('Supprimer cette annonce ?', { danger: true })) act(() => propertyService.deleteProperty(p.id)); }}><Trash2 className="h-3.5 w-3.5 text-rose-600" /></button>
                 </div>
               </li>
             ))}

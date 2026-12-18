@@ -10,6 +10,7 @@ import { MoneyInput } from '../../../components/ui/MoneyInput';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { pilothService, inviteUrl, type Invitation, type JoinRequest } from '../../../services/piloth/pilothService';
 import { fcfa } from '../../../lib/rentMonths';
+import { dialog } from '../../../lib/dialog';
 
 export function InvitationsPage() {
   const base = useLocation().pathname.startsWith('/gestion') ? '/gestion' : '/dashboard';
@@ -66,12 +67,12 @@ export function InvitationsPage() {
 
   const copy = async (inv: Invitation) => {
     try { await navigator.clipboard.writeText(inviteUrl(inv.token)); setCopied(inv.id); setTimeout(() => setCopied(''), 2000); }
-    catch { window.prompt('Copiez ce lien :', inviteUrl(inv.token)); }
+    catch { await dialog.prompt('Copiez ce lien et envoyez-le à votre locataire :', { title: "Lien d'invitation", defaultValue: inviteUrl(inv.token), copyable: true, confirmLabel: 'Fermer' }); }
   };
 
   const toggle = async (inv: Invitation) => { await pilothService.setInvitationActive(inv.id, !inv.active).catch((e) => setError(e.message)); load(); };
   const remove = async (inv: Invitation) => {
-    if (!window.confirm('Supprimer ce lien et ses demandes en attente ?')) return;
+    if (!(await dialog.confirm('Supprimer ce lien et ses demandes en attente ?', { danger: true }))) return;
     await pilothService.deleteInvitation(inv.id).catch((e) => setError(e.message)); load();
   };
 
@@ -91,7 +92,7 @@ export function InvitationsPage() {
     finally { setBusy(''); }
   };
   const reject = async (r: JoinRequest) => {
-    const reason = window.prompt('Motif du refus (facultatif) :') ;
+    const reason = await dialog.prompt('Vous pouvez indiquer un motif (facultatif).', { title: 'Refuser cette demande', placeholder: 'Motif du refus', confirmLabel: 'Refuser' });
     if (reason === null) return;
     setBusy(r.id);
     await pilothService.rejectRequest(r.id, reason).catch((e) => setError(e.message));

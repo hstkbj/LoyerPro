@@ -7,6 +7,7 @@ import { PageHeader, Panel, fieldClass, labelClass, dateFr } from '../dashboard/
 import { typesOf } from '../../lib/catalog';
 import { useGeo } from '../../contexts/GeoContext';
 import type { Property } from '../../types';
+import { dialog } from '../../lib/dialog';
 
 interface Owner { id: string; full_name: string; phone?: string; email?: string; verification_status?: string }
 interface Tenant { id: string; full_name: string; phone: string; email?: string }
@@ -87,8 +88,8 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
 
   const togglePublish = () => run(async () => { await propertyService.updateProperty(property.id, { published: !property.published, is_draft: property.published } as any); return property.published ? 'Annonce retirée du site.' : 'Annonce mise en ligne.'; });
   const setStatus = (status: string) => run(async () => { await propertyService.updateProperty(property.id, { status } as any); return 'Statut mis à jour.'; });
-  const backToPilot = () => {
-    if (!window.confirm('Rendre la gestion de ce bien au propriétaire (Daheemo Piloth) ?')) return;
+  const backToPilot = async () => {
+    if (!(await dialog.confirm('Rendre la gestion de ce bien au propriétaire (Daheemo Piloth) ?', { danger: true }))) return;
     return run(async () => { await propertyService.updateProperty(property.id, { management_mode: 'pilot' } as any); return 'Le bien est repassé en Daheemo Piloth.'; });
   };
 
@@ -116,8 +117,8 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
     });
   };
 
-  const endContract = (c: ContractRow) => {
-    if (!window.confirm('Mettre fin à ce bail ?')) return;
+  const endContract = async (c: ContractRow) => {
+    if (!(await dialog.confirm('Mettre fin à ce bail ?', { danger: true }))) return;
     return run(async () => {
       const supabase = getSupabase()!;
       const { error: e } = await supabase.from('contracts').update({ status: 'terminated', end_date: new Date().toISOString().slice(0, 10) }).eq('id', c.id);

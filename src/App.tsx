@@ -25,6 +25,7 @@ import { TermsPage } from './pages/public/TermsPage';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { PilothSignupPage } from './pages/piloth/PilothSignupPage';
+import { DialogHost } from './components/ui/DialogHost';
 import { PilothLandingPage } from './pages/piloth/PilothLandingPage';
 import { AgentSignupPage } from './pages/agent/AgentSignupPage';
 import { AgentLayout } from './components/layout/AgentLayout';
@@ -233,6 +234,7 @@ function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <DialogHost />
       <GeoProvider>
         <BrowserRouter>
           <AnalyticsRouteTracker />

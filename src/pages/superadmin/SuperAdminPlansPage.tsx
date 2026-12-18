@@ -7,6 +7,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { dialog } from '../../lib/dialog';
 
 const EMPTY_FORM = {
   id: '',
@@ -122,12 +123,12 @@ export function SuperAdminPlansPage() {
   }
 
   async function handleDelete(plan: SubscriptionPlan) {
-    if (!confirm(`Supprimer définitivement le plan "${plan.name}" ? Les abonnés existants ne seront pas affectés mais devront être migrés manuellement.`)) return;
+    if (!(await dialog.confirm(`Supprimer définitivement le plan "${plan.name}" ? Les abonnés existants ne seront pas affectés mais devront être migrés manuellement.`, { danger: true }))) return;
     try {
       await planService.deletePlan(plan.id);
       await load();
     } catch (err: any) {
-      alert(err.message || 'Suppression impossible (des abonnements y sont peut-être encore rattachés).');
+      await dialog.alert(err.message || 'Suppression impossible (des abonnements y sont peut-être encore rattachés).', { title: 'Suppression impossible', danger: true });
     }
   }
 

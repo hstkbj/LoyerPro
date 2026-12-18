@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
 import { PageHeader, Panel, fieldClass, labelClass, useMyProperties, dateFr } from './shared';
+import { dialog } from '../../../lib/dialog';
 
 const KINDS = { water: 'Eau (SONEB)', electricity: 'Électricité (SBEE)' } as const;
 
@@ -47,7 +48,7 @@ export function MetersPage() {
     const value = Number(draft[m.id]);
     if (!isFinite(value) || value < 0 || draft[m.id] === '' || draft[m.id] === undefined) return setError('Saisissez un index valide.');
     const last = readings.filter((r) => r.meter_id === m.id)[0];
-    if (last && value < last.value && !window.confirm(`L'index saisi (${value}) est inférieur au précédent (${last.value}). Enregistrer quand même ?`)) return;
+    if (last && value < last.value && !(await dialog.confirm(`L'index saisi (${value}) est inférieur au précédent (${last.value}). Enregistrer quand même ?`, { title: 'Index inférieur au précédent' }))) return;
     try {
       await meterReadingService.create({ meter_id: m.id, reading_date: new Date().toISOString().slice(0, 10), value });
       setDraft({ ...draft, [m.id]: '' }); setError('');

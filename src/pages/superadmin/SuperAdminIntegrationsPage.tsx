@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Mail, MessageSquare, BellRing, CheckCircle2, CircleAlert, Loader2 } from 'lucide-react';
 import { adminFetch } from '../../services/admin/adminApi';
 import { PageHeader, Panel, fieldClass, labelClass } from '../dashboard/operations/shared';
+import { dialog } from '../../lib/dialog';
 
 type Status = {
   smtp: { configured: boolean; source: string; host: string; port: number; user: string; pass_set: boolean; from_email: string; from_name: string };
@@ -145,8 +146,8 @@ export function SuperAdminIntegrationsPage() {
               </div>
               <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
                 <button type="submit" disabled={busy === 'push'} className={primary}>Enregistrer</button>
-                <button type="button" disabled={busy === 'keys'} className={secondary} onClick={() => {
-                  if (st.push.configured && !window.confirm('Générer de nouvelles clés désabonne tous les appareils actuels. Continuer ?')) return;
+                <button type="button" disabled={busy === 'keys'} className={secondary} onClick={async () => {
+                  if (st.push.configured && !(await dialog.confirm('Générer de nouvelles clés désabonne tous les appareils actuels. Continuer ?', { danger: true }))) return;
                   run('keys', async () => { await adminFetch('/api/admin/push/generate-keys', { method: 'POST' }); return 'Nouvelles clés générées. Les utilisateurs peuvent activer les notifications.'; });
                 }}>{st.push.configured ? 'Régénérer les clés' : 'Générer les clés'}</button>
               </div>

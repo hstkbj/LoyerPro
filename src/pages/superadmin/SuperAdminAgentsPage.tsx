@@ -4,6 +4,7 @@ import { getSupabase } from '../../services/supabase/client';
 import { adminFetch } from '../../services/admin/adminApi';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageHeader, Panel, dateFr } from '../dashboard/operations/shared';
+import { dialog } from '../../lib/dialog';
 
 interface Agent { id: string; full_name: string; email?: string; phone?: string; agency_name?: string; city?: string; is_suspended?: boolean; verification_status?: string; created_at?: string }
 interface Comm { id: string; agent_id: string; label: string; amount: number; status: string; created_at: string }
@@ -45,11 +46,11 @@ export function SuperAdminAgentsPage() {
 
   const verify = (a: Agent, ok: boolean) => run(() => sb().from('profiles').update({ verification_status: ok ? 'verified' : 'unverified', ...(ok ? { verified_at: new Date().toISOString() } : {}) }).eq('id', a.id));
   const toggle = async (a: Agent) => {
-    if (!window.confirm(a.is_suspended ? 'Réactiver cet agent ?' : 'Suspendre cet agent ?')) return;
+    if (!(await dialog.confirm(a.is_suspended ? 'Réactiver cet agent ?' : 'Suspendre cet agent ?', { danger: true }))) return;
     await run(() => adminToggleSuspend(a.id, !a.is_suspended));
   };
   const reset = async (a: Agent) => {
-    if (!window.confirm(`Générer un nouveau mot de passe pour ${a.full_name} ?`)) return;
+    if (!(await dialog.confirm(`Générer un nouveau mot de passe pour ${a.full_name} ?`, { danger: true }))) return;
     try { const r = await adminFetch<{ temp_password: string }>(`/api/admin/agents/${a.id}/reset-password`, { method: 'POST' }); setSecret({ who: a.full_name, password: r.temp_password }); }
     catch (e: any) { setError(e.message); }
   };

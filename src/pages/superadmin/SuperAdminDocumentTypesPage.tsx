@@ -3,6 +3,7 @@ import { documentTypeService, type DocumentType } from '../../services/verificat
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Trash2 } from 'lucide-react';
+import { dialog } from '../../lib/dialog';
 
 
 export function SuperAdminDocumentTypesPage() {
@@ -59,7 +60,7 @@ export function SuperAdminDocumentTypesPage() {
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={t.required} onChange={(e) => run(() => documentTypeService.save({ ...t, required: e.target.checked }))} className="rounded text-brand-600" />Obligatoire</label>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={t.active} onChange={(e) => run(() => documentTypeService.save({ ...t, active: e.target.checked }))} className="rounded text-brand-600" />Affiché</label>
-              <button aria-label={`Supprimer ${t.label}`} onClick={() => window.confirm(`Supprimer « ${t.label} » ? Les documents déjà envoyés restent visibles.`) && run(() => documentTypeService.remove(t.id))} className="text-slate-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+              <button aria-label={`Supprimer ${t.label}`} onClick={async () => (await dialog.confirm(`Supprimer « ${t.label} » ? Les documents déjà envoyés restent visibles.`, { danger: true })) && run(() => documentTypeService.remove(t.id))} className="text-slate-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
             </div>
           </li>
         ))}

@@ -6,6 +6,7 @@ import { formatFCFA } from '../../../lib/utils';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Receipt, Plus, Trash2, Building, Wrench } from 'lucide-react';
+import { dialog } from '../../../lib/dialog';
 
 export function ExpensesListPage() {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export function ExpensesListPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Supprimer cette dépense ?')) return;
+    if (!(await dialog.confirm('Supprimer cette dépense ?', { danger: true }))) return;
     try {
       await expenseService.deleteExpense(id);
       await loadExpenses();

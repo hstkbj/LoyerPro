@@ -19,6 +19,7 @@ import {
   EyeOff,
   Building,
 } from 'lucide-react';
+import { dialog } from '../../../lib/dialog';
 
 export function PropertiesListPage() {
   const navigate = useNavigate();
@@ -57,7 +58,7 @@ export function PropertiesListPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Êtes-vous certain de vouloir supprimer ce bien ?')) return;
+    if (!(await dialog.confirm('Êtes-vous certain de vouloir supprimer ce bien ?', { danger: true }))) return;
     try {
       await propertyService.deleteProperty(id);
       await loadProperties();

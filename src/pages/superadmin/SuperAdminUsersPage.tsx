@@ -20,6 +20,7 @@ import {
   Ban,
   RotateCcw,
 } from 'lucide-react';
+import { dialog } from '../../lib/dialog';
 
 export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boolean }) {
   const { adminVerifyUser, adminToggleSuspend, isSuperAdmin } = useAuth();
@@ -87,7 +88,7 @@ export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boo
     const confirmMsg = currentlySuspended
       ? 'Réactiver ce compte ? Il pourra de nouveau se connecter.'
       : 'Suspendre ce compte ? Il ne pourra plus se connecter tant que vous ne le réactivez pas.';
-    if (!confirm(confirmMsg)) return;
+    if (!(await dialog.confirm(confirmMsg, { danger: true }))) return;
     await adminToggleSuspend(userId, !currentlySuspended);
     await loadUsers();
   };

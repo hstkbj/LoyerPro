@@ -16,6 +16,7 @@ import {
   Trash2,
   CheckCircle,
 } from 'lucide-react';
+import { dialog } from '../../../lib/dialog';
 
 export function ContractsListPage() {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ export function ContractsListPage() {
   }, []);
 
   const handleTerminate = async (id: string) => {
-    if (!window.confirm('Marquer ce contrat comme résilié / clôturé ? Le bien pourra être remis en location.')) return;
+    if (!(await dialog.confirm('Marquer ce contrat comme résilié / clôturé ? Le bien pourra être remis en location.', { danger: true }))) return;
     try {
       await contractService.terminateContract(id);
       await loadContracts();
@@ -49,7 +50,7 @@ export function ContractsListPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Supprimer définitivement ce contrat ?')) return;
+    if (!(await dialog.confirm('Supprimer définitivement ce contrat ?', { danger: true }))) return;
     try {
       await contractService.deleteContract(id);
       await loadContracts();

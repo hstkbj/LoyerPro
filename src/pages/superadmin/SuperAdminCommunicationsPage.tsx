@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Send, Mail, MessageSquare, MessageCircle, BellRing } from 'lucide-react';
 import { adminFetch } from '../../services/admin/adminApi';
 import { PageHeader, Panel, fieldClass, labelClass, dateFr } from '../dashboard/operations/shared';
+import { dialog } from '../../lib/dialog';
 
 type Channel = 'email' | 'sms' | 'whatsapp' | 'push';
 const CHANNELS: { id: Channel; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -42,7 +43,7 @@ export function SuperAdminCommunicationsPage() {
     e.preventDefault();
     setError(''); setNotice('');
     const aud = AUDIENCES.find((a) => a.id === audience)?.label.toLowerCase();
-    if (!window.confirm(`Envoyer ce message (${CHANNELS.find((c) => c.id === channel)?.label}) à : ${aud} ?`)) return;
+    if (!(await dialog.confirm(`Envoyer ce message (${CHANNELS.find((c) => c.id === channel)?.label}) à : ${aud} ?`, { danger: true }))) return;
     setBusy(true);
     try {
       const r = await adminFetch<{ total: number; sent: number; failed: number; firstError: string }>('/api/admin/communications/send', {

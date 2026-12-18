@@ -19,6 +19,7 @@ import {
   Trash2,
   MessageCircle,
 } from 'lucide-react';
+import { dialog } from '../../../lib/dialog';
 
 export function TenantsListPage() {
   const navigate = useNavigate();
@@ -48,7 +49,7 @@ export function TenantsListPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Supprimer définitivement ce dossier locataire ?')) return;
+    if (!(await dialog.confirm('Supprimer définitivement ce dossier locataire ?', { danger: true }))) return;
     try {
       await tenantService.deleteTenant(id);
       await loadTenants();
@@ -70,7 +71,7 @@ export function TenantsListPage() {
     if (!tenant.access_token) return;
     const url = tenantSpaceUrl(tenant.access_token);
     try { await navigator.clipboard.writeText(url); setCopied(tenant.id); setTimeout(() => setCopied(''), 2000); }
-    catch { window.prompt('Lien personnel du locataire :', url); }
+    catch { await dialog.prompt('Copiez le lien personnel du locataire :', { title: 'Lien du locataire', defaultValue: url, copyable: true, confirmLabel: 'Fermer' }); }
   };
 
   const filteredTenants = tenants.filter((t) => {
