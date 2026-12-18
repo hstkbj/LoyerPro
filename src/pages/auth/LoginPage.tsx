@@ -128,6 +128,10 @@ export function LoginPage() {
             <Link to="/auth/register" className="font-semibold text-slate-900 hover:underline">
               Créer mon compte
             </Link>
+            <div className="mt-2">
+              Agent immobilier ?{' '}
+              <Link to="/devenir-agent" className="font-semibold text-slate-900 hover:underline">Créer mon compte agent</Link>
+            </div>
           </div>
         </div>
       </div>
