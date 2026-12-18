@@ -20,6 +20,7 @@ import {
   Building,
 } from 'lucide-react';
 import { dialog } from '../../../lib/dialog';
+import { pilothOnboarding, type LotRow } from '../../../services/piloth/pilothService';
 
 export function PropertiesListPage() {
   const navigate = useNavigate();
@@ -29,12 +30,20 @@ export function PropertiesListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [lots, setLots] = useState<Record<string, LotRow[]>>({});
 
   const loadProperties = async () => {
     setLoading(true);
     try {
       const list = await propertyService.getMyProperties(undefined, includeManaged);
       setProperties(list);
+      // Catégories de logements saisies à l'inscription Piloth (ou à l'ajout d'un bien).
+      try {
+        const all = await pilothOnboarding.listLots();
+        const byProp: Record<string, LotRow[]> = {};
+        for (const l of all) (byProp[l.property_id] ||= []).push(l);
+        setLots(byProp);
+      } catch { setLots({}); }
     } catch (err) {
       console.error('Error fetching user properties:', err);
     } finally {
@@ -205,21 +214,44 @@ export function PropertiesListPage() {
                     <h3 className="text-sm font-bold text-slate-900 line-clamp-1">
                       {property.title}
                     </h3>
-                    <div className="mt-2 text-base font-extrabold text-slate-900">
-                      {formatFCFA(property.price)} <span className="text-xs font-normal text-slate-500">/ mois</span>
-                    </div>
+                    {(lots[property.id] || []).length > 0 ? (
+                      <div className="mt-2 space-y-2">
+                        <ul className="space-y-1">
+                          {lots[property.id].map((l) => (
+                            <li key={l.id} className="flex items-start justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-[11px]">
+                              <span className="font-semibold text-slate-800">{l.label}{l.unit_count > 1 ? ` ×${l.unit_count}` : ''}</span>
+                              <span className="shrink-0 text-slate-600">{formatFCFA(Number(l.rent_amount) + Number(l.charges_amount || 0))}{l.unit_count > 1 ? ' chacun' : ''}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="flex items-baseline justify-between text-slate-900">
+                          <span className="text-[11px] text-slate-500">
+                            {lots[property.id].reduce((n, l) => n + l.unit_count, 0)} logement{lots[property.id].reduce((n, l) => n + l.unit_count, 0) > 1 ? 's' : ''} · loyers attendus
+                          </span>
+                          <span className="text-base font-extrabold">
+                            {formatFCFA(lots[property.id].reduce((n, l) => n + l.unit_count * (Number(l.rent_amount) + Number(l.charges_amount || 0)), 0))}
+                            <span className="text-xs font-normal text-slate-500"> / mois</span>
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-2 text-base font-extrabold text-slate-900">
+                        {formatFCFA(property.price)} <span className="text-xs font-normal text-slate-500">/ mois</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Publication status & Action bar */}
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                     <button
-                      onClick={() => handleTogglePublish(property)}
+                      onClick={() => includeManaged && handleTogglePublish(property)}
+                      disabled={!includeManaged}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
                         property.published
                           ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
-                      title={property.published ? 'Cliquez pour dépublier' : 'Cliquez pour publier'}
+                      title={!includeManaged ? (property.published ? 'En ligne sur le site' : 'Non publié : seul Daheemo publie les annonces') : property.published ? 'Cliquez pour dépublier' : 'Cliquez pour publier'}
                     >
                       {property.published ? (
                         <>
@@ -229,7 +261,7 @@ export function PropertiesListPage() {
                       ) : (
                         <>
                           <EyeOff className="h-3 w-3" />
-                          <span>Brouillon</span>
+                          <span>{includeManaged ? 'Brouillon' : 'Non publié'}</span>
                         </>
                       )}
                     </button>
