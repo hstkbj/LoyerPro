@@ -18,7 +18,8 @@ export interface TenantContractRow {
 export interface ReceiptRow {
   id: string; number: string; user_id: string; kind: string; label?: string | null; period_month: string; amount: number;
   paid_at: string; method?: string | null; tenant_id?: string | null; property_id?: string | null; created_at: string;
-  tenant?: { full_name: string } | null;
+  tenant?: { full_name: string; phone?: string | null; access_token?: string | null } | null;
+  unit_label?: string | null;
   property?: { title: string; address?: string; city?: string; neighborhood?: string } | null;
   owner_name?: string;
 }
@@ -128,10 +129,20 @@ export const pilothService = {
   async listReceipts(): Promise<ReceiptRow[]> {
     const supabase = db();
     const { data, error } = await supabase.from('receipts')
-      .select('*, tenant:tenants(full_name), property:properties(title, address, city, neighborhood)')
+      .select('*, tenant:tenants(full_name, phone, access_token), property:properties(title, address, city, neighborhood)')
       .order('created_at', { ascending: false }).limit(1000);
     if (error) throw error;
     const rows = (data || []) as unknown as ReceiptRow[];
+    try {
+      const tids = [...new Set(rows.map((r) => r.tenant_id).filter(Boolean))] as string[];
+      if (tids.length) {
+        const { data: reqs } = await supabase.from('tenant_join_requests')
+          .select('tenant_id, decided_at, invitation:tenant_invitations(label)').in('tenant_id', tids).eq('status', 'approved').order('decided_at', { ascending: true });
+        const units = new Map<string, string>();
+        (reqs || []).forEach((q: any) => { if (q.tenant_id && q.invitation?.label) units.set(q.tenant_id, q.invitation.label); });
+        rows.forEach((r) => { r.unit_label = r.tenant_id ? units.get(r.tenant_id) || null : null; });
+      }
+    } catch { /* repli : titre du bien */ }
     try {
       const ids = [...new Set(rows.map((r) => r.user_id))];
       if (ids.length) {

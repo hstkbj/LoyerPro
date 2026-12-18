@@ -204,6 +204,11 @@ export function registerPilothRoutes(app: express.Express, rateLimit: Rate, getF
     const { data: receipts } = await admin.from('receipts')
       .select('id, number, kind, label, period_month, amount, paid_at, method, created_at')
       .eq('tenant_id', tenant.id).order('period_month', { ascending: false }).order('created_at', { ascending: false }).limit(500);
+    let unitLabel: string | null = null;
+    try {
+      const { data: jr } = await admin.from('tenant_join_requests').select('invitation:tenant_invitations(label)').eq('tenant_id', tenant.id).eq('status', 'approved').order('decided_at', { ascending: false }).limit(1).maybeSingle();
+      unitLabel = (jr as any)?.invitation?.label || null;
+    } catch { /* repli : titre du bien */ }
     let due: any[] = [];
     if (contract) {
       const { data: pays } = await admin.from('payments').select('period_month, amount, status, kind').eq('contract_id', contract.id);
@@ -213,7 +218,7 @@ export function registerPilothRoutes(app: express.Express, rateLimit: Rate, getF
       tenant: { full_name: tenant.full_name, pay_online: tenant.pay_online },
       owner: { name: owner?.agency_name || owner?.full_name || '', phone: owner?.phone || '' },
       property: contract ? { title: (contract as any).property?.title, address: [(contract as any).property?.address, (contract as any).property?.neighborhood, (contract as any).property?.city].filter(Boolean).join(', ') } : null,
-      rent_amount: contract?.rent_amount ?? null,
+      rent_amount: contract?.rent_amount ?? null, unit_label: unitLabel,
       due, receipts: receipts || [],
     });
   });

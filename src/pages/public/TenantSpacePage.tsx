@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Lock, Printer } from 'lucide-react';
+import { CheckCircle2, CreditCard, Lock, MessageCircle, Printer } from 'lucide-react';
 import { Logo } from '../../components/ui/Logo';
 import { Button } from '../../components/ui/Button';
 import { fcfa, kindLabel, methodLabel, monthLabel } from '../../lib/rentMonths';
-import { printReceipts, type ReceiptData } from '../../lib/receiptPrint';
+import { printReceipts, whatsappReceipt, type ReceiptData } from '../../lib/receiptPrint';
 
 interface Space {
   tenant: { full_name: string; pay_online: boolean };
   owner: { name: string; phone: string };
   property: { title?: string; address?: string } | null;
-  rent_amount: number | null;
+  rent_amount: number | null; unit_label?: string | null;
   due: { period: string; label: string; amount: number }[];
   receipts: { id: string; number: string; kind: string; label?: string; period_month: string; amount: number; paid_at: string; method?: string }[];
 }
@@ -71,7 +71,7 @@ export function TenantSpacePage({ tokenProp, embedded }: { tokenProp?: string; e
 
   const toData = (r: Space['receipts'][number]): ReceiptData => ({
     number: r.number, kind: r.kind, label: r.label, period_month: r.period_month, amount: Number(r.amount), paid_at: r.paid_at, method: r.method,
-    owner_name: data?.owner.name, tenant_name: data?.tenant.full_name, property_title: data?.property?.title, property_address: data?.property?.address,
+    owner_name: data?.owner.name, tenant_name: data?.tenant.full_name, property_title: data?.unit_label || data?.property?.title, property_address: data?.property?.address,
   });
 
   return (
@@ -129,6 +129,7 @@ export function TenantSpacePage({ tokenProp, embedded }: { tokenProp?: string; e
                       <div className="flex items-center gap-2">
                         <b>{fcfa(Number(r.amount))}</b>
                         <button onClick={() => printReceipts([toData(r)])} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-brand-600 hover:text-brand-700" title="Voir / imprimer / PDF"><Printer className="h-4 w-4" /></button>
+                        <button onClick={() => whatsappReceipt(toData(r), null, token ? `${window.location.origin}/mes-quittances/${token}` : undefined)} className="rounded-md border border-emerald-300 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100" title="Partager sur WhatsApp"><MessageCircle className="h-4 w-4" /></button>
                       </div>
                     </div>
                   ))}

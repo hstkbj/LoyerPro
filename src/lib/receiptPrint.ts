@@ -51,21 +51,51 @@ export function receiptHtml(r: ReceiptData): string {
 </div></body></html>`;
 }
 
-/** Ouvre la boîte d'impression (le navigateur permet aussi « Enregistrer en PDF »). */
-export function printReceipts(list: ReceiptData[]) {
-  if (!list.length) return;
+function combined(list: ReceiptData[]): string {
   const body = list.map((r) => receiptHtml(r).replace(/^[\s\S]*?<body>/, '').replace(/<\/body>[\s\S]*$/, '')).join('<div style="page-break-after:always;height:1px"></div>');
   const head = receiptHtml(list[0]).match(/<head>[\s\S]*?<\/head>/)?.[0] || '';
-  const iframe = document.createElement('iframe');
-  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(iframe);
-  const doc = iframe.contentWindow!.document;
-  doc.open();
-  doc.write(`<!doctype html><html lang="fr">${head}<body>${body}</body></html>`);
-  doc.close();
-  setTimeout(() => {
-    iframe.contentWindow!.focus();
-    iframe.contentWindow!.print();
-    setTimeout(() => iframe.remove(), 2000);
-  }, 250);
+  return `<!doctype html><html lang="fr">${head.replace('</head>', '<meta name="viewport" content="width=device-width,initial-scale=1"></head>')}<body>${body}</body></html>`;
+}
+
+/** Télécharge la quittance comme fichier HTML autonome (repli si le navigateur bloque la nouvelle fenêtre). */
+export function downloadReceipts(list: ReceiptData[]) {
+  if (!list.length) return;
+  const blob = new Blob([combined(list)], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `quittance-${list[0].number}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/**
+ * Ouvre la quittance seule dans sa propre fenêtre puis lance l'impression
+ * (« Enregistrer en PDF » dans la boîte d'impression). Plus d'iframe : sur mobile
+ * celle-ci imprimait la page de l'application au lieu de la quittance.
+ */
+export function printReceipts(list: ReceiptData[]) {
+  if (!list.length) return;
+  const html = combined(list).replace('</body>', '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},400)})</script></body>');
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const w = window.open(url, '_blank');
+  if (!w) { URL.revokeObjectURL(url); downloadReceipts(list); return; }
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+/** Message WhatsApp : récapitulatif de la quittance (+ lien vers l'espace du locataire si connu). */
+export function whatsappReceipt(r: ReceiptData, phone?: string | null, link?: string) {
+  const lines = [
+    `*Quittance ${r.number}*`,
+    `${kindLabel(r.kind, r.label)} — ${monthLabel(r.period_month)}`,
+    `Montant : ${fcfa(r.amount)}`,
+    `Payé le ${new Date(r.paid_at).toLocaleDateString('fr-FR')} (${methodLabel(r.method)})`,
+    r.tenant_name ? `Locataire : ${r.tenant_name}` : '',
+    [r.property_title, r.property_address].filter(Boolean).length ? `Bien loué : ${[r.property_title, r.property_address].filter(Boolean).join(' — ')}` : '',
+    r.owner_name ? `Bailleur : ${r.owner_name}` : '',
+    link ? `\nVoir / télécharger la quittance : ${link}` : '',
+    '\nDaheemo — gestion locative',
+  ].filter(Boolean).join('\n');
+  let digits = String(phone || '').replace(/[^0-9]/g, '').replace(/^00/, '');
+  if (digits && digits.length <= 10) digits = '229' + digits.replace(/^01/, '').replace(/^0+/, '');
+  window.open(`https://wa.me/${digits}?text=${encodeURIComponent(lines)}`, '_blank');
 }

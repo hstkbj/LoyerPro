@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Printer, Receipt, Search } from 'lucide-react';
+import { MessageCircle, Printer, Receipt, Search } from 'lucide-react';
 import { PageHeader } from '../operations/shared';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { pilothService, type ReceiptRow } from '../../../services/piloth/pilothService';
 import { fcfa, kindLabel, methodLabel, monthLabel, PAYMENT_KINDS } from '../../../lib/rentMonths';
-import { printReceipts, type ReceiptData } from '../../../lib/receiptPrint';
+import { printReceipts, whatsappReceipt, type ReceiptData } from '../../../lib/receiptPrint';
 
 export const toReceiptData = (r: ReceiptRow): ReceiptData => ({
   number: r.number, kind: r.kind, label: r.label, period_month: r.period_month, amount: Number(r.amount), paid_at: r.paid_at, method: r.method,
   owner_name: r.owner_name, tenant_name: r.tenant?.full_name,
-  property_title: r.property?.title,
-  property_address: [r.property?.address, r.property?.neighborhood, r.property?.city].filter(Boolean).join(', '),
+  property_title: r.unit_label || r.property?.title,
+  property_address: [r.property?.address, r.property?.neighborhood, r.property?.city].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', '),
 });
 
 export function ReceiptsPage() {
@@ -71,7 +71,7 @@ export function ReceiptsPage() {
                     <td className="px-4 py-3 font-semibold">{fcfa(Number(r.amount))}</td>
                     <td className="px-4 py-3">{new Date(r.paid_at).toLocaleDateString('fr-FR')}</td>
                     <td className="px-4 py-3">{methodLabel(r.method)}</td>
-                    <td className="px-4 py-3 text-right"><button onClick={() => printReceipts([toReceiptData(r)])} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700"><Printer className="h-3.5 w-3.5" />Voir / PDF</button></td>
+                    <td className="px-4 py-3 text-right"><div className="inline-flex gap-1.5"><button onClick={() => printReceipts([toReceiptData(r)])} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700"><Printer className="h-3.5 w-3.5" />Voir / PDF</button><button onClick={() => whatsappReceipt(toReceiptData(r), r.tenant?.phone, r.tenant?.access_token ? `${window.location.origin}/mes-quittances/${r.tenant.access_token}` : undefined)} className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</button></div></td>
                   </tr>
                 ))}
               </tbody>
