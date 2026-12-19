@@ -31,7 +31,7 @@ export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
 
 export const PROPERTY_TYPE_FILTERS: { value: string; label: string; types: PropertyType[] }[] = [
   { value: 'Appartement', label: 'Appartement', types: ['Appartement'] },
-  { value: 'Maison personnelle', label: 'Maison personnelle', types: ['Maison personnelle'] },
+  { value: 'Maison personnelle', label: 'Maison', types: ['Maison personnelle'] },
   { value: 'Entrée personnelle', label: 'Entrée personnelle', types: ['Entrée personnelle'] },
   { value: 'Bureau / Hall', label: 'Bureau / Hall', types: ['Bureau', 'Hall'] },
   { value: 'Villa', label: 'Villa', types: ['Villa'] },
