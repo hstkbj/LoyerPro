@@ -7,6 +7,7 @@ import { MapPin, Bed, Bath, Maximize2, Building, ShieldCheck, Check } from 'luci
 import { Heart } from 'lucide-react';
 import { favoriteService } from '../../services/favorites/favoriteService';
 import { Badge } from '../ui/Badge';
+import { PhotoSlider } from './PhotoSlider';
 
 interface PropertyCardProps {
   property: Property;
@@ -32,16 +33,9 @@ export function PropertyCard({ property }: PropertyCardProps) {
       {/* Thumbnail */}
       <Link to={`/properties/${property.slug || property.id}`} className="relative block aspect-16/10 bg-slate-100 overflow-hidden">
         {photoUrl ? (
-          <img
-            src={photoUrl}
-            alt={`${property.title}${property.city ? ` – ${property.city}` : ''}`}
-            loading="lazy"
-            decoding="async"
-            width={640}
-            height={400}
-            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-            referrerPolicy="no-referrer"
-          />
+          <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-300">
+            <PhotoSlider photos={property.photos} alt={`${property.title}${property.city ? ` – ${property.city}` : ''}`} max={6} width={640} height={400} />
+          </div>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center text-slate-400 p-4">
             <Building className="h-10 w-10 mb-1 stroke-1" />

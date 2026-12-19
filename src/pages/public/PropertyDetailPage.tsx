@@ -1,3 +1,4 @@
+import { PhotoSlider } from '../../components/public/PhotoSlider';
 import { Seo } from '../../components/seo/Seo';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -130,13 +131,7 @@ export function PropertyDetailPage() {
           <div className="space-y-2">
             <div className="relative aspect-16/10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
               {currentPhoto ? (
-                <img
-                  src={currentPhoto}
-                  alt={`${property.title} – photo principale`}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
+                <PhotoSlider photos={photos} alt={`${property.title} – photo ${selectedPhotoIndex + 1}`} index={selectedPhotoIndex} onIndexChange={setSelectedPhotoIndex} max={20} interval={5000} />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">
                   <Building className="h-16 w-16 mb-2 stroke-1" />
