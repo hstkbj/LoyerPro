@@ -196,19 +196,17 @@ export function PilothSignupPage() {
             <div className="space-y-4">
               <Honeypot value={honeypot} onChange={setHoneypot} />
               <Field icon={User} label="Nom et prénom" error={fe.fullName}><input className={fieldClass} placeholder="Ex. Marc Ahouansou" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" /></Field>
+              <div><label className={labelClass}>Pays de résidence</label>
+                <select className={fieldClass} value={resCountry} onChange={(e) => { setResCountry(e.target.value); setResCity(''); }}>
+                  {availableCountries.map((c) => <option key={c.code} value={c.name}>{c.flag} {c.name}</option>)}
+                </select></div>
               <Field icon={Phone} label="Téléphone WhatsApp" error={fe.phone}>
                 <div className="flex"><span className="inline-flex h-10 items-center rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 px-3 text-sm font-semibold text-slate-600">+{country.phonePrefix.replace(/\D/g, '') || '229'}</span>
                   <input className={`${fieldClass} rounded-l-none`} type="tel" inputMode="tel" placeholder="01 00 00 00 00" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel-national" /></div>
               </Field>
+              <div><label className={labelClass}>Ville de résidence</label><input className={fieldClass} list="piloth-res-cities" placeholder="Ex. Cotonou" value={resCity} onChange={(e) => setResCity(e.target.value)} />
+                <datalist id="piloth-res-cities">{country.cities.map((c) => <option key={c} value={c} />)}</datalist></div>
               <Field icon={Mail} label="Adresse e-mail (facultatif)" error={fe.email}><input className={fieldClass} type="email" placeholder="Facultatif : marc@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div><label className={labelClass}>Pays de résidence</label>
-                  <select className={fieldClass} value={resCountry} onChange={(e) => { setResCountry(e.target.value); setResCity(''); }}>
-                    {availableCountries.map((c) => <option key={c.code} value={c.name}>{c.flag} {c.name}</option>)}
-                  </select></div>
-                <div><label className={labelClass}>Ville de résidence</label><input className={fieldClass} list="piloth-res-cities" placeholder="Ex. Cotonou" value={resCity} onChange={(e) => setResCity(e.target.value)} />
-                  <datalist id="piloth-res-cities">{country.cities.map((c) => <option key={c} value={c} />)}</datalist></div>
-              </div>
               <Field icon={Lock} label="Créez un mot de passe" error={fe.password}>
                 <div className="relative"><input className={`${fieldClass} pr-10`} type={showPwd ? 'text' : 'password'} placeholder="8 caractères minimum" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
                   <button type="button" onClick={() => setShowPwd((s) => !s)} aria-label="Afficher le mot de passe" className="absolute right-3 top-2.5 text-slate-400">{showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>

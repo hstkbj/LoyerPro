@@ -519,7 +519,6 @@ export function PropertiesPage() {
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">Créez votre compte agent, publiez vos biens et recevez les demandes de visite.</p>
           <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to={publishTo} className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700">Publier une annonce</Link>
-            <Link to="/confier-mon-bien" className="text-sm font-semibold text-brand-700 underline underline-offset-4">Propriétaire ? Confiez-nous votre bien</Link>
           </div>
         </section>
       </div>
