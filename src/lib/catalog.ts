@@ -11,7 +11,6 @@ export const USAGE_CATEGORIES: { id: UsageCategory; label: string; hint: string 
 export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
   { type: 'Entrée coucher', usage: 'residential' },
   { type: 'Entrée personnelle', usage: 'residential' },
-  { type: 'Chambre & Salon', usage: 'residential' },
   { type: 'Studio', usage: 'residential' },
   { type: 'Appartement', usage: 'residential' },
   { type: 'Maison personnelle', usage: 'residential' },
@@ -30,11 +29,12 @@ export const PROPERTY_TYPES: { type: PropertyType; usage: UsageCategory }[] = [
 ];
 
 export const PROPERTY_TYPE_FILTERS: { value: string; label: string; types: PropertyType[] }[] = [
-  { value: 'Appartement', label: 'Appartement', types: ['Appartement'] },
+  { value: 'Appartement', label: 'Appartement', types: ['Appartement', 'Chambre & Salon'] },
   { value: 'Maison personnelle', label: 'Maison', types: ['Maison personnelle'] },
   { value: 'Entrée personnelle', label: 'Entrée personnelle', types: ['Entrée personnelle'] },
   { value: 'Bureau / Hall', label: 'Bureau / Hall', types: ['Bureau', 'Hall'] },
   { value: 'Villa', label: 'Villa', types: ['Villa'] },
+  { value: 'Boutique', label: 'Boutique', types: ['Boutique'] },
   { value: 'Studio', label: 'Studio', types: ['Studio'] },
   { value: 'Magasin / Entrepôt', label: 'Magasin / Entrepôt', types: ['Magasin / Entrepôt'] },
   { value: 'Bar / Resto', label: 'Bar / Resto', types: ['Bar / Restaurant'] },
@@ -42,9 +42,7 @@ export const PROPERTY_TYPE_FILTERS: { value: string; label: string; types: Prope
   { value: 'Salle de fête / Conf', label: 'Salle de fête / Conf', types: ['Salle de fête'] },
   { value: 'Terrain / Parcelle', label: 'Terrain / Parcelle', types: ['Terrain'] },
   { value: 'Espace pub', label: 'Espace pub', types: ['Espace publicitaire'] },
-  { value: 'Espace commerce', label: 'Espace commerce', types: ['Boutique'] },
   { value: 'Entrée coucher', label: 'Entrée coucher', types: ['Entrée coucher'] },
-  { value: 'Chambre & Salon', label: 'Chambre & Salon', types: ['Chambre & Salon'] },
   { value: 'Rooftop', label: 'Rooftop', types: ['Rooftop'] },
 ];
 
