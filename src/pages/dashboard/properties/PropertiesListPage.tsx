@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MANDAH_ENABLED } from '../../../lib/features';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { propertyService } from '../../../services/properties/propertyService';
 import { typesOf } from '../../../lib/catalog';
@@ -107,12 +108,12 @@ export function PropertiesListPage() {
               <Globe className="mr-1.5 h-4 w-4" />
               Publier une annonce
             </Button>
-          ) : (
+          ) : MANDAH_ENABLED ? (
             <Button onClick={() => navigate('/dashboard/services')} variant="outline" size="md">
               <Globe className="mr-1.5 h-4 w-4" />
               Confier mon bien à Daheemo
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
 

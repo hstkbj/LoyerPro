@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { APPLICATIONS_ENABLED } from '../../lib/features';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Users, FileText, CreditCard, Receipt, Calendar, MessageSquare, BarChart3,
@@ -47,9 +48,9 @@ const NAV: { title: string; items: NavItem[] }[] = [
     title: 'Demandes',
     items: [
       { label: 'Demandes de gestion', path: '/gestion/requests', icon: Inbox },
-      { label: 'Candidatures', path: '/gestion/applications', icon: UserCheck },
+      ...(APPLICATIONS_ENABLED ? [{ label: 'Candidatures', path: '/gestion/applications', icon: UserCheck }] : []),
       { label: 'Visites', path: '/gestion/visits', icon: Calendar },
-      { label: 'Renseignements', path: '/gestion/inquiries', icon: MessageSquare },
+      ...(APPLICATIONS_ENABLED ? [{ label: 'Renseignements', path: '/gestion/inquiries', icon: MessageSquare }] : []),
     ],
   },
   {

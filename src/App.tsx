@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { MANDAH_ENABLED, APPLICATIONS_ENABLED } from './lib/features';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { GeoProvider } from './contexts/GeoContext';
@@ -244,8 +245,8 @@ export default function App() {
             {/* Public Portal */}
             <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
             <Route path="/piloth" element={<PublicLayout><PilothLandingPage /></PublicLayout>} />
-            <Route path="/services" element={<PublicLayout><ServicesPage /></PublicLayout>} />
-            <Route path="/confier-mon-bien" element={<PublicLayout><ManagementRequestPage /></PublicLayout>} />
+            <Route path="/services" element={MANDAH_ENABLED ? <PublicLayout><ServicesPage /></PublicLayout> : <Navigate to="/piloth" replace />} />
+            <Route path="/confier-mon-bien" element={MANDAH_ENABLED ? <PublicLayout><ManagementRequestPage /></PublicLayout> : <Navigate to="/piloth" replace />} />
             <Route path="/properties" element={<PublicLayout><PropertiesPage /></PublicLayout>} />
             <Route path="/properties/:id" element={<PublicLayout><PropertyDetailPage /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
@@ -291,11 +292,11 @@ export default function App() {
           <Route path="/dashboard/inspections" element={<ProtectedOwnerRoute><InspectionsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/interventions" element={<ProtectedOwnerRoute><InterventionsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/meters" element={<ProtectedOwnerRoute><MetersPage /></ProtectedOwnerRoute>} />
-          <Route path="/dashboard/applications" element={<ProtectedOwnerRoute><ApplicationsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/applications" element={APPLICATIONS_ENABLED ? <ProtectedOwnerRoute><ApplicationsPage /></ProtectedOwnerRoute> : <Navigate to="/dashboard" replace />} />
           <Route path="/dashboard/reminders" element={<ProtectedOwnerRoute><RemindersPage /></ProtectedOwnerRoute>} />
-          <Route path="/dashboard/services" element={<ProtectedOwnerRoute><ServicesDashboardPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/services" element={MANDAH_ENABLED ? <ProtectedOwnerRoute><ServicesDashboardPage /></ProtectedOwnerRoute> : <Navigate to="/dashboard" replace />} />
           <Route path="/dashboard/visits" element={<ProtectedOwnerRoute><VisitsListPage /></ProtectedOwnerRoute>} />
-          <Route path="/dashboard/inquiries" element={<ProtectedOwnerRoute><InquiriesListPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/inquiries" element={APPLICATIONS_ENABLED ? <ProtectedOwnerRoute><InquiriesListPage /></ProtectedOwnerRoute> : <Navigate to="/dashboard" replace />} />
           <Route path="/dashboard/reports" element={<ProtectedOwnerRoute><FinancialReportsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/invitations" element={<ProtectedOwnerRoute><InvitationsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/receipts" element={<ProtectedOwnerRoute><ReceiptsPage /></ProtectedOwnerRoute>} />
@@ -332,10 +333,10 @@ export default function App() {
           <Route path="/gestion/inspections" element={<ProtectedManagerRoute><InspectionsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/interventions" element={<ProtectedManagerRoute><InterventionsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/meters" element={<ProtectedManagerRoute><MetersPage /></ProtectedManagerRoute>} />
-          <Route path="/gestion/applications" element={<ProtectedManagerRoute><ApplicationsPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/applications" element={APPLICATIONS_ENABLED ? <ProtectedManagerRoute><ApplicationsPage /></ProtectedManagerRoute> : <Navigate to="/gestion" replace />} />
           <Route path="/gestion/reminders" element={<ProtectedManagerRoute><RemindersPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/visits" element={<ProtectedManagerRoute><VisitsListPage /></ProtectedManagerRoute>} />
-          <Route path="/gestion/inquiries" element={<ProtectedManagerRoute><InquiriesListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/inquiries" element={APPLICATIONS_ENABLED ? <ProtectedManagerRoute><InquiriesListPage /></ProtectedManagerRoute> : <Navigate to="/gestion" replace />} />
           <Route path="/gestion/reports" element={<ProtectedManagerRoute><FinancialReportsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/invitations" element={<ProtectedManagerRoute><InvitationsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/receipts" element={<ProtectedManagerRoute><ReceiptsPage /></ProtectedManagerRoute>} />

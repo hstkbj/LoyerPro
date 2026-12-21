@@ -1,4 +1,5 @@
 import { PhotoSlider } from '../../components/public/PhotoSlider';
+import { APPLICATIONS_ENABLED } from '../../lib/features';
 import { Seo } from '../../components/seo/Seo';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -100,7 +101,7 @@ export function PropertyDetailPage() {
   const advertiserPhone = advertiser?.phone?.trim() || '';
   const advertiserWhatsAppDigits = advertiserPhone.replace(/\D/g, '');
   const advertiserWhatsAppLink = advertiserWhatsAppDigits.length >= 6
-    ? `https://wa.me/${advertiserWhatsAppDigits}?text=${encodeURIComponent(`Bonjour, je vous contacte au sujet du bien « ${property.title} » à ${property.city}.`)}`
+    ? `https://wa.me/${advertiserWhatsAppDigits}?text=${encodeURIComponent(`Bonjour, je vous contacte au sujet du bien « ${property.title} » à ${property.city}.\n\nLien du bien : ${typeof window !== 'undefined' ? window.location.origin : 'https://loyerpro.vercel.app'}/properties/${property.slug || property.id}`)}`
     : null;
 
   return (
@@ -139,7 +140,7 @@ export function PropertyDetailPage() {
                 </div>
               )}
 
-              <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+              <div className="absolute top-3 left-3 right-3 flex flex-wrap items-start gap-1.5 sm:top-4 sm:left-4 sm:right-4 sm:gap-2">
                 {typesOf(property).map((t) => (
                   <React.Fragment key={t}>
                     <Badge variant="default" className="bg-white/95 text-slate-900 shadow-sm font-bold text-xs">
@@ -158,19 +159,17 @@ export function PropertyDetailPage() {
                     <span>Bailleur Certifié CNI</span>
                   </span>
                 )}
+                <Badge
+    variant={property.status === 'available' ? 'success' : 'warning'}
+    className="shadow-sm font-bold text-xs"
+  >
+    {property.status === 'available' ? 'Disponible' : property.status === 'rented' ? 'Loué' : 'En travaux'}
+  </Badge>
               </div>
 
-              <div className="absolute top-4 right-4">
-                <Badge
-                  variant={property.status === 'available' ? 'success' : 'warning'}
-                  className="shadow-sm font-bold text-xs"
-                >
-                  {property.status === 'available' ? 'Disponible' : property.status === 'rented' ? 'Loué' : 'En travaux'}
-                </Badge>
-              </div>
 
               {property.charges_included && (
-                <div className="absolute bottom-3 left-4">
+                <div className="absolute bottom-8 left-3 sm:left-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900/90 text-white">
                     Charges comprises dans le loyer
                   </span>
@@ -455,6 +454,7 @@ export function PropertyDetailPage() {
                 Demander une visite
               </Button>
 
+              {APPLICATIONS_ENABLED && (<>
               <Button
                 onClick={() => setApplicationOpen(true)}
                 variant="outline"
@@ -473,6 +473,7 @@ export function PropertyDetailPage() {
                 <MessageSquare className="mr-2 h-4 w-4" />
                 Poser une question au bailleur
               </Button>
+              </>)}
 
               <ShareProperty
                 title={property.title}

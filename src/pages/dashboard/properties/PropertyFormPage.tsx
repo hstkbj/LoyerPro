@@ -381,7 +381,8 @@ export function PropertyFormPage() {
   const save = async (publish: boolean) => {
     const asDraft = !publish;
     for (let n = 0; n <= 1; n++) {
-      const msg = validateStep(n, publish);
+      // Publier = enregistrer et mettre en ligne directement : les détails facultatifs ne bloquent plus la publication.
+      const msg = validateStep(n);
       if (msg) {
         setStep(n);
         return setError(msg);

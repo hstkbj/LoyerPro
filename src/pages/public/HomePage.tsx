@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MANDAH_ENABLED } from '../../lib/features';
 import { useNavigate, Link } from 'react-router-dom';
 import { propertyService } from '../../services/properties/propertyService';
 import type { Property } from '../../types';
@@ -407,9 +408,9 @@ export function HomePage() {
 
       {/* 5. Offres */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="titre-tarifs">
-        <h2 id="titre-tarifs" className="text-3xl font-bold text-slate-900 sm:text-4xl">Gérez vous-même, ou déléguez-nous</h2>
+        <h2 id="titre-tarifs" className="text-3xl font-bold text-slate-900 sm:text-4xl">{MANDAH_ENABLED ? 'Gérez vous-même, ou déléguez-nous' : 'Gérez vos locations simplement'}</h2>
         <p className="mt-3 max-w-3xl text-slate-600">Daheemo facilite la location : les locataires trouvent des logements auprès de bailleurs vérifiés, tandis que les propriétaires publient et gèrent leurs biens ou en confient la gestion à notre équipe.</p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className={`mt-8 grid gap-6 ${MANDAH_ENABLED ? 'md:grid-cols-2' : 'max-w-xl'}`}>
           <article className="rounded-xl border border-slate-200 bg-white p-7">
             <h3 className="text-xl font-bold text-ink">Daheemo Piloth</h3>
             <p className="mt-1 text-2xl font-bold text-ink">Gratuit</p>
@@ -419,15 +420,15 @@ export function HomePage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </article>
-          <article className="rounded-xl border-2 border-brand-600 bg-white p-7">
+          {MANDAH_ENABLED && <article className="rounded-xl border-2 border-brand-600 bg-white p-7">
             <h3 className="text-xl font-bold text-ink">Daheemo Mandah</h3>
             <p className="mt-1 text-2xl font-bold text-brand-700">5,9 % <span className="text-sm font-medium text-slate-500">HT des loyers encaissés</span></p>
             <p className="mt-3 text-sm text-slate-600">Confiez la gestion locative à l’équipe Daheemo : nous vous accompagnons pour trouver un locataire, suivre les loyers et gérer l’administratif et l’entretien.</p>
-          </article>
+          </article>}
         </div>
-        <p className="mt-6 text-center text-sm">
+        {MANDAH_ENABLED && <p className="mt-6 text-center text-sm">
           <Link to="/services" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">Voir les offres et simuler mes frais</Link>
-        </p>
+        </p>}
       </section>
 
       {/* 6. FAQ */}

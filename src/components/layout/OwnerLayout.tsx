@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { APPLICATIONS_ENABLED } from '../../lib/features';
+import { MANDAH_ENABLED } from '../../lib/features';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -78,15 +80,15 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Demandes',
     items: [
-      { label: 'Candidatures', path: '/dashboard/applications', icon: UserCheck },
+      ...(APPLICATIONS_ENABLED ? [{ label: 'Candidatures', path: '/dashboard/applications', icon: UserCheck }] : []),
       { label: 'Demandes de Visite', path: '/dashboard/visits', icon: Calendar },
-      { label: 'Renseignements', path: '/dashboard/inquiries', icon: MessageSquare },
+      ...(APPLICATIONS_ENABLED ? [{ label: 'Renseignements', path: '/dashboard/inquiries', icon: MessageSquare }] : []),
     ],
   },
   {
     title: 'Compte',
     items: [
-      { label: 'Services Daheemo', path: '/dashboard/services', icon: Sparkles },
+      ...(MANDAH_ENABLED ? [{ label: 'Services Daheemo', path: '/dashboard/services', icon: Sparkles }] : []),
       { label: 'Paramètres', path: '/dashboard/settings', icon: Settings },
     ],
   },

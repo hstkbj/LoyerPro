@@ -224,9 +224,9 @@ export function AboutPage() {
                   </li>
                 </ul>
               </div>
-              <Link to="/services">
+              <Link to="/piloth">
                 <Button variant="outline" size="sm" className="w-full text-xs font-semibold">
-                  Découvrir les offres Pilote et Gestion
+                  Découvrir Daheemo Piloth
                 </Button>
               </Link>
             </div>

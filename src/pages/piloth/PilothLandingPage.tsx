@@ -1,4 +1,5 @@
 import React from 'react';
+import { MANDAH_ENABLED } from '../../lib/features';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, CheckCircle2, FileText, LineChart, Link2, Smartphone, Wallet } from 'lucide-react';
 import { Seo } from '../../components/seo/Seo';
@@ -75,7 +76,7 @@ export function PilothLandingPage() {
             <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-base font-semibold text-white hover:bg-brand-700">
               Créer un compte gratuitement <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
-            <p className="mt-3 text-xs text-slate-500">Piloth est gratuit. Vous préférez déléguer ? Découvrez <Link to="/services" className="font-semibold text-brand-700 underline">Daheemo Mandah</Link>.</p>
+            <p className="mt-3 text-xs text-slate-500">Piloth est gratuit.{MANDAH_ENABLED && <> Vous préférez déléguer ? Découvrez <Link to="/services" className="font-semibold text-brand-700 underline">Daheemo Mandah</Link>.</>}</p>
           </div>
         </div>
       </section>

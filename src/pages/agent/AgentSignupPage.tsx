@@ -71,7 +71,7 @@ export function AgentSignupPage() {
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex" aria-label="Daheemo"><Logo /></Link>
           <h1 className="mt-4 font-display text-2xl font-bold text-ink">Inscription Agent immobilier</h1>
-          <p className="mt-1 text-sm text-slate-600">Publiez vos annonces, recevez des visites et suivez vos commissions.</p>
+          <p className="mt-1 text-sm text-slate-600">Publiez vos annonces, recevez les demandes de visite.</p>
         </div>
         <form onSubmit={submit} noValidate className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm">
           <Honeypot value={honeypot} onChange={setHoneypot} />

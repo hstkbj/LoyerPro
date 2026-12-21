@@ -1,4 +1,5 @@
 import React from 'react';
+import { MANDAH_ENABLED } from '../../lib/features';
 import { Link } from 'react-router-dom';
 import { Mail, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useGeo } from '../../contexts/GeoContext';
@@ -42,8 +43,8 @@ export function PublicFooter() {
             <ul className="space-y-2.5">
               <li><Link to="/piloth" className={linkClass}>Daheemo Piloth (gratuit)</Link></li>
               <li><Link to="/devenir-agent" className={linkClass}>Devenir agent immobilier</Link></li>
-              <li><Link to="/services" className={linkClass}>Offres Daheemo Piloth et Mandah</Link></li>
-              <li><Link to="/confier-mon-bien" className={linkClass}>Confier mon bien</Link></li>
+              {MANDAH_ENABLED && <li><Link to="/services" className={linkClass}>Offres Daheemo Piloth et Mandah</Link></li>}
+              {MANDAH_ENABLED && <li><Link to="/confier-mon-bien" className={linkClass}>Confier mon bien</Link></li>}
               <li><Link to="/about#verification" className={linkClass}>Vérification d'identité</Link></li>
               <li><Link to="/login" className={linkClass}>Connexion</Link></li>
             </ul>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { MANDAH_ENABLED } from '../../lib/features';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,7 +8,7 @@ import { cn } from '../../lib/utils';
 
 const NAV_LINKS = [
   { to: '/properties', label: 'Logements' },
-  { to: '/services', label: 'Offres' },
+  ...(MANDAH_ENABLED ? [{ to: '/services', label: 'Offres' }] : []),
   { to: '/about', label: 'À propos' },
   { to: '/contact', label: 'Contact' },
 ];
