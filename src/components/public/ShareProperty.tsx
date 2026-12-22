@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Check, Facebook, Instagram, Link2, MessageCircle, Share2 } from 'lucide-react';
+import { Check, Facebook, Link2, MessageCircle, Share2 } from 'lucide-react';
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M16.6 2h-3.2v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 1 0 5.2 6V8.6a7.6 7.6 0 0 0 4.4 1.4V6.8a4.4 4.4 0 0 1-4.4-4.8z" />
+    </svg>
+  );
+}
 
 interface ShareProps {
   title: string;
@@ -14,7 +22,7 @@ interface ShareProps {
 const btn =
   'flex h-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600';
 
-/** Partage d'un bien : WhatsApp, Facebook, Instagram (via le menu de partage du téléphone ou copie du lien). */
+/** Partage d'un bien : WhatsApp, Facebook, TikTok (via le menu de partage du téléphone ou copie du lien). */
 export function ShareProperty({ title, description, summary, path }: ShareProps) {
   const [notice, setNotice] = useState('');
   const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
@@ -52,9 +60,9 @@ export function ShareProperty({ title, description, summary, path }: ShareProps)
   const whatsapp = () => open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`);
   const facebook = () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(facebookQuote)}`);
 
-  // Instagram n'offre pas de lien de partage web : sur mobile on ouvre le menu de partage du
-  // téléphone (Instagram y figure), sinon on copie le lien à coller dans une story, un message ou la bio.
-  const instagram = async () => {
+  // TikTok n'offre pas de lien de partage web : sur mobile on ouvre le menu de partage du
+  // téléphone (TikTok y figure), sinon on copie le lien à coller dans une story, un message ou la bio.
+  const tiktok = async () => {
     if (canNativeShare) {
       try {
         await (navigator as any).share({ title, text, url });
@@ -64,8 +72,8 @@ export function ShareProperty({ title, description, summary, path }: ShareProps)
       }
     }
     const ok = await copy();
-    flash(ok ? 'Lien copié : collez-le dans votre story, un message ou votre bio Instagram.' : `Copiez ce lien : ${url}`);
-    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+    flash(ok ? 'Lien copié : collez-le dans votre vidéo TikTok, un message ou votre bio.' : `Copiez ce lien : ${url}`);
+    window.open('https://www.tiktok.com/', '_blank', 'noopener,noreferrer');
   };
 
   const copyLink = async () => {
@@ -85,8 +93,8 @@ export function ShareProperty({ title, description, summary, path }: ShareProps)
         <button type="button" onClick={facebook} className={btn}>
           <Facebook className="h-4 w-4 text-[#1877F2]" /> Facebook
         </button>
-        <button type="button" onClick={instagram} className={btn}>
-          <Instagram className="h-4 w-4 text-[#E4405F]" /> Instagram
+        <button type="button" onClick={tiktok} className={btn}>
+          <TikTokIcon className="h-4 w-4 text-slate-900" /> TikTok
         </button>
         <button type="button" onClick={copyLink} className={btn}>
           {notice.startsWith('Lien copié dans') ? <Check className="h-4 w-4 text-emerald-600" /> : <Link2 className="h-4 w-4 text-slate-500" />} Copier le lien

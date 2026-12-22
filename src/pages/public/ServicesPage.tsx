@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, Phone, Wallet, FileText, Scale, Wrench, HeartHandshake } from 'lucide-react';
 import { Seo } from '../../components/seo/Seo';
 import { useGeo } from '../../contexts/GeoContext';
+import { MANDAH_ENABLED } from '../../lib/features';
 
 /** Taux de la formule Gestion (HT, sur les loyers encaissés) et référence « agence classique ». */
 export const GESTION_RATE = 0.059;
@@ -38,25 +39,25 @@ export function ServicesPage() {
 
   return (
     <>
-      <Seo title="Offres Daheemo Piloth et Mandah" description="Avec Daheemo Piloth, gérez vous-même vos locations. Avec Daheemo Mandah, confiez leur gestion à notre équipe pour 5,9 % HT des loyers encaissés." path="/services" />
+      <Seo title={MANDAH_ENABLED ? "Offres Daheemo Piloth et Mandah" : "Offres Daheemo Piloth"} description={MANDAH_ENABLED ? "Avec Daheemo Piloth, gérez vous-même vos locations. Avec Daheemo Mandah, confiez leur gestion à notre équipe." : "Avec Daheemo Piloth, gérez vous-même vos locations gratuitement : locataires, loyers, quittances et rappels."} path="/services" />
       <main>
         <section className="overflow-hidden bg-sand-50 px-4 py-12 sm:py-16">
           <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-10">
             <div>
               <p className="font-script text-2xl text-brand-600">La gestion locative réinventée.</p>
-              <h1 className="mt-2 text-4xl font-bold text-ink sm:text-5xl">Gérez vous-même, ou déléguez-nous</h1>
+              <h1 className="mt-2 text-4xl font-bold text-ink sm:text-5xl">{MANDAH_ENABLED ? 'Gérez vous-même, ou déléguez-nous' : 'Gérez vos locations vous-même'}</h1>
               <p className="mt-5 text-lg leading-relaxed text-slate-700">Daheemo a pour objectif de simplifier la location : aider les propriétaires à gérer leurs biens et permettre aux locataires de trouver des logements auprès de bailleurs vérifiés.</p>
-              <p className="mt-3 text-slate-600">Choisissez l’autonomie avec Daheemo Piloth ou déléguez la gestion locative à notre équipe avec Daheemo Mandah.</p>
+              {MANDAH_ENABLED && <p className="mt-3 text-slate-600">Choisissez l’autonomie avec Daheemo Piloth ou déléguez la gestion locative à notre équipe avec Daheemo Mandah.</p>}
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/piloth" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Essayer Piloth</Link>
-                <Link to="/confier-mon-bien" className="rounded-md border border-brand-600 bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50">Confier mon bien</Link>
+                {MANDAH_ENABLED && <Link to="/confier-mon-bien" className="rounded-md border border-brand-600 bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50">Confier mon bien</Link>}
               </div>
             </div>
             <img src="/pilote-owner-plans.jpg" alt="Un homme consulte les plans d’un logement à côté d’un ordinateur." className="mx-auto aspect-[3/2] w-full max-w-xl rounded-2xl object-cover shadow-lg ring-1 ring-black/5" />
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-5xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2" aria-label="Offres">
+        <section className={`mx-auto grid gap-6 px-4 py-14 sm:px-6 ${MANDAH_ENABLED ? 'max-w-5xl md:grid-cols-2' : 'max-w-xl'}`} aria-label="Offres">
           <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-7">
             <h2 className="text-2xl font-bold text-ink">Daheemo Piloth</h2>
             <p className="mt-1 text-sm text-slate-500">L’espace gratuit pour centraliser l’administration de vos biens, suivre vos locations et garder la maîtrise de votre patrimoine.</p>
@@ -70,7 +71,7 @@ export function ServicesPage() {
             <Link to="/piloth" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Piloth</Link>
           </article>
 
-          <article className="flex flex-col rounded-xl border-2 border-brand-600 bg-white p-7 shadow-sm">
+          {MANDAH_ENABLED && <article className="flex flex-col rounded-xl border-2 border-brand-600 bg-white p-7 shadow-sm">
             <h2 className="text-2xl font-bold text-ink">Daheemo Mandah</h2>
             <p className="mt-1 text-sm text-slate-500">Confiez votre bien à notre équipe : nous vous accompagnons dans la location et le suivi quotidien pour réduire les démarches et gagner en sérénité.</p>
             <p className="mt-5 text-3xl font-bold text-brand-700">5,9 % <span className="text-base font-medium text-slate-500">HT des loyers encaissés</span></p>
@@ -80,7 +81,7 @@ export function ServicesPage() {
               ))}
             </ul>
             <Link to="/confier-mon-bien" className="mt-6 rounded-md bg-brand-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700">Confier mon bien</Link>
-          </article>
+          </article>}
         </section>
 
         <section className="bg-white px-4 py-16 sm:px-6" aria-labelledby="titre-pilote">
@@ -155,7 +156,7 @@ export function ServicesPage() {
           </div>
         </section>
 
-        <section className="bg-sand-50 px-4 py-14 sm:px-6" aria-labelledby="titre-simu">
+        {MANDAH_ENABLED && <section className="bg-sand-50 px-4 py-14 sm:px-6" aria-labelledby="titre-simu">
           <div className="mx-auto max-w-3xl">
             <h2 id="titre-simu" className="text-2xl font-bold text-ink sm:text-3xl">Simulez vos frais de gestion</h2>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -187,9 +188,9 @@ export function ServicesPage() {
             )}
             <p className="mt-3 text-xs text-slate-500">Estimation indicative : les 10 % d'une agence classique sont un taux de référence, les honoraires réels varient selon les agences. Le taux Daheemo s'applique aux loyers effectivement encaissés.</p>
           </div>
-        </section>
+        </section>}
 
-        <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6" aria-labelledby="titre-serv">
+        {MANDAH_ENABLED ? <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6" aria-labelledby="titre-serv">
           <h2 id="titre-serv" className="text-2xl font-bold text-ink sm:text-3xl">Ce que couvre Daheemo Mandah</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map(({ icon: Icon, title, text }) => (
@@ -201,7 +202,7 @@ export function ServicesPage() {
             ))}
           </div>
           <p className="mt-10 text-center font-script text-2xl text-brand-600">Think People. Make different.</p>
-        </section>
+        </section> : <p className="px-4 pb-14 text-center font-script text-2xl text-brand-600">Think People. Make different.</p>}
       </main>
     </>
   );

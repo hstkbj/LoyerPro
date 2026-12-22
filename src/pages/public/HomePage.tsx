@@ -426,9 +426,9 @@ export function HomePage() {
             <p className="mt-3 text-sm text-slate-600">Confiez la gestion locative à l’équipe Daheemo : nous vous accompagnons pour trouver un locataire, suivre les loyers et gérer l’administratif et l’entretien.</p>
           </article>}
         </div>
-        {MANDAH_ENABLED && <p className="mt-6 text-center text-sm">
-          <Link to="/services" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">Voir les offres et simuler mes frais</Link>
-        </p>}
+        <p className="mt-6 text-center text-sm">
+          <Link to="/services" className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">{MANDAH_ENABLED ? 'Voir les offres et simuler mes frais' : 'Découvrir nos offres'}</Link>
+        </p>
       </section>
 
       {/* 6. FAQ */}

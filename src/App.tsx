@@ -246,7 +246,7 @@ export default function App() {
             {/* Public Portal */}
             <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
             <Route path="/piloth" element={<PublicLayout><PilothLandingPage /></PublicLayout>} />
-            <Route path="/services" element={MANDAH_ENABLED ? <PublicLayout><ServicesPage /></PublicLayout> : <Navigate to="/piloth" replace />} />
+            <Route path="/services" element={<PublicLayout><ServicesPage /></PublicLayout>} />
             <Route path="/confier-mon-bien" element={MANDAH_ENABLED ? <PublicLayout><ManagementRequestPage /></PublicLayout> : <Navigate to="/piloth" replace />} />
             <Route path="/properties" element={<PublicLayout><PropertiesPage /></PublicLayout>} />
             <Route path="/properties/:id" element={<PublicLayout><PropertyDetailPage /></PublicLayout>} />
