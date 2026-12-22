@@ -17,6 +17,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { dialog } from '../../../lib/dialog';
+import { isPaidStatus } from '../../../lib/paymentStatus';
 
 export function PaymentsListPage() {
   const navigate = useNavigate();
@@ -158,9 +159,9 @@ export function PaymentsListPage() {
                   </td>
                   <td className="px-4 py-3.5">
                     <Badge
-                      variant={payment.status === 'completed' ? 'success' : 'warning'}
+                      variant={isPaidStatus(payment.status) ? 'success' : 'warning'}
                     >
-                      {payment.status === 'completed' ? 'Payé' : 'En attente'}
+                      {isPaidStatus(payment.status) ? 'Payé' : 'En attente'}
                     </Badge>
                   </td>
                   <td className="px-4 py-3.5 text-right space-x-1">

@@ -8,6 +8,7 @@ import type { Property } from '../../types';
 import { useGeo } from '../../contexts/GeoContext';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { getSupabase } from '../../services/supabase/client';
 import { VisitRequestModal } from '../../components/public/VisitRequestModal';
 import { ApplicationModal } from '../../components/public/ApplicationModal';
 import { InquiryModal } from '../../components/public/InquiryModal';
@@ -60,6 +61,15 @@ export function PropertyDetailPage() {
       setLoading(true);
       try {
         const found = await propertyService.getPropertyById(id);
+        // L'annonceur (agence/agent) n'est pas lisible directement par le public : fonction dédiée.
+        if (found && !(found as any).owner?.phone && !(found as any).profiles?.phone) {
+          try {
+            const sb = getSupabase();
+            const { data } = sb ? await sb.rpc('get_property_advertiser', { p_property_id: found.id }) : { data: null };
+            const adv = Array.isArray(data) ? data[0] : data;
+            if (adv) (found as any).owner = adv;
+          } catch { /* sans la migration 0022, on garde le comportement actuel */ }
+        }
         setProperty(found);
       } catch (err) {
         console.error('Error fetching property details:', err);

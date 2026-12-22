@@ -38,6 +38,7 @@ const DashboardOverviewPage = lazy(() => import('./pages/dashboard/DashboardOver
 const PilothPropertyCreatePage = lazy(() => import('./pages/dashboard/properties/PilothPropertyCreatePage').then((m) => ({ default: m.PilothPropertyCreatePage })));
 const TenantAccountPage = lazy(() => import('./pages/tenant/TenantAccountPage').then((m) => ({ default: m.TenantAccountPage })));
 const AgentDashboardPage = lazy(() => import('./pages/agent/AgentDashboardPage').then((m) => ({ default: m.AgentDashboardPage })));
+const AgentSettingsPage = lazy(() => import('./pages/agent/AgentSettingsPage').then((m) => ({ default: m.AgentSettingsPage })));
 const SuperAdminAgentsPage = lazy(() => import('./pages/superadmin/SuperAdminAgentsPage').then((m) => ({ default: m.SuperAdminAgentsPage })));
 const PropertiesListPage = lazy(() => import('./pages/dashboard/properties/PropertiesListPage').then((m) => ({ default: m.PropertiesListPage })));
 const PropertyFormPage = lazy(() => import('./pages/dashboard/properties/PropertyFormPage').then((m) => ({ default: m.PropertyFormPage })));
@@ -275,6 +276,7 @@ export default function App() {
           <Route path="/dashboard/properties/new" element={<ProtectedOwnerRoute><PilothPropertyCreatePage /></ProtectedOwnerRoute>} />
           <Route path="/locataire" element={<ProtectedTenantRoute><TenantAccountPage /></ProtectedTenantRoute>} />
           <Route path="/agent" element={<ProtectedAgentRoute><AgentDashboardPage /></ProtectedAgentRoute>} />
+          <Route path="/agent/parametres" element={<ProtectedAgentRoute><AgentSettingsPage /></ProtectedAgentRoute>} />
           <Route path="/agent/properties/create" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/agent/properties/:id/edit" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/superadmin/agents" element={<ProtectedAdminRoute><SuperAdminAgentsPage /></ProtectedAdminRoute>} />

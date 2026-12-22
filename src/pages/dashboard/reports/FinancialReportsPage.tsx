@@ -13,6 +13,7 @@ import {
   Download,
   Calendar,
 } from 'lucide-react';
+import { isPaidStatus } from '../../../lib/paymentStatus';
 
 export function FinancialReportsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -42,7 +43,7 @@ export function FinancialReportsPage() {
 
   // Compute metrics
   const totalRevenue = payments
-    .filter((p) => p.status === 'completed')
+    .filter((p) => isPaidStatus(p.status))
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
@@ -125,7 +126,7 @@ export function FinancialReportsPage() {
             {formatFCFA(totalRevenue)}
           </div>
           <p className="text-[11px] text-slate-400">
-            {payments.filter((p) => p.status === 'completed').length} quittance(s) validée(s)
+            {payments.filter((p) => isPaidStatus(p.status)).length} quittance(s) validée(s)
           </p>
         </div>
 

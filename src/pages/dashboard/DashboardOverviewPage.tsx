@@ -27,6 +27,7 @@ import {
   ShieldAlert,
   UploadCloud,
 } from 'lucide-react';
+import { isPaidStatus } from '../../lib/paymentStatus';
 
 export function DashboardOverviewPage() {
   const navigate = useNavigate();
@@ -69,7 +70,7 @@ export function DashboardOverviewPage() {
 
         const collected = paysList
           .filter((p) => {
-            if (p.status !== 'completed') return false;
+            if (!isPaidStatus(p.status)) return false;
             const pDate = new Date(p.payment_date);
             return pDate.getMonth() === currentMonth && pDate.getFullYear() === currentYear;
           })
@@ -335,10 +336,10 @@ export function DashboardOverviewPage() {
                       {formatPrice(payment.amount, currentCurrency)}
                     </span>
                     <Badge
-                      variant={payment.status === 'completed' ? 'success' : 'warning'}
+                      variant={isPaidStatus(payment.status) ? 'success' : 'warning'}
                       className="text-[10px] py-0 font-semibold"
                     >
-                      {payment.status === 'completed' ? 'Payé' : 'En attente'}
+                      {isPaidStatus(payment.status) ? 'Payé' : 'En attente'}
                     </Badge>
                   </div>
                 </div>

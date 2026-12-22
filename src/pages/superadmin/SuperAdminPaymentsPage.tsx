@@ -3,6 +3,7 @@ import { getSupabase } from '../../services/supabase/client';
 import { formatFCFA } from '../../lib/utils';
 import { Badge } from '../../components/ui/Badge';
 import { DollarSign } from 'lucide-react';
+import { isPaidStatus } from '../../lib/paymentStatus';
 
 export function SuperAdminPaymentsPage() {
   const [payments, setPayments] = useState<any[]>([]);
@@ -70,8 +71,8 @@ export function SuperAdminPaymentsPage() {
                     {p.reference && <div className="text-[10px] text-slate-400 font-mono">{p.reference}</div>}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant={p.status === 'completed' ? 'success' : 'warning'}>
-                      {p.status === 'completed' ? 'Payé' : p.status}
+                    <Badge variant={isPaidStatus(p.status) ? 'success' : 'warning'}>
+                      {isPaidStatus(p.status) ? 'Payé' : p.status}
                     </Badge>
                   </td>
                 </tr>
