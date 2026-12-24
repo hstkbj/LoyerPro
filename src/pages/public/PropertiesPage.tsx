@@ -20,6 +20,7 @@ import {
   Bath,
   ChevronLeft,
   ChevronRight,
+  Plus,
 } from 'lucide-react';
 
 const PAGE_SIZE = 15;
@@ -524,6 +525,14 @@ export function PropertiesPage() {
       </div>
 
     </div>
+    <Link
+      to={publishTo}
+      aria-label="Publier une annonce"
+      className="fixed bottom-5 right-4 z-30 inline-flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700 sm:right-6 sm:h-12 sm:w-auto sm:px-5"
+    >
+      <Plus className="h-6 w-6 sm:h-5 sm:w-5" />
+      <span className="hidden text-sm font-semibold sm:inline">Publier une annonce</span>
+    </Link>
     </>
   );
 }

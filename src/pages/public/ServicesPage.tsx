@@ -67,7 +67,6 @@ export function ServicesPage() {
                 <li key={title} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />{title}</li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-slate-500">Une commission, dont le taux figure au contrat, s'applique à chaque nouveau locataire.</p>
             <Link to="/piloth" className="mt-6 rounded-md border border-brand-600 px-5 py-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50">Commencer Piloth</Link>
           </article>
 
