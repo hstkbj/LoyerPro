@@ -29,7 +29,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const isVerified = property.owner_verified || property.owner?.is_verified || property.owner?.verification_status === 'verified';
 
   return (
-    <div className="group flex flex-col rounded-lg border border-slate-200/90 bg-white overflow-hidden shadow-2xs hover:border-slate-300 hover:shadow-md transition-all">
+    <div className="group flex h-full flex-col rounded-lg border border-slate-200/90 bg-white overflow-hidden shadow-2xs hover:border-slate-300 hover:shadow-md transition-all">
       {/* Thumbnail */}
       <Link to={`/properties/${property.slug || property.id}`} className="relative block aspect-16/10 bg-slate-100 overflow-hidden">
         {photoUrl ? (
@@ -99,7 +99,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
           {/* Title */}
           <Link
             to={`/properties/${property.slug || property.id}`}
-            className="block text-sm font-bold text-slate-900 line-clamp-1 hover:text-brand-700 transition-colors"
+            className="block min-h-10 line-clamp-2 text-sm font-bold leading-5 text-slate-900 hover:text-brand-700 transition-colors"
           >
             {property.title}
           </Link>

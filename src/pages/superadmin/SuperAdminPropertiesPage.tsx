@@ -48,6 +48,7 @@ export function SuperAdminPropertiesPage() {
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
             <thead className="bg-slate-50 font-semibold text-slate-600">
               <tr>
+                <th className="px-4 py-3">Photo</th>
                 <th className="px-4 py-3">Bien</th>
                 <th className="px-4 py-3">Bailleur</th>
                 <th className="px-4 py-3">Ville / Zone</th>
@@ -60,7 +61,25 @@ export function SuperAdminPropertiesPage() {
               {properties.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80">
                   <td className="px-4 py-3">
-                    <div className="font-bold text-slate-900">{p.title}</div>
+                    <div className="h-14 w-20 overflow-hidden rounded-md bg-slate-100">
+                      {p.photos?.[0] ? (
+                        <img
+                          src={p.photos[0]}
+                          alt={p.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <Building className="h-5 w-5 text-slate-300" />
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="max-w-xs line-clamp-2 font-bold leading-5 text-slate-900" title={p.title}>
+                      {p.title}
+                    </div>
                     <div className="text-[10px] text-slate-400">{p.type}</div>
                   </td>
                   <td className="px-4 py-3 text-slate-700">

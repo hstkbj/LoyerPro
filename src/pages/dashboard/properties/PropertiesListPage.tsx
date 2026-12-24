@@ -169,10 +169,10 @@ export function PropertiesListPage() {
             return (
               <div
                 key={property.id}
-                className="flex flex-col rounded-md border border-slate-200 bg-white shadow-xs overflow-hidden"
+                className="flex h-full flex-col rounded-md border border-slate-200 bg-white shadow-xs overflow-hidden"
               >
                 {/* Image */}
-                <div className="relative aspect-16/9 bg-slate-100">
+                <div className="relative h-48 w-full shrink-0 overflow-hidden bg-slate-100">
                   {hasPhoto ? (
                     <img
                       src={property.photos[0]}
@@ -212,7 +212,7 @@ export function PropertiesListPage() {
                         {property.neighborhood ? `${property.neighborhood}, ` : ''}{property.city}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900 line-clamp-1">
+                    <h3 className="min-h-10 line-clamp-2 text-sm font-bold leading-5 text-slate-900">
                       {property.title}
                     </h3>
                     {(lots[property.id] || []).length > 0 ? (
