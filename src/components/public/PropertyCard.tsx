@@ -99,7 +99,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
           {/* Title */}
           <Link
             to={`/properties/${property.slug || property.id}`}
-            className="block min-h-10 line-clamp-2 text-sm font-bold leading-5 text-slate-900 hover:text-brand-700 transition-colors"
+            className="block min-h-10 overflow-hidden text-sm font-bold leading-5 text-slate-900 hover:text-brand-700 transition-colors"
+            style={{ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 }}
           >
             {property.title}
           </Link>
