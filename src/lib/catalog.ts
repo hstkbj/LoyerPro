@@ -65,10 +65,15 @@ export const EQUIPMENT_AVAILABILITY_OPTIONS = [
 ] as const;
 
 export const PROPERTY_ACCESSIBILITY_OPTIONS = [
-  { value: 'roadside', label: 'Au bord des pavés, du goudron ou d’une grande voie' },
+  { value: 'tarred_road', label: 'Au bord du goudron' },
+  { value: 'paved_road', label: 'Au bord des pavés' },
+  { value: 'main_road', label: 'Au bord d’une grande voie' },
   { value: 'very_accessible', label: 'Très accessible' },
   { value: 'accessible', label: 'Accessible' },
 ] as const;
+
+/** Ancienne valeur regroupée, conservée pour l'affichage des annonces existantes. */
+export const LEGACY_ACCESSIBILITY_LABELS: Record<string, string> = { roadside: 'Au bord des pavés, du goudron ou d’une grande voie' };
 
 export function usageOf(type: string): UsageCategory {
   return PROPERTY_TYPES.find((p) => p.type === type)?.usage ?? 'residential';

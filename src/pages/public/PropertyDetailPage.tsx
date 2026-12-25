@@ -23,6 +23,7 @@ import {
   METER_AVAILABILITY_OPTIONS,
   EQUIPMENT_AVAILABILITY_OPTIONS,
   PROPERTY_ACCESSIBILITY_OPTIONS,
+  LEGACY_ACCESSIBILITY_LABELS,
 } from '../../lib/catalog';
 import {
   MapPin,
@@ -339,7 +340,7 @@ export function PropertyDetailPage() {
                 <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <span className="text-slate-500">Accessibilité :</span>
                   <span className="font-semibold text-slate-800">
-                    {PROPERTY_ACCESSIBILITY_OPTIONS.find((option) => option.value === property.accessibility)?.label || property.accessibility}
+                    {PROPERTY_ACCESSIBILITY_OPTIONS.find((option) => option.value === property.accessibility)?.label || (property.accessibility ? LEGACY_ACCESSIBILITY_LABELS[property.accessibility] : '') || property.accessibility}
                   </span>
                 </div>
               )}

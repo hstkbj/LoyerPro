@@ -71,7 +71,7 @@ export type RentalType = 'long_term' | 'seasonal';
 export type PropertyStatus = 'available' | 'rented' | 'maintenance';
 export type MeterAvailability = 'personal_meter' | 'submeter' | 'not_available' | 'not_applicable';
 export type EquipmentAvailability = 'available' | 'planned' | 'unavailable' | 'not_applicable';
-export type PropertyAccessibility = 'roadside' | 'very_accessible' | 'accessible';
+export type PropertyAccessibility = 'tarred_road' | 'paved_road' | 'main_road' | 'roadside' | 'very_accessible' | 'accessible';
 
 export interface Property {
   id: string;

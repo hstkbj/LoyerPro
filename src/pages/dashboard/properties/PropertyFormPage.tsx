@@ -736,6 +736,7 @@ export function PropertyFormPage() {
                   <select id="pf-accessibility" value={accessibility} onChange={(e) => setAccessibility(e.target.value as PropertyAccessibility | '')} className={selectClass}>
                     <option value="">Sélectionner…</option>
                     {PROPERTY_ACCESSIBILITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    {accessibility === 'roadside' && <option value="roadside">Ancienne valeur : bord des pavés, goudron ou grande voie</option>}
                   </select>
                 </div>
                 <div className="space-y-1.5">
