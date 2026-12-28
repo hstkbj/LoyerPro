@@ -6,6 +6,7 @@ import {
   Building,
   DollarSign,
   Percent,
+  Gift,
   FileCheck,
   Megaphone,
   Settings,
@@ -53,6 +54,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Transactions FedaPay', path: '/superadmin/payments', icon: DollarSign },
       { label: 'Commissions & Gestion', path: '/superadmin/commissions', icon: Percent },
+      { label: 'Parrainage Piloth', path: '/superadmin/parrainage', icon: Gift },
     ],
   },
   {

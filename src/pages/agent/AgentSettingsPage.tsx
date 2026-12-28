@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getSupabase } from '../../services/supabase/client';
+import { AccountSecurityPanel } from '../../components/account/AccountSecurityPanel';
 import { Panel } from '../dashboard/operations/shared';
 import { dialog } from '../../lib/dialog';
 
@@ -20,10 +20,6 @@ export function AgentSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const [pwd, setPwd] = useState('');
-  const [pwd2, setPwd2] = useState('');
-  const [pwdBusy, setPwdBusy] = useState(false);
-
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -40,20 +36,6 @@ export function AgentSettingsPage() {
     setSaving(false);
     if (res.error) setError(res.error);
     else await dialog.alert('Vos informations ont été enregistrées. Elles apparaissent sur vos annonces.');
-  };
-
-  const changePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pwd.length < 6) { await dialog.alert('Le mot de passe doit contenir au moins 6 caractères.'); return; }
-    if (pwd !== pwd2) { await dialog.alert('Les deux mots de passe ne correspondent pas.'); return; }
-    const sb = getSupabase();
-    if (!sb) return;
-    setPwdBusy(true);
-    const { error: err } = await sb.auth.updateUser({ password: pwd });
-    setPwdBusy(false);
-    if (err) { await dialog.alert(err.message); return; }
-    setPwd(''); setPwd2('');
-    await dialog.alert('Mot de passe modifié.');
   };
 
   return (
@@ -78,15 +60,7 @@ export function AgentSettingsPage() {
         </Panel>
       </form>
 
-      <form onSubmit={changePassword}>
-        <Panel title="Mot de passe">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div><label className={label}>Nouveau mot de passe</label><input type="password" className={input} value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" /></div>
-            <div><label className={label}>Confirmer</label><input type="password" className={input} value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" /></div>
-          </div>
-          <button type="submit" className={primary} disabled={pwdBusy || !pwd}>{pwdBusy ? 'Modification…' : 'Changer le mot de passe'}</button>
-        </Panel>
-      </form>
+      <AccountSecurityPanel />
     </div>
   );
 }

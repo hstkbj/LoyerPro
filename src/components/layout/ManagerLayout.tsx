@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Users, FileText, CreditCard, Receipt, Calendar, MessageSquare, BarChart3,
   FileCheck, UserCheck, Bell, BellOff, BellRing, Plus, LogOut, Menu, X, ExternalLink,
-  ClipboardCheck, Wrench, Gauge, Inbox, UserPlus, ReceiptText,
+  ClipboardCheck, Wrench, Gauge, Inbox, UserPlus, ReceiptText, Gift, Settings,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getSupabase } from '../../services/supabase/client';
@@ -59,7 +59,11 @@ const NAV: { title: string; items: NavItem[] }[] = [
   },
   {
     title: 'Compte',
-    items: [{ label: 'Notifications', path: '/gestion/notifications', icon: BellRing }],
+    items: [
+      { label: 'Parrainage', path: '/gestion/parrainage', icon: Gift },
+      { label: 'Notifications', path: '/gestion/notifications', icon: BellRing },
+      { label: 'Paramètres', path: '/gestion/parametres', icon: Settings },
+    ],
   },
 ];
 const ALL = NAV.flatMap((g) => g.items);

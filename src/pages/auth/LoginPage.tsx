@@ -13,7 +13,9 @@ import { agentLoginEmail, ownerLoginEmail, tenantLoginEmail, canonicalPhone } fr
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, verifyMfa, signOut } = useAuth();
+  const [mfaStep, setMfaStep] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,9 +57,21 @@ export function LoginPage() {
 
     if (res.error) {
       setError(res.error);
+    } else if (res.mfaRequired) {
+      setMfaStep(true);
     } else {
       navigate('/dashboard');
     }
+  };
+
+  const handleMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    const r = await verifyMfa(mfaCode);
+    setLoading(false);
+    if (r.error) setError(r.error);
+    else navigate('/dashboard');
   };
 
   return (
@@ -83,7 +97,16 @@ export function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="relative space-y-4">
+          {mfaStep && (
+            <form onSubmit={handleMfa} className="space-y-4">
+              <p className="text-sm text-slate-600">Entrez le code à 6 chiffres affiché dans votre application d'authentification.</p>
+              <Input label="Code de sécurité" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="123456" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} />
+              <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={loading}>Valider</Button>
+              <button type="button" onClick={async () => { await signOut(); setMfaStep(false); setMfaCode(''); setError(''); }} className="w-full text-center text-xs text-slate-500 hover:text-slate-900">Annuler</button>
+            </form>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className={`relative space-y-4 ${mfaStep ? 'hidden' : ''}`}>
             <Honeypot value={honeypot} onChange={setHoneypot} />
             <Input
               label="E-mail ou téléphone (agents)"

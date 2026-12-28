@@ -76,6 +76,10 @@ const InvitationsPage = lazy(() => import('./pages/dashboard/invitations/Invitat
 const ReceiptsPage = lazy(() => import('./pages/dashboard/receipts/ReceiptsPage').then((m) => ({ default: m.ReceiptsPage })));
 const InvitationPage = lazy(() => import('./pages/public/InvitationPage').then((m) => ({ default: m.InvitationPage })));
 const TenantSpacePage = lazy(() => import('./pages/public/TenantSpacePage').then((m) => ({ default: m.TenantSpacePage })));
+const ReferralPage = lazy(() => import('./pages/dashboard/referral/ReferralPage').then((m) => ({ default: m.ReferralPage })));
+const ReferralInfoPage = lazy(() => import('./pages/public/ReferralInfoPage').then((m) => ({ default: m.ReferralInfoPage })));
+const ReferralAdminPage = lazy(() => import('./pages/gestion/ReferralAdminPage').then((m) => ({ default: m.ReferralAdminPage })));
+const ManagerSettingsPage = lazy(() => import('./pages/gestion/ManagerSettingsPage').then((m) => ({ default: m.ManagerSettingsPage })));
 const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 // SuperAdmin Pages
@@ -245,6 +249,7 @@ export default function App() {
           <Routes>
             {/* Public Portal */}
             <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+            <Route path="/parrainage" element={<PublicLayout><ReferralInfoPage /></PublicLayout>} />
             <Route path="/piloth" element={<PublicLayout><PilothLandingPage /></PublicLayout>} />
             <Route path="/services" element={<PublicLayout><ServicesPage /></PublicLayout>} />
             <Route path="/confier-mon-bien" element={MANDAH_ENABLED ? <PublicLayout><ManagementRequestPage /></PublicLayout> : <Navigate to="/piloth" replace />} />
@@ -302,6 +307,7 @@ export default function App() {
           <Route path="/dashboard/reports" element={<ProtectedOwnerRoute><FinancialReportsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/invitations" element={<ProtectedOwnerRoute><InvitationsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/receipts" element={<ProtectedOwnerRoute><ReceiptsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/parrainage" element={<ProtectedOwnerRoute><ReferralPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/settings" element={<ProtectedOwnerRoute><SettingsPage /></ProtectedOwnerRoute>} />
 
           {/* SuperAdmin Routes */}
@@ -311,6 +317,7 @@ export default function App() {
           <Route path="/superadmin/properties" element={<ProtectedAdminRoute><SuperAdminPropertiesPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/payments" element={<ProtectedAdminRoute><SuperAdminPaymentsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/documents" element={<ProtectedAdminRoute><SuperAdminDocumentTypesPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/parrainage" element={<ProtectedAdminRoute><ReferralAdminPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/commissions" element={<ProtectedAdminRoute><SuperAdminCommissionsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/leads" element={<ProtectedAdminRoute><SuperAdminLeadsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/gestion" element={<ProtectedAdminRoute><SuperAdminGestionPage /></ProtectedAdminRoute>} />
@@ -345,6 +352,8 @@ export default function App() {
           <Route path="/gestion/requests" element={<ProtectedManagerRoute><ManagerRequestsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/owners" element={<ProtectedManagerRoute><SuperAdminUsersPage managerMode /></ProtectedManagerRoute>} />
           <Route path="/gestion/documents" element={<ProtectedManagerRoute><SuperAdminDocumentTypesPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/parrainage" element={<ProtectedManagerRoute><ReferralAdminPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/parametres" element={<ProtectedManagerRoute><ManagerSettingsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/notifications" element={<ProtectedManagerRoute><NotificationsPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/:id" element={<ProtectedManagerRoute><SuperAdminGestionPropertyPage mode="manager" /></ProtectedManagerRoute>} />
           <Route path="/gestion/:id/edit" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />

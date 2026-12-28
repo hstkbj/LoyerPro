@@ -15,7 +15,8 @@ interface AuthContextType {
   verificationStatus: VerificationStatus;
   loading: boolean;
   isSupabaseConfigured: boolean;
-  signIn: (email: string, password: string) => Promise<{ error?: string }>;
+  signIn: (email: string, password: string) => Promise<{ error?: string; mfaRequired?: boolean }>;
+  verifyMfa: (code: string) => Promise<{ error?: string }>;
   signUp: (params: {
     email: string;
     password: string;
@@ -34,6 +35,23 @@ interface AuthContextType {
   adminVerifyUser: (userId: string, status: VerificationStatus, reason?: string) => Promise<{ error?: string }>;
   adminToggleSuspend: (userId: string, suspend: boolean) => Promise<{ error?: string }>;
   configureSupabase: (url: string, key: string) => void;
+}
+
+/**
+ * Double authentification : une session obtenue avec le seul mot de passe (aal1)
+ * ne donne pas accès à l'application quand l'utilisateur a activé un code (TOTP).
+ * Lecture synchrone du jeton, sans appel réseau (compatible avec onAuthStateChange).
+ */
+function mfaGap(session: { access_token?: string; user?: { factors?: Array<{ status?: string }> | null } } | null | undefined): boolean {
+  try {
+    if (!session?.access_token) return false;
+    const hasFactor = !!session.user?.factors?.some((f) => f.status === 'verified');
+    if (!hasFactor) return false;
+    const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.aal !== 'aal2';
+  } catch {
+    return false;
+  }
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -99,7 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (supabase && config.isConfigured) {
         try {
           const { data: { session } } = await supabase.auth.getSession();
-          if (session?.user) {
+          if (session?.user && !mfaGap(session)) {
             setUser({ id: session.user.id, email: session.user.email || '' });
             // Fetch profile
             try {
@@ -155,7 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // Listener — un SEUL, car ce useEffect ne s'exécute plus qu'une fois.
           const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
             if (!isMounted) return;
-            if (session?.user) {
+            if (session?.user && !mfaGap(session)) {
               setUser({ id: session.user.id, email: session.user.email || '' });
               try {
                 const { data: prof, error } = await supabase
@@ -234,11 +252,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const signIn = async (email: string, password: string): Promise<{ error?: string }> => {
+  const signIn = async (email: string, password: string): Promise<{ error?: string; mfaRequired?: boolean }> => {
     const supabase = getSupabase();
     if (supabase) {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return { error: error.message };
+      if (mfaGap(data.session)) return { mfaRequired: true };
       if (data.user) {
         const { data: prof } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
 
@@ -508,6 +527,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('loyerpro_local_profile');
   };
 
+  const verifyMfa = async (code: string): Promise<{ error?: string }> => {
+    const supabase = getSupabase();
+    if (!supabase) return { error: 'Indisponible.' };
+    const { data: factors, error: fErr } = await supabase.auth.mfa.listFactors();
+    if (fErr) return { error: fErr.message };
+    const factor = factors?.totp?.find((f) => f.status === 'verified');
+    if (!factor) return { error: 'Aucune double authentification active sur ce compte.' };
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') });
+    if (error) return { error: 'Code incorrect ou expiré. Réessayez.' };
+    const { data: u } = await supabase.auth.getUser();
+    if (u.user) {
+      const { data: prof } = await supabase.from('profiles').select('*').eq('id', u.user.id).single();
+      if (prof?.is_suspended) {
+        await supabase.auth.signOut();
+        return { error: "Ce compte a été suspendu par l'administration." };
+      }
+      setUser({ id: u.user.id, email: u.user.email || '' });
+      if (prof) setProfile(prof as Profile);
+    }
+    return {};
+  };
+
   const updateProfile = async (updates: Partial<Profile>): Promise<{ error?: string }> => {
     if (!profile) return { error: "Non connecté" };
     const updated = { ...profile, ...updates };
@@ -550,6 +591,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loading,
     isSupabaseConfigured,
     signIn,
+    verifyMfa,
     signUp,
     signOut,
     updateProfile,
