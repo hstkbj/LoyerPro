@@ -11,7 +11,7 @@ export const DOC_CATEGORIES: Record<string, string> = {
 const stamp = (iso: string) => { const d = new Date(iso); return `${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`; };
 
 /** Documents d'un bien ou d'un locataire : ajout, consultation, téléchargement. Rien ne se supprime. */
-export function DocumentsPanel({ propertyId, tenantId, onChange }: { propertyId?: string | null; tenantId?: string | null; onChange?: () => void }) {
+export function DocumentsPanel({ propertyId, tenantId, onChange, readOnly }: { propertyId?: string | null; tenantId?: string | null; onChange?: () => void; readOnly?: boolean }) {
   const [docs, setDocs] = useState<any[]>([]);
   const [category, setCategory] = useState('bail');
   const [busy, setBusy] = useState(false);
@@ -19,7 +19,7 @@ export function DocumentsPanel({ propertyId, tenantId, onChange }: { propertyId?
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
-    try { setDocs(await dossierService.documents({ property_id: tenantId ? undefined : propertyId || undefined, tenant_id: tenantId || undefined })); setError(''); }
+    try { setDocs((await dossierService.documents({ property_id: tenantId ? undefined : propertyId || undefined, tenant_id: tenantId || undefined })).filter((d) => !String(d.category).startsWith('photo'))); setError(''); }
     catch (e: any) { setError(`${e.message} (la migration 0025 est-elle appliquée ?)`); }
   };
   useEffect(() => { load(); }, [propertyId, tenantId]);
@@ -40,7 +40,7 @@ export function DocumentsPanel({ propertyId, tenantId, onChange }: { propertyId?
   return (
     <div className="space-y-4">
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
-      <div className="flex flex-col gap-2 rounded-lg border border-dashed border-slate-300 p-3 sm:flex-row sm:items-center">
+      {!readOnly && <div className="flex flex-col gap-2 rounded-lg border border-dashed border-slate-300 p-3 sm:flex-row sm:items-center">
         <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm">
           {Object.entries(DOC_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -49,7 +49,7 @@ export function DocumentsPanel({ propertyId, tenantId, onChange }: { propertyId?
           <Upload className="h-4 w-4" /> {busy ? 'Envoi…' : 'Ajouter un document'}
         </button>
         <span className="text-[11px] text-slate-400">PDF, image ou Word · 10 Mo max · conservé et horodaté, il ne peut pas être supprimé.</span>
-      </div>
+      </div>}
       {docs.length === 0 ? <p className="text-sm text-slate-500">Aucun document pour le moment.</p> : (
         <ul className="divide-y divide-slate-100">
           {docs.map((d) => (

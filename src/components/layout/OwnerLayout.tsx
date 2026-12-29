@@ -30,6 +30,8 @@ import {
   UserPlus,
   ReceiptText,
   Gift,
+  Search as SearchIcon,
+  Users2,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
@@ -90,6 +92,8 @@ const NAV_GROUPS: NavGroup[] = [
     title: 'Compte',
     items: [
       ...(MANDAH_ENABLED ? [{ label: 'Services Daheemo', path: '/dashboard/services', icon: Sparkles }] : []),
+      { label: 'Recherche', path: '/dashboard/recherche', icon: SearchIcon },
+      { label: 'Personnes déléguées', path: '/dashboard/delegations', icon: Users2 },
       { label: 'Parrainage', path: '/dashboard/parrainage', icon: Gift },
       { label: 'Paramètres', path: '/dashboard/settings', icon: Settings },
     ],

@@ -1,3 +1,4 @@
+import { BackupPanel } from '../../../components/dossier/BackupPanel';
 import { compressImageToDataUrl } from '../../../lib/imageCompress';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -435,6 +436,7 @@ export function SettingsPage() {
         </div>
       )}
 
+          <BackupPanel />
     </div>
   );
 }

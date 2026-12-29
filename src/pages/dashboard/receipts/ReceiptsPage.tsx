@@ -57,7 +57,7 @@ export function ReceiptsPage() {
             {filtered.length > 0 && <Button variant="outline" onClick={() => printReceipts(filtered.slice(0, 60).map(toReceiptData))}><Printer className="mr-1.5 h-4 w-4" />Imprimer la sélection</Button>}
           </div>
           <div className="overflow-x-auto rounded-md border border-slate-200 bg-white shadow-xs">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className="min-w-[680px] w-full divide-y divide-slate-200 text-left text-xs">
               <thead className="bg-slate-50 font-semibold text-slate-600">
                 <tr><th className="px-4 py-3">N°</th><th className="px-4 py-3">Locataire</th><th className="px-4 py-3">Objet</th><th className="px-4 py-3">Mois</th><th className="px-4 py-3">Montant</th><th className="px-4 py-3">Payé le</th><th className="px-4 py-3">Mode</th><th className="px-4 py-3 text-right">Quittance</th></tr>
               </thead>

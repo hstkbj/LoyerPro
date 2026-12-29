@@ -69,7 +69,7 @@ export function SuperAdminLeadsPage() {
         <h2 id="t-ref" className="text-sm font-semibold text-slate-900">Parrainages ({referrals.length})</h2>
         {referrals.length === 0 ? <p className="text-xs text-slate-500">Aucun parrainage enregistré.</p> : (
           <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <table className="w-full text-left text-xs">
+            <table className="min-w-[680px] w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500"><tr><th className="p-2">Date</th><th className="p-2">Parrain</th><th className="p-2">Code</th><th className="p-2">Origine</th><th className="p-2">Statut</th></tr></thead>
               <tbody>
                 {referrals.map((r) => (

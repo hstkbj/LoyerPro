@@ -347,7 +347,7 @@ export async function runPilothReminders(): Promise<{ sent: number; skipped: num
   const period = periodOf(today.y, today.m);
 
   const { data: contracts } = await admin.from('contracts')
-    .select('id, user_id, rent_amount, payment_day, start_date, end_date, property:properties(title), tenant:tenants!inner(id, full_name, phone, email, pay_online, access_token)')
+    .select('id, user_id, property_id, rent_amount, payment_day, start_date, end_date, property:properties(title), tenant:tenants!inner(id, full_name, phone, email, pay_online, access_token)')
     .eq('status', 'active').eq('tenant.pay_online', true);
   if (!contracts?.length) return out;
 
@@ -389,6 +389,7 @@ export async function runPilothReminders(): Promise<{ sent: number; skipped: num
             html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1F2937"><p>Bonjour ${escapeHtml(t.full_name)},</p><p>${escapeHtml(sentence)}</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#EA5D6E;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Payer mon loyer en ligne</a></p><p style="font-size:12px;color:#6B7280">Si vous avez déjà payé, ignorez ce message. Vos quittances sont disponibles sur le même lien.</p></div>`,
           });
           await logMessage({ channel: 'email', recipient: t.email, preview: subject, status: 'sent' });
+          await admin.from('tenant_communications').insert({ user_id: c.user_id, tenant_id: t.id, property_id: c.property_id, kind: 'reminder', channel: 'email', content: `[Automatique] ${sentence}` });
           out.sent++;
         } catch (err: any) {
           await logMessage({ channel: 'email', recipient: t.email, preview: subject, status: 'failed', error: err?.message });
@@ -405,6 +406,7 @@ export async function runPilothReminders(): Promise<{ sent: number; skipped: num
         try {
           const r = await sendTwilio('sms', t.phone, `Daheemo : ${sentence} Payer : ${link}`);
           await logMessage({ channel: 'sms', recipient: t.phone, preview: sentence, status: 'sent', provider_id: r.sid });
+          await admin.from('tenant_communications').insert({ user_id: c.user_id, tenant_id: t.id, property_id: c.property_id, kind: 'reminder', channel: 'sms', content: `[Automatique] ${sentence}` });
           out.sent++;
         } catch (err: any) {
           await logMessage({ channel: 'sms', recipient: t.phone, preview: sentence, status: 'failed', error: err?.message });

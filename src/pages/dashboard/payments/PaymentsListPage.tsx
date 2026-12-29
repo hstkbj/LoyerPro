@@ -116,8 +116,8 @@ export function PaymentsListPage() {
           Aucun paiement ne correspond à "{search}".
         </div>
       ) : (
-        <div className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+        <div className="overflow-x-auto rounded-md border border-slate-200 bg-white shadow-xs">
+          <table className="min-w-[680px] w-full divide-y divide-slate-200 text-left text-xs">
             <thead className="bg-slate-50 font-semibold text-slate-600">
               <tr>
                 <th className="px-4 py-3">Date</th>

@@ -111,7 +111,7 @@ export function SuperAdminCommunicationsPage() {
       <Panel title="Campagnes récentes">
         {campaigns.length === 0 ? <p className="text-xs text-slate-500">Aucune campagne envoyée.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="min-w-[680px] w-full text-left text-xs">
               <thead className="text-slate-500"><tr><th className="p-2">Date</th><th className="p-2">Canal</th><th className="p-2">Message</th><th className="p-2">Envoyés</th><th className="p-2">Échecs</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {campaigns.map((c) => (
@@ -126,7 +126,7 @@ export function SuperAdminCommunicationsPage() {
       <Panel title="Journal des envois">
         {logs.length === 0 ? <p className="text-xs text-slate-500">Aucun envoi enregistré.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="min-w-[680px] w-full text-left text-xs">
               <thead className="text-slate-500"><tr><th className="p-2">Date</th><th className="p-2">Canal</th><th className="p-2">Destinataire</th><th className="p-2">Statut</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {logs.map((l) => (

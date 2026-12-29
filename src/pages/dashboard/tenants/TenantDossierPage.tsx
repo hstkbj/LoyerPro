@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import { Archive, ArrowLeft, Download, FileText, MessageCircle, Phone, Receipt, Send, Wallet, Building } from 'lucide-react';
 import { getSupabase } from '../../../services/supabase/client';
 import { dossierService, tenantStatus, currentPeriod } from '../../../services/dossier/dossierService';
 import { Timeline } from '../../../components/dossier/Timeline';
 import { DocumentsPanel } from '../../../components/dossier/DocumentsPanel';
+import { LeaseSignaturePanel } from '../../../components/dossier/LeaseSignaturePanel';
 import { RecordPaymentModal } from '../../../components/dashboard/RecordPaymentModal';
 import { Panel, dateFr } from '../operations/shared';
 import { formatFCFA } from '../../../lib/utils';
@@ -32,6 +33,7 @@ const DETAILS = ['birth_date', 'birth_place', 'nationality', 'id_type', 'id_expi
 export function TenantDossierPage() {
   const { id } = useParams();
   const { profile } = useAuth();
+  const base = useLocation().pathname.startsWith('/gestion') ? '/gestion' : '/dashboard';
   const [tab, setTab] = useState<Tab>('Identité');
   const [data, setData] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -91,7 +93,7 @@ export function TenantDossierPage() {
     return { t, active, current, paidPays, rentPays, paidMonth, status, totalPaid, punctuality, unpaid, last: paidPays[0] };
   }, [data]);
 
-  if (error) return <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error} <Link to="/dashboard/tenants" className="underline">Retour</Link></div>;
+  if (error) return <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error} <Link to={`${base}/tenants`} className="underline">Retour</Link></div>;
   if (!data || !v) return <div className="h-64 animate-pulse rounded-md bg-slate-200" />;
 
   const { t, current, active } = v;
@@ -175,14 +177,14 @@ export function TenantDossierPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link to="/dashboard/tenants" className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" /> Locataires</Link>
+        <Link to={`${base}/tenants`} className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" /> Locataires</Link>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-100 text-lg font-extrabold text-brand-700">{initials}</div>
             <div>
               <p className="text-xs font-bold tracking-wide text-brand-700">LOCATAIRE #{t.dh_code}</p>
               <h1 className="text-xl font-bold tracking-tight text-slate-900">{t.full_name}</h1>
-              <p className="text-xs text-slate-500">{prop ? <>Occupe : <Link className="font-semibold text-brand-700 hover:underline" to={`/dashboard/properties/${prop.id}${current?.lot_id ? `?unit=${current.lot_id}` : ''}`}>{prop.title}{unitLabel ? ` — ${unitLabel}` : ''} #{current?.lot?.dh_code || prop.dh_code}</Link></> : 'Sans contrat en cours'}</p>
+              <p className="text-xs text-slate-500">{prop ? <>Occupe : <Link className="font-semibold text-brand-700 hover:underline" to={`${base}/properties/${prop.id}${current?.lot_id ? `?unit=${current.lot_id}` : ''}`}>{prop.title}{unitLabel ? ` — ${unitLabel}` : ''} #{current?.lot?.dh_code || prop.dh_code}</Link></> : 'Sans contrat en cours'}</p>
               <p className="mt-1 text-[11px] text-slate-400">Dossier créé le {stamp(t.created_at)}{t.archived_at ? ` · archivé le ${stamp(t.archived_at)}` : ''}</p>
             </div>
           </div>
@@ -193,9 +195,9 @@ export function TenantDossierPage() {
           <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className={outline}><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
           <button onClick={remind} className={outline}><Send className="h-3.5 w-3.5" /> Relancer</button>
           {active && <button onClick={() => setPayOpen(true)} className={primary}><Wallet className="h-3.5 w-3.5" /> Enregistrer un paiement</button>}
-          <Link to="/dashboard/contracts" className={outline}><FileText className="h-3.5 w-3.5" /> Télécharger le bail</Link>
-          <Link to="/dashboard/receipts" className={outline}><Receipt className="h-3.5 w-3.5" /> Télécharger les reçus</Link>
-          {prop && <Link to={`/dashboard/properties/${prop.id}`} className={outline}><Building className="h-3.5 w-3.5" /> Voir le bien #{prop.dh_code}</Link>}
+          <Link to={`${base}/contracts`} className={outline}><FileText className="h-3.5 w-3.5" /> Télécharger le bail</Link>
+          <Link to={`${base}/receipts`} className={outline}><Receipt className="h-3.5 w-3.5" /> Télécharger les reçus</Link>
+          {prop && <Link to={`${base}/properties/${prop.id}`} className={outline}><Building className="h-3.5 w-3.5" /> Voir le bien #{prop.dh_code}</Link>}
           <button onClick={exportPdf} className={outline}><Download className="h-3.5 w-3.5" /> PDF</button>
         </div>
       </div>
@@ -233,7 +235,7 @@ export function TenantDossierPage() {
       {tab === 'Bien et contrat' && (
         <div className="space-y-5">
           <Panel title="Bien occupé et contrat en cours">
-            {!current ? <p className="text-sm text-slate-500">Aucun contrat. <Link className="underline" to="/dashboard/contracts">Créer un contrat</Link></p> : <>
+            {!current ? <p className="text-sm text-slate-500">Aucun contrat. <Link className="underline" to={`${base}/contracts`}>Créer un contrat</Link></p> : <>
               {kv('Bien', prop ? `${prop.title} #${prop.dh_code}` : '—')}{kv('Unité', unitLabel ? `${unitLabel} #${current.lot?.dh_code}` : '—')}
               {kv('Adresse', [prop?.address, prop?.neighborhood, prop?.city].filter(Boolean).join(', ') || '—')}
               {kv('Début du contrat', dateFr(current.start_date))}{kv('Échéance', dateFr(current.end_date))}
@@ -241,10 +243,11 @@ export function TenantDossierPage() {
               {kv('Caution versée', current.deposit_amount ? formatFCFA(current.deposit_amount) : '—')}{kv('Statut du contrat', current.status === 'active' ? 'En cours' : 'Terminé')}
             </>}
           </Panel>
+          {current && data.tenant && <Panel title="Signature électronique du bail"><LeaseSignaturePanel contract={current} tenant={data.tenant} property={prop} ownerName={profile?.full_name || 'Bailleur'} /></Panel>}
           <Panel title="Contrats du locataire">
             <ul className="divide-y divide-slate-100 text-sm">{data.contracts.map((c: any) => <li key={c.id} className="flex justify-between gap-3 py-2"><span>{c.property?.title} <span className="text-xs text-slate-400">#{c.property?.dh_code}</span></span><span className="text-xs text-slate-500">{dateFr(c.start_date)} → {c.status === 'active' ? 'en cours' : dateFr(c.end_date)}</span></li>)}</ul>
           </Panel>
-          <p className="text-xs text-slate-500">État des lieux d’entrée, relevés de compteurs et clés : <Link className="underline" to="/dashboard/inspections">États des lieux</Link> · <Link className="underline" to="/dashboard/meters">Compteurs</Link>.</p>
+          <p className="text-xs text-slate-500">État des lieux d’entrée, relevés de compteurs et clés : <Link className="underline" to={`${base}/inspections`}>États des lieux</Link> · <Link className="underline" to={`${base}/meters`}>Compteurs</Link>.</p>
         </div>
       )}
 
@@ -252,7 +255,7 @@ export function TenantDossierPage() {
         <Panel title={`Historique des paiements · ${formatFCFA(v.totalPaid)} encaissés`}>
           <div className="grid gap-2 sm:grid-cols-3 text-xs"><div className="rounded-lg bg-slate-50 p-3">Total encaissé<br /><b className="text-sm">{formatFCFA(v.totalPaid)}</b></div><div className="rounded-lg bg-slate-50 p-3">Impayé<br /><b className="text-sm">{formatFCFA(v.unpaid)}</b></div><div className="rounded-lg bg-slate-50 p-3">Taux de ponctualité<br /><b className="text-sm">{v.punctuality !== null ? `${v.punctuality} %` : '—'}</b></div></div>
           {v.rentPays.length === 0 ? <p className="text-sm text-slate-500">Aucun paiement enregistré.</p> : (
-            <div className="overflow-x-auto"><table className="min-w-full text-left text-xs"><thead className="text-slate-500"><tr><th className="py-2 pr-3">Enregistré le</th><th className="pr-3">Mois</th><th className="pr-3">Montant</th><th className="pr-3">Mode</th><th>Statut</th></tr></thead>
+            <div className="overflow-x-auto"><table className="min-w-[680px] w-full text-left text-xs"><thead className="text-slate-500"><tr><th className="py-2 pr-3">Enregistré le</th><th className="pr-3">Mois</th><th className="pr-3">Montant</th><th className="pr-3">Mode</th><th>Statut</th></tr></thead>
               <tbody className="divide-y divide-slate-100">{v.rentPays.map((x: any) => <tr key={x.id}><td className="py-2 pr-3">{stamp(x.created_at || x.payment_date)}</td><td className="pr-3">{x.period_month}</td><td className="pr-3 font-semibold">{formatFCFA(x.amount)}</td><td className="pr-3">{METHOD[x.payment_method] || x.payment_method}</td><td>{isPaidStatus(x.status) ? 'Payé' : 'En attente'}</td></tr>)}</tbody></table></div>
           )}
           <p className="text-[11px] text-slate-400">Un paiement enregistré ne se modifie pas : en cas d’erreur, ajoutez une correction (la trace d’origine reste dans l’historique).</p>
@@ -280,7 +283,7 @@ export function TenantDossierPage() {
 
       {tab === 'Incidents' && (
         <Panel title="Incidents, demandes et interventions">
-          {data.interventions.length === 0 ? <p className="text-sm text-slate-500">Aucune intervention sur ce logement. <Link className="underline" to="/dashboard/interventions">Déclarer une intervention</Link></p> : (
+          {data.interventions.length === 0 ? <p className="text-sm text-slate-500">Aucune intervention sur ce logement. <Link className="underline" to={`${base}/interventions`}>Déclarer une intervention</Link></p> : (
             <ul className="divide-y divide-slate-100 text-sm">{data.interventions.map((i: any) => <li key={i.id} className="py-3"><div className="flex justify-between gap-2"><span className="font-semibold text-ink">{i.title}</span><span className="text-xs text-slate-500">{i.status === 'done' ? 'Résolu' : i.status === 'in_progress' ? 'En cours' : i.status === 'cancelled' ? 'Annulé' : 'En attente'}</span></div><p className="text-xs text-slate-500">Déclaré le {stamp(i.created_at)}{i.cost ? ` · coût ${formatFCFA(i.cost)}` : ''}</p></li>)}</ul>
           )}
           <p className="text-[11px] text-slate-400">Les incidents signalés par le locataire peuvent aussi être notés dans l’onglet Relances (type « Incident »).</p>
@@ -303,7 +306,7 @@ export function TenantDossierPage() {
           <p className="text-sm">Solde de la caution : <b>{formatFCFA(finalBalance)}</b> {finalBalance === 0 ? '(soldée)' : finalBalance > 0 ? '(à régler)' : '(trop-perçu)'}</p>
           <div className="flex flex-wrap gap-2"><button className={primary} disabled={saving} onClick={saveExit}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
             {!t.archived_at && <button className={outline} onClick={archive}><Archive className="h-3.5 w-3.5" /> Archiver le dossier</button>}</div>
-          <p className="text-[11px] text-slate-400">L’état des lieux de sortie et les relevés de compteurs s’enregistrent dans <Link className="underline" to="/dashboard/inspections">États des lieux</Link>. Un dossier archivé n’est jamais effacé et reste lié à l’historique du bien.</p>
+          <p className="text-[11px] text-slate-400">L’état des lieux de sortie et les relevés de compteurs s’enregistrent dans <Link className="underline" to={`${base}/inspections`}>États des lieux</Link>. Un dossier archivé n’est jamais effacé et reste lié à l’historique du bien.</p>
         </Panel>
       )}
 

@@ -126,7 +126,7 @@ export function SuperAdminCommissionsPage() {
       <section aria-labelledby="t-com" className="space-y-3">
         <h2 id="t-com" className="text-sm font-semibold text-slate-900">Commissions par contrat · à payer : {formatPrice(due)} · payées : {formatPrice(paid)}</h2>
         <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-          <table className="w-full text-left text-xs">
+          <table className="min-w-[680px] w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-500"><tr><th className="p-2">Contrat</th><th className="p-2">Propriétaire</th><th className="p-2">Loyer</th><th className="p-2">Taux</th><th className="p-2">Commission</th><th className="p-2">Statut</th></tr></thead>
             <tbody>
               {contracts.map((c) => (

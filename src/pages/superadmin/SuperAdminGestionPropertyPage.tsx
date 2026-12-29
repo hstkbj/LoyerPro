@@ -187,7 +187,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
       <Panel title="Baux et locataires">
         {contracts.length === 0 ? <p className="text-xs text-slate-500">Aucun bail pour ce bien.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="min-w-[680px] w-full text-left text-xs">
               <thead className="text-slate-500"><tr><th className="p-2">Locataire</th><th className="p-2">Début</th><th className="p-2">Loyer</th><th className="p-2">Commission</th><th className="p-2">Statut</th><th className="p-2" /></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {contracts.map((c) => (
@@ -245,7 +245,7 @@ export function SuperAdminGestionPropertyPage({ mode = 'admin' }: { mode?: 'admi
       <Panel title="Loyers">
         {payments.length === 0 ? <p className="text-xs text-slate-500">Aucun loyer enregistré.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="min-w-[680px] w-full text-left text-xs">
               <thead className="text-slate-500"><tr><th className="p-2">Date</th><th className="p-2">Mois</th><th className="p-2">Locataire</th><th className="p-2">Montant</th><th className="p-2">Moyen</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {payments.map((p) => (

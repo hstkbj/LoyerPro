@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Users, FileText, CreditCard, Receipt, Calendar, MessageSquare, BarChart3,
   FileCheck, UserCheck, Bell, BellOff, BellRing, Plus, LogOut, Menu, X, ExternalLink,
-  ClipboardCheck, Wrench, Gauge, Inbox, UserPlus, ReceiptText, Gift, Settings,
+  ClipboardCheck, Wrench, Gauge, Inbox, UserPlus, ReceiptText, Gift, Settings, Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getSupabase } from '../../services/supabase/client';
@@ -21,6 +21,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { label: 'Vue d’ensemble', path: '/gestion', icon: LayoutDashboard },
       { label: 'Biens', path: '/gestion/properties', icon: Home },
       { label: 'Propriétaires', path: '/gestion/owners', icon: UserCheck },
+      { label: 'Recherche', path: '/gestion/recherche', icon: Search },
       { label: 'Locataires', path: '/gestion/tenants', icon: Users },
       { label: 'Invitations', path: '/gestion/invitations', icon: UserPlus },
       { label: 'Contrats', path: '/gestion/contracts', icon: FileText },
@@ -190,7 +191,7 @@ export function ManagerLayout({ children }: { children: React.ReactNode }) {
             <button onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-slate-50"><LogOut className="h-4 w-4" /> Déconnexion</button>
           </div>
         )}
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 min-w-0">{children}</main>
       </div>
     </div>
   );

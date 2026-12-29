@@ -125,7 +125,7 @@ export const dossierService = {
     return (data || []) as any[];
   },
 
-  async uploadDocument(file: File, meta: { property_id?: string | null; tenant_id?: string | null; category: string }) {
+  async uploadDocument(file: File, meta: { property_id?: string | null; tenant_id?: string | null; intervention_id?: string | null; category: string }) {
     const sb = db();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) throw new Error('Connexion requise.');
@@ -134,10 +134,71 @@ export const dossierService = {
     const up = await sb.storage.from('dossiers').upload(path, file, { upsert: false, contentType: file.type || undefined });
     if (up.error) throw new Error(`Envoi impossible : ${up.error.message} (la migration 0025 est-elle appliquée ?)`);
     const { error } = await sb.from('documents').insert({
-      user_id: user.id, property_id: meta.property_id || null, tenant_id: meta.tenant_id || null,
+      user_id: user.id, property_id: meta.property_id || null, tenant_id: meta.tenant_id || null, intervention_id: meta.intervention_id || null,
       category: meta.category, name: file.name, file_path: path, mime_type: file.type || null, size_bytes: file.size,
     });
     if (error) throw error;
+  },
+
+  async photos(filter: { property_id?: string; intervention_id?: string }) {
+    let q = db().from('documents').select('*').like('category', 'photo%').order('created_at', { ascending: false });
+    if (filter.property_id) q = q.eq('property_id', filter.property_id);
+    if (filter.intervention_id) q = q.eq('intervention_id', filter.intervention_id);
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data || []) as any[];
+  },
+
+  async signatures(contractId: string) {
+    const { data, error } = await db().from('lease_signatures').select('*').eq('contract_id', contractId).order('signed_at');
+    if (error) throw error;
+    return (data || []) as any[];
+  },
+
+  async sign(s: { contract_id: string; tenant_id?: string | null; property_id?: string | null; signer_role: 'owner' | 'tenant'; signer_name: string; signature_png: string; document_hash: string }) {
+    const sb = db();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('Connexion requise.');
+    const { error } = await sb.from('lease_signatures').insert({ ...s, user_id: user.id, user_agent: navigator.userAgent.slice(0, 200) });
+    if (error) throw new Error(`${error.message} (la migration 0026 est-elle appliquée ?)`);
+  },
+
+  async delegates() { const { data, error } = await db().rpc('my_delegates'); if (error) throw error; return (data || []) as any[]; },
+  async delegations() { const { data, error } = await db().rpc('my_delegations'); if (error) throw error; return (data || []) as any[]; },
+  async addDelegate(identifier: string) { const { error } = await db().rpc('add_delegate', { p_identifier: identifier }); if (error) throw new Error(error.message); },
+  async revokeDelegate(id: string) { const { error } = await db().rpc('revoke_delegate', { p_delegation: id }); if (error) throw new Error(error.message); },
+
+  async search(term: string) {
+    const sb = db();
+    const t = term.trim().replace(/[%,()]/g, ' ');
+    if (t.length < 2) return { properties: [], tenants: [], documents: [], payments: [], events: [], communications: [] };
+    const like = `%${t}%`;
+    const [properties, lots, tenants, documents, payments, events, communications] = await Promise.all([
+      sb.from('properties').select('id, title, city, neighborhood, dh_code').or(`title.ilike.${like},dh_code.ilike.${like},city.ilike.${like},neighborhood.ilike.${like},address.ilike.${like}`).limit(15),
+      sb.from('rental_lots').select('id, property_id, label, dh_code').or(`label.ilike.${like},dh_code.ilike.${like}`).limit(15),
+      sb.from('tenants').select('id, full_name, phone, dh_code').or(`full_name.ilike.${like},phone.ilike.${like},dh_code.ilike.${like}`).limit(15),
+      sb.from('documents').select('id, name, category, property_id, tenant_id, created_at').ilike('name', like).limit(15),
+      sb.from('payments').select('id, amount, period_month, reference, property_id, payment_date').or(`reference.ilike.${like},period_month.ilike.${like}`).limit(15),
+      sb.from('activity_log').select('id, summary, property_id, tenant_id, created_at').ilike('summary', like).order('created_at', { ascending: false }).limit(15),
+      sb.from('tenant_communications').select('id, content, kind, tenant_id, property_id, created_at').ilike('content', like).limit(15),
+    ]);
+    return {
+      properties: [...((properties.data || []) as any[]), ...((lots.data || []) as any[]).map((l) => ({ id: l.property_id, title: l.label, dh_code: l.dh_code, unit: l.id }))],
+      tenants: (tenants.data || []) as any[], documents: (documents.data || []) as any[], payments: (payments.data || []) as any[],
+      events: (events.data || []) as any[], communications: (communications.data || []) as any[],
+    };
+  },
+
+  async backup(): Promise<Record<string, unknown>> {
+    const sb = db();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('Connexion requise.');
+    const out: Record<string, unknown> = { exported_at: new Date().toISOString(), owner_id: user.id };
+    for (const t of ['properties', 'rental_lots', 'tenants', 'contracts', 'payments', 'receipts', 'expenses', 'interventions', 'property_inspections', 'documents', 'tenant_communications', 'lease_signatures', 'activity_log']) {
+      const { data } = await sb.from(t).select('*').eq(t === 'activity_log' ? 'owner_id' : 'user_id', user.id).limit(20000);
+      out[t] = data || [];
+    }
+    return out;
   },
 
   async signedUrl(path: string) {

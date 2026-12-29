@@ -82,6 +82,8 @@ const ReferralAdminPage = lazy(() => import('./pages/gestion/ReferralAdminPage')
 const ManagerSettingsPage = lazy(() => import('./pages/gestion/ManagerSettingsPage').then((m) => ({ default: m.ManagerSettingsPage })));
 const PropertyDossierPage = lazy(() => import('./pages/dashboard/properties/PropertyDossierPage').then((m) => ({ default: m.PropertyDossierPage })));
 const TenantDossierPage = lazy(() => import('./pages/dashboard/tenants/TenantDossierPage').then((m) => ({ default: m.TenantDossierPage })));
+const SearchPage = lazy(() => import('./pages/dashboard/search/SearchPage').then((m) => ({ default: m.SearchPage })));
+const DelegationsPage = lazy(() => import('./pages/dashboard/delegations/DelegationsPage').then((m) => ({ default: m.DelegationsPage })));
 const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 // SuperAdmin Pages
@@ -312,6 +314,9 @@ export default function App() {
           <Route path="/dashboard/invitations" element={<ProtectedOwnerRoute><InvitationsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/receipts" element={<ProtectedOwnerRoute><ReceiptsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/parrainage" element={<ProtectedOwnerRoute><ReferralPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/recherche" element={<ProtectedOwnerRoute><SearchPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/delegations" element={<ProtectedOwnerRoute><DelegationsPage /></ProtectedOwnerRoute>} />
+          <Route path="/gestion/recherche" element={<ProtectedManagerRoute><SearchPage /></ProtectedManagerRoute>} />
           <Route path="/dashboard/settings" element={<ProtectedOwnerRoute><SettingsPage /></ProtectedOwnerRoute>} />
 
           {/* SuperAdmin Routes */}
@@ -332,6 +337,7 @@ export default function App() {
           {/* Espace Gestionnaire */}
           <Route path="/gestion" element={<ProtectedManagerRoute><SuperAdminGestionPage mode="manager" /></ProtectedManagerRoute>} />
           <Route path="/gestion/properties" element={<ProtectedManagerRoute><PropertiesListPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/properties/:id" element={<ProtectedManagerRoute><PropertyDossierPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/properties/create" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/properties/:id/edit" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/tenants" element={<ProtectedManagerRoute><TenantsListPage /></ProtectedManagerRoute>} />

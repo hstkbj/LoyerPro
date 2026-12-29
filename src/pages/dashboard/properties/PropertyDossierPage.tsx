@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Building, Download, Edit2, MapPin } from 'lucide-react';
 import { getSupabase } from '../../../services/supabase/client';
 import { dossierService, tenantStatus, currentPeriod } from '../../../services/dossier/dossierService';
 import { Timeline } from '../../../components/dossier/Timeline';
 import { DocumentsPanel } from '../../../components/dossier/DocumentsPanel';
+import { PhotosPanel } from '../../../components/dossier/PhotosPanel';
+import { PropertyValuePanel } from '../../../components/dossier/PropertyValuePanel';
 import { Panel, dateFr } from '../operations/shared';
 import { formatFCFA } from '../../../lib/utils';
 import { isPaidStatus } from '../../../lib/paymentStatus';
@@ -25,6 +27,7 @@ export function PropertyDossierPage() {
   const unitId = sp.get('unit');
   const navigate = useNavigate();
   const { profile } = useAuth();
+  const base = useLocation().pathname.startsWith('/gestion') ? '/gestion' : '/dashboard';
   const [tab, setTab] = useState<Tab>('Identité');
   const [data, setData] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -79,10 +82,12 @@ export function PropertyDossierPage() {
     return { lot, contracts, payments, active, paidByContract, units, occupied, status, monthlyRents, collected, spent, late, months, yearIncome, yearSpent };
   }, [data, unitId]);
 
-  if (error) return <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error} <Link to="/dashboard/properties" className="underline">Retour</Link></div>;
+  if (error) return <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error} <Link to={`${base}/properties`} className="underline">Retour</Link></div>;
   if (!data || !view) return <div className="h-64 animate-pulse rounded-md bg-slate-200" />;
 
   const p = data.property;
+  const canEdit = !!profile?.id && p.user_id === profile.id;
+  const readOnly = !canEdit && base === '/dashboard';
   const code = view.lot?.dh_code || p.dh_code || '—';
   const title = view.lot ? `${p.title} — ${view.lot.label}` : p.title;
   const maxMonth = Math.max(1, ...view.months.map((m) => m.v));
@@ -109,7 +114,7 @@ export function PropertyDossierPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link to={view.lot ? `/dashboard/properties/${p.id}` : '/dashboard/properties'} onClick={() => view.lot && setSp({})} className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" /> {view.lot ? `Retour à la fiche mère #${p.dh_code}` : 'Mes biens'}</Link>
+        <Link to={view.lot ? `${base}/properties/${p.id}` : `${base}/properties`} onClick={() => view.lot && setSp({})} className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" /> {view.lot ? `Retour à la fiche mère #${p.dh_code}` : 'Mes biens'}</Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex gap-4">
             <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100">
@@ -125,7 +130,7 @@ export function PropertyDossierPage() {
           <div className="flex flex-wrap gap-2">
             <span className={`inline-flex h-9 items-center rounded-full px-3 text-xs font-bold ${view.status === 'Occupé' ? 'bg-emerald-50 text-emerald-700' : view.status === 'Libre' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>{view.status}</span>
             <button onClick={exportPdf} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-3.5 w-3.5" /> PDF</button>
-            <button onClick={() => navigate(`/dashboard/properties/${p.id}/edit`)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Edit2 className="h-3.5 w-3.5" /> Modifier</button>
+            <button onClick={() => navigate(`${base}/properties/${p.id}/edit`)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Edit2 className="h-3.5 w-3.5" /> Modifier</button>
           </div>
         </div>
       </div>
@@ -145,6 +150,8 @@ export function PropertyDossierPage() {
           {p.photos?.length > 1 && (
             <Panel title="Galerie photos"><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{p.photos.map((u: string) => <img key={u} src={u} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />)}</div></Panel>
           )}
+          {!view.lot && canEdit && <Panel title="Position GPS du bien"><PropertyValuePanel property={p} field="gps" canEdit={canEdit} onSaved={load} /></Panel>}
+          <Panel title="Photos horodatées du bien"><PhotosPanel readOnly={readOnly} propertyId={p.id} kinds={['photo']} onChange={() => dossierService.activity({ property_id: p.id }).then(setEvents)} /></Panel>
           {!view.lot && data.lots.length > 0 && (
             <Panel title={`Fiche mère · ${view.units} unité(s) · ${view.occupied} occupée(s) · taux d'occupation ${view.units ? Math.round((view.occupied / view.units) * 100) : 0} %`}>
               <ul className="grid gap-2 sm:grid-cols-2">
@@ -163,7 +170,7 @@ export function PropertyDossierPage() {
             </Panel>
           )}
           <Panel title="États des lieux">
-            {data.inspections.length === 0 ? <p className="text-sm text-slate-500">Aucun état des lieux enregistré. <Link className="underline" to="/dashboard/inspections">Ajouter</Link></p> : (
+            {data.inspections.length === 0 ? <p className="text-sm text-slate-500">Aucun état des lieux enregistré. <Link className="underline" to={`${base}/inspections`}>Ajouter</Link></p> : (
               <ul className="divide-y divide-slate-100 text-sm">{data.inspections.map((i: any) => <li key={i.id} className="flex justify-between py-2"><span>{i.kind === 'entry' ? 'Entrée' : 'Sortie'} · {dateFr(i.inspected_on)}</span><span className="text-slate-500">enregistré le {stamp(i.created_at)}</span></li>)}</ul>
             )}
           </Panel>
@@ -173,13 +180,13 @@ export function PropertyDossierPage() {
       {tab === 'Locataire' && (
         <div className="space-y-5">
           <Panel title="Locataires actuels">
-            {view.active.length === 0 ? <p className="text-sm text-slate-500">Aucun locataire actif sur {view.lot ? 'cette unité' : 'ce bien'}. <Link className="underline" to="/dashboard/invitations">Inviter un locataire</Link></p> : (
+            {view.active.length === 0 ? <p className="text-sm text-slate-500">Aucun locataire actif sur {view.lot ? 'cette unité' : 'ce bien'}. <Link className="underline" to={`${base}/invitations`}>Inviter un locataire</Link></p> : (
               <ul className="divide-y divide-slate-100">
                 {view.active.map((c: any) => {
                   const st = tenantStatus(c.tenant || {}, c, view.paidByContract[c.id] || 0);
                   return (
                     <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-                      <div><Link to={`/dashboard/tenants/${c.tenant_id}`} className="font-semibold text-ink hover:text-brand-700">{c.tenant?.full_name}</Link> <span className="text-xs text-slate-400">#{c.tenant?.dh_code}</span>
+                      <div><Link to={`${base}/tenants/${c.tenant_id}`} className="font-semibold text-ink hover:text-brand-700">{c.tenant?.full_name}</Link> <span className="text-xs text-slate-400">#{c.tenant?.dh_code}</span>
                         <p className="text-xs text-slate-500">{c.tenant?.phone} · loyer {formatFCFA(c.rent_amount)} · début {dateFr(c.start_date)} · échéance {dateFr(c.end_date)}</p></div>
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${st.state === 'late' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{st.label}{st.days ? ` · ${st.days} j` : ''}</span>
                     </li>
@@ -190,7 +197,7 @@ export function PropertyDossierPage() {
           </Panel>
           <Panel title="Historique des occupants">
             {view.contracts.length === 0 ? <p className="text-sm text-slate-500">Aucun occupant enregistré.</p> : (
-              <ul className="divide-y divide-slate-100 text-sm">{view.contracts.map((c: any) => <li key={c.id} className="flex justify-between gap-3 py-2"><Link to={`/dashboard/tenants/${c.tenant_id}`} className="font-medium hover:text-brand-700">{c.tenant?.full_name}</Link><span className="text-xs text-slate-500">{dateFr(c.start_date)} → {c.tenant?.exit_date ? dateFr(c.tenant.exit_date) : c.status === 'active' ? 'en cours' : dateFr(c.end_date)}</span></li>)}</ul>
+              <ul className="divide-y divide-slate-100 text-sm">{view.contracts.map((c: any) => <li key={c.id} className="flex justify-between gap-3 py-2"><Link to={`${base}/tenants/${c.tenant_id}`} className="font-medium hover:text-brand-700">{c.tenant?.full_name}</Link><span className="text-xs text-slate-500">{dateFr(c.start_date)} → {c.tenant?.exit_date ? dateFr(c.tenant.exit_date) : c.status === 'active' ? 'en cours' : dateFr(c.end_date)}</span></li>)}</ul>
             )}
           </Panel>
         </div>
@@ -200,14 +207,14 @@ export function PropertyDossierPage() {
         <Panel title={`Historique des loyers · ${formatFCFA(view.collected)} encaissés`}>
           {view.late.length > 0 && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{view.late.length} loyer(s) en retard ce mois-ci.</div>}
           {view.payments.length === 0 ? <p className="text-sm text-slate-500">Aucun paiement enregistré.</p> : (
-            <div className="overflow-x-auto"><table className="min-w-full text-left text-xs"><thead className="text-slate-500"><tr><th className="py-2 pr-3">Date et heure</th><th className="pr-3">Mois</th><th className="pr-3">Montant</th><th className="pr-3">Mode</th><th>Statut</th></tr></thead>
+            <div className="overflow-x-auto"><table className="min-w-[680px] w-full text-left text-xs"><thead className="text-slate-500"><tr><th className="py-2 pr-3">Date et heure</th><th className="pr-3">Mois</th><th className="pr-3">Montant</th><th className="pr-3">Mode</th><th>Statut</th></tr></thead>
               <tbody className="divide-y divide-slate-100">{view.payments.map((x: any) => <tr key={x.id}><td className="py-2 pr-3">{stamp(x.created_at || x.payment_date)}</td><td className="pr-3">{x.period_month}</td><td className="pr-3 font-semibold">{formatFCFA(x.amount)}</td><td className="pr-3">{METHOD[x.payment_method] || x.payment_method}</td><td>{isPaidStatus(x.status) ? 'Payé' : 'En attente'}</td></tr>)}</tbody></table></div>
           )}
-          <Link to="/dashboard/receipts" className="text-xs font-semibold text-brand-700 underline">Voir et télécharger les quittances</Link>
+          <Link to={`${base}/receipts`} className="text-xs font-semibold text-brand-700 underline">Voir et télécharger les quittances</Link>
         </Panel>
       )}
 
-      {tab === 'Documents' && <Panel title="Documents du bien"><DocumentsPanel propertyId={p.id} onChange={() => dossierService.activity({ property_id: p.id }).then(setEvents)} /></Panel>}
+      {tab === 'Documents' && <Panel title="Documents du bien"><DocumentsPanel readOnly={readOnly} propertyId={p.id} onChange={() => dossierService.activity({ property_id: p.id }).then(setEvents)} /></Panel>}
 
       {tab === 'Historique' && <Panel title="Historique horodaté (non effaçable)"><Timeline events={events} /></Panel>}
 
@@ -226,10 +233,11 @@ export function PropertyDossierPage() {
           </Panel>
           <Panel title="Indicateurs">
             {kv('Loyers mensuels attendus', formatFCFA(view.monthlyRents))}{kv('Revenus annuels attendus', formatFCFA(view.monthlyRents * 12))}
-            {kv('Impayés ce mois', `${view.late.length} loyer(s)`)}{kv('Rentabilité estimée', roi !== null ? `${roi.toFixed(1)} % / an` : 'Renseignez le prix d’achat du bien pour la calculer')}
+            {kv('Impayés ce mois', `${view.late.length} loyer(s)`)}{kv('Rentabilité estimée', roi !== null ? `${roi.toFixed(1)} % / an` : 'Renseignez le prix d’achat ci-dessus pour la calculer')}
           </Panel>
+          {canEdit && <Panel title="Prix d'achat (pour calculer la rentabilité)"><PropertyValuePanel property={p} field="price" canEdit={canEdit} onSaved={load} /></Panel>}
           <Panel title="Dépenses liées au bien">
-            {data.expenses.length === 0 ? <p className="text-sm text-slate-500">Aucune dépense. <Link className="underline" to="/dashboard/expenses">Ajouter une dépense</Link></p> : (
+            {data.expenses.length === 0 ? <p className="text-sm text-slate-500">Aucune dépense. <Link className="underline" to={`${base}/expenses`}>Ajouter une dépense</Link></p> : (
               <ul className="divide-y divide-slate-100 text-sm">{data.expenses.map((x: any) => <li key={x.id} className="flex justify-between gap-3 py-2"><span>{x.description} <span className="text-xs text-slate-400">{dateFr(x.expense_date)}</span></span><span className="font-semibold">{formatFCFA(x.amount)}</span></li>)}</ul>
             )}
           </Panel>
@@ -238,10 +246,11 @@ export function PropertyDossierPage() {
 
       {tab === 'Interventions' && (
         <Panel title="Réparations, travaux, entretien et incidents">
-          {data.interventions.length === 0 ? <p className="text-sm text-slate-500">Aucune intervention. <Link className="underline" to="/dashboard/interventions">Déclarer une intervention</Link></p> : (
+          {data.interventions.length === 0 ? <p className="text-sm text-slate-500">Aucune intervention. <Link className="underline" to={`${base}/interventions`}>Déclarer une intervention</Link></p> : (
             <ul className="divide-y divide-slate-100 text-sm">{data.interventions.map((i: any) => (
               <li key={i.id} className="py-3"><div className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-ink">{i.title}</span><span className="text-xs font-semibold text-slate-600">{IV_STATUS[i.status] || i.status}</span></div>
-                <p className="text-xs text-slate-500">Déclarée le {stamp(i.created_at)}{i.resolved_at ? ` · résolue le ${stamp(i.resolved_at)}` : ''}{i.cost ? ` · coût ${formatFCFA(i.cost)}` : ''}</p>{i.description && <p className="mt-1 text-xs text-slate-600">{i.description}</p>}</li>))}</ul>
+                <p className="text-xs text-slate-500">Déclarée le {stamp(i.created_at)}{i.resolved_at ? ` · résolue le ${stamp(i.resolved_at)}` : ''}{i.cost ? ` · coût ${formatFCFA(i.cost)}` : ''}</p>{i.description && <p className="mt-1 text-xs text-slate-600">{i.description}</p>}
+                <details className="mt-2 rounded-lg border border-slate-200 p-3"><summary className="cursor-pointer text-xs font-semibold text-brand-700">Photos avant / après</summary><div className="mt-3"><PhotosPanel readOnly={readOnly} propertyId={p.id} interventionId={i.id} kinds={['photo_avant', 'photo_apres']} /></div></details></li>))}</ul>
           )}
         </Panel>
       )}
