@@ -5,7 +5,6 @@ import { propertyService } from '../../services/properties/propertyService';
 import type { Property } from '../../types';
 import { PropertyCard } from '../../components/public/PropertyCard';
 import { useGeo } from '../../contexts/GeoContext';
-import { LocationSelectorModal } from '../../components/layout/LocationSelectorModal';
 import { Seo } from '../../components/seo/Seo';
 import { USAGE_CATEGORIES, PROPERTY_TYPES, PROPERTY_TYPE_FILTERS, AMENITIES } from '../../lib/catalog';
 import { SITE, absoluteUrl } from '../../lib/site';
@@ -57,7 +56,6 @@ export function HomePage() {
   const { currentCountry, currentCity, currentCurrency, isLocalizedOnly } = useGeo();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
-  const [locationModalOpen, setLocationModalOpen] = useState(false);
 
   const [searchCity, setSearchCity] = useState(currentCity);
   const [propType, setPropType] = useState('');
@@ -73,8 +71,8 @@ export function HomePage() {
       setLoading(true);
       try {
         const list = await propertyService.getPublishedProperties({
-          country: isLocalizedOnly ? currentCountry.name : undefined,
-          city: isLocalizedOnly && currentCity ? currentCity : undefined,
+          country: undefined,
+          city: undefined,
         });
         setProperties(list);
       } catch (err) {
@@ -209,15 +207,6 @@ export function HomePage() {
                   </button>
                 </div>
               </div>
-              <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {currentCountry.flag} {currentCountry.name}, prix en {currentCurrency}.
-                </span>
-                <button type="button" onClick={() => setLocationModalOpen(true)} className="font-semibold text-brand-700 underline underline-offset-2">
-                  Modifier
-                </button>
-              </p>
             </form>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -295,7 +284,7 @@ export function HomePage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 id="titre-annonces" className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">
-              Disponibles en {currentCountry.name}
+              Annonces récentes
             </h2>
           </div>
           <Link to="/properties" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
@@ -320,19 +309,12 @@ export function HomePage() {
           <div className="mt-8 rounded-lg border border-dashed border-slate-300 bg-sand-50 p-10 text-center sm:p-14">
             <Building2 className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
             <h3 className="mt-4 text-lg font-bold text-slate-900">
-              Aucune annonce publiée en {currentCountry.name} pour le moment
+              Aucune annonce publiée pour le moment
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-              Élargissez la recherche à un autre pays, ou soyez le premier propriétaire à publier ici.
+              Revenez bientôt, ou publiez la première annonce.
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                Changer de pays ou de ville
-              </button>
               <Link to="/devenir-agent" className="rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">
                 Publier une annonce (agents)
               </Link>
@@ -472,7 +454,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <LocationSelectorModal isOpen={locationModalOpen} onClose={() => setLocationModalOpen(false)} />
     </>
   );
 }

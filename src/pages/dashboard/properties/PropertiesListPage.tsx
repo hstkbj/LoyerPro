@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { dialog } from '../../../lib/dialog';
 import { pilothOnboarding, type LotRow } from '../../../services/piloth/pilothService';
+import { dossierService, type PortfolioData } from '../../../services/dossier/dossierService';
+import { FolderOpen } from 'lucide-react';
 
 export function PropertiesListPage() {
   const navigate = useNavigate();
@@ -32,12 +34,14 @@ export function PropertiesListPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [lots, setLots] = useState<Record<string, LotRow[]>>({});
+  const [portfolio, setPortfolio] = useState<PortfolioData | null>(null);
 
   const loadProperties = async () => {
     setLoading(true);
     try {
       const list = await propertyService.getMyProperties(undefined, includeManaged);
       setProperties(list);
+      dossierService.loadPortfolio(includeManaged).then(setPortfolio).catch(() => setPortfolio(null));
       // Catégories de logements saisies à l'inscription Piloth (ou à l'ajout d'un bien).
       try {
         const all = await pilothOnboarding.listLots();
@@ -80,18 +84,42 @@ export function PropertiesListPage() {
   const filteredProperties = properties.filter((p) => {
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
+      String((p as any).dh_code || '').toLowerCase().includes(search.toLowerCase().replace('#', '')) ||
       p.city.toLowerCase().includes(search.toLowerCase()) ||
       (p.neighborhood && p.neighborhood.toLowerCase().includes(search.toLowerCase()));
     const matchesStatus = !statusFilter || p.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
+  // Occupation par bien (contrats actifs / unités) et statut affiché
+  const occupancyOf = (p: Property) => {
+    const pLots = (portfolio?.lots || []).filter((l: any) => l.property_id === p.id);
+    const units = pLots.reduce((n: number, l: any) => n + Number(l.unit_count || 1), 0) || 1;
+    const active = (portfolio?.contracts || []).filter((c) => c.property_id === p.id);
+    const hasWorks = (portfolio?.openInterventions?.[p.id] || 0) > 0;
+    const occupied = Math.min(active.length, units);
+    const label = hasWorks && !occupied ? 'En travaux' : occupied >= units ? 'Occupé' : occupied > 0 ? 'Partiellement occupé' : 'Libre';
+    return { units, occupied, label, isBuilding: pLots.length > 0 };
+  };
+  const stats = (() => {
+    const all = properties.map((p) => ({ p, o: occupancyOf(p) }));
+    const buildings = all.filter((x) => x.o.isBuilding).length;
+    const totalUnits = all.reduce((n, x) => n + x.o.units, 0);
+    const occupiedUnits = all.reduce((n, x) => n + x.o.occupied, 0);
+    const rents = all.reduce((n, x) => {
+      const pl = (portfolio?.lots || []).filter((l: any) => l.property_id === x.p.id);
+      return n + (pl.length ? pl.reduce((m: number, l: any) => m + l.unit_count * (Number(l.rent_amount) + Number(l.charges_amount || 0)), 0) : Number(x.p.price || 0));
+    }, 0);
+    const late = (portfolio?.contracts || []).filter((c) => (portfolio?.paid[c.id] || 0) < c.rent_amount && new Date().getDate() > (c.payment_day || 5)).length;
+    return { total: properties.length, buildings, totalUnits, occupiedUnits, freeUnits: Math.max(0, totalUnits - occupiedUnits), rents, rate: totalUnits ? Math.round((occupiedUnits / totalUnits) * 100) : 0, late };
+  })();
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Mes Biens Immobiliers</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Mes biens</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Gérez vos appartements, villas, studios et locaux commerciaux.
           </p>
@@ -117,6 +145,19 @@ export function PropertiesListPage() {
         </div>
       </div>
 
+      {properties.length > 0 && portfolio && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            ['Biens enregistrés', String(stats.total), `${stats.buildings} immeuble(s)`],
+            ['Logements et locaux', String(stats.totalUnits), `${stats.occupiedUnits} occupé(s) · ${stats.freeUnits} disponible(s)`],
+            ['Loyers mensuels', formatFCFA(stats.rents), `Taux d’occupation ${stats.rate} %`],
+            ['Impayés ce mois', String(stats.late), stats.late ? 'loyer(s) en retard' : 'Tout est à jour'],
+          ].map(([l, v, sub]) => (
+            <div key={l} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{l}</p><p className="mt-1 text-lg font-extrabold text-ink">{v}</p><p className="text-[11px] text-slate-500">{sub}</p></div>
+          ))}
+        </div>
+      )}
+
       {/* Filter Toolbar */}
       {properties.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-3">
@@ -124,7 +165,7 @@ export function PropertiesListPage() {
             <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Rechercher par titre, ville, quartier..."
+              placeholder="Rechercher par nom, identifiant #DH, ville, quartier..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
@@ -166,13 +207,14 @@ export function PropertiesListPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredProperties.map((property) => {
             const hasPhoto = property.photos && property.photos.length > 0;
+            const occ = occupancyOf(property);
             return (
               <div
                 key={property.id}
                 className="flex h-full flex-col rounded-md border border-slate-200 bg-white shadow-xs overflow-hidden"
               >
                 {/* Image */}
-                <div className="relative h-48 w-full shrink-0 overflow-hidden bg-slate-100">
+                <div className="relative h-48 w-full shrink-0 cursor-pointer overflow-hidden bg-slate-100" onClick={() => !includeManaged && navigate(`/dashboard/properties/${property.id}`)}>
                   {hasPhoto ? (
                     <img
                       src={property.photos[0]}
@@ -195,10 +237,10 @@ export function PropertiesListPage() {
 
                   <div className="absolute top-2 right-2 flex gap-1">
                     <Badge
-                      variant={property.status === 'available' ? 'success' : 'warning'}
+                      variant={portfolio ? (occ.label === 'Occupé' ? 'success' : occ.label === 'Libre' ? 'warning' : 'info') : property.status === 'available' ? 'success' : 'warning'}
                       className="text-[10px]"
                     >
-                      {property.status === 'available' ? 'Disponible' : property.status === 'rented' ? 'Loué' : 'En travaux'}
+                      {portfolio ? occ.label : property.status === 'available' ? 'Disponible' : property.status === 'rented' ? 'Loué' : 'En travaux'}
                     </Badge>
                   </div>
                 </div>
@@ -206,6 +248,7 @@ export function PropertiesListPage() {
                 {/* Details */}
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                   <div>
+                    {(property as any).dh_code && <p className="mb-1 text-[11px] font-bold tracking-wide text-brand-700">#{(property as any).dh_code}{portfolio ? ` · ${occ.occupied}/${occ.units} ${occ.isBuilding ? 'unité(s) occupée(s)' : 'occupé'}` : ''}</p>}
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 mb-1">
                       <MapPin className="h-3 w-3 text-slate-400" />
                       <span className="truncate">
@@ -268,6 +311,11 @@ export function PropertiesListPage() {
                     </button>
 
                     <div className="flex items-center gap-1">
+                      {!includeManaged && (
+                        <Link to={`/dashboard/properties/${property.id}`} className="mr-1 inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100" title="Ouvrir le dossier complet du bien">
+                          <FolderOpen className="h-3.5 w-3.5" /> Dossier
+                        </Link>
+                      )}
                       {property.published && (
                         <Link
                           to={`/properties/${property.slug || property.id}`}

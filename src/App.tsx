@@ -80,6 +80,8 @@ const ReferralPage = lazy(() => import('./pages/dashboard/referral/ReferralPage'
 const ReferralInfoPage = lazy(() => import('./pages/public/ReferralInfoPage').then((m) => ({ default: m.ReferralInfoPage })));
 const ReferralAdminPage = lazy(() => import('./pages/gestion/ReferralAdminPage').then((m) => ({ default: m.ReferralAdminPage })));
 const ManagerSettingsPage = lazy(() => import('./pages/gestion/ManagerSettingsPage').then((m) => ({ default: m.ManagerSettingsPage })));
+const PropertyDossierPage = lazy(() => import('./pages/dashboard/properties/PropertyDossierPage').then((m) => ({ default: m.PropertyDossierPage })));
+const TenantDossierPage = lazy(() => import('./pages/dashboard/tenants/TenantDossierPage').then((m) => ({ default: m.TenantDossierPage })));
 const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 // SuperAdmin Pages
@@ -286,9 +288,11 @@ export default function App() {
           <Route path="/agent/properties/:id/edit" element={<ProtectedAgentRoute><PropertyFormPage /></ProtectedAgentRoute>} />
           <Route path="/superadmin/agents" element={<ProtectedAdminRoute><SuperAdminAgentsPage /></ProtectedAdminRoute>} />
           <Route path="/dashboard/properties/create" element={<Navigate to="/dashboard/properties/new" replace />} />
+          <Route path="/dashboard/properties/:id" element={<ProtectedOwnerRoute><PropertyDossierPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/properties/:id/edit" element={<ProtectedOwnerRoute><PropertyFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants" element={<ProtectedOwnerRoute><TenantsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants/create" element={<ProtectedOwnerRoute><TenantFormPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/tenants/:id" element={<ProtectedOwnerRoute><TenantDossierPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/tenants/:id/edit" element={<ProtectedOwnerRoute><TenantFormPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/contracts" element={<ProtectedOwnerRoute><ContractsListPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/contracts/create" element={<ProtectedOwnerRoute><ContractFormPage /></ProtectedOwnerRoute>} />
@@ -332,6 +336,7 @@ export default function App() {
           <Route path="/gestion/properties/:id/edit" element={<ProtectedManagerRoute><PropertyFormPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/tenants" element={<ProtectedManagerRoute><TenantsListPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/tenants/create" element={<ProtectedManagerRoute><TenantFormPage /></ProtectedManagerRoute>} />
+          <Route path="/gestion/tenants/:id" element={<ProtectedManagerRoute><TenantDossierPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/tenants/:id/edit" element={<ProtectedManagerRoute><TenantFormPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/contracts" element={<ProtectedManagerRoute><ContractsListPage /></ProtectedManagerRoute>} />
           <Route path="/gestion/contracts/create" element={<ProtectedManagerRoute><ContractFormPage /></ProtectedManagerRoute>} />

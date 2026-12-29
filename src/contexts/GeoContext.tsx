@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import {
   CountryConfig,
   SUPPORTED_COUNTRIES,
-  detectUserCountry,
   formatCurrencyAmount,
   getPricingForCurrency,
   PlanLocalizedPricing,
@@ -26,6 +25,9 @@ interface GeoContextType {
 
 const GeoContext = createContext<GeoContextType | undefined>(undefined);
 
+/** Plus de détection automatique du pays : Bénin par défaut, modifiable explicitement. */
+const DEFAULT_COUNTRY: CountryConfig = SUPPORTED_COUNTRIES.find((c) => c.code === 'BJ') || SUPPORTED_COUNTRIES[0];
+
 const STORAGE_COUNTRY = 'loyerpro_selected_country';
 const STORAGE_CITY = 'loyerpro_selected_city';
 const STORAGE_CURRENCY = 'loyerpro_selected_currency';
@@ -40,7 +42,7 @@ export const GeoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (found) return found;
       }
     }
-    return detectUserCountry();
+    return DEFAULT_COUNTRY;
   });
 
   const [currentCity, setCurrentCityState] = useState<string>(() => {
@@ -64,10 +66,10 @@ export const GeoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const saved = localStorage.getItem(STORAGE_LOCALIZED);
       if (saved !== null) return saved === 'true';
     }
-    return true; // Default to true: show available rooms in visitor's location first!
+    return false; // Toutes les annonces par défaut (plus de filtre automatique par pays)
   });
 
-  const [isAutoDetected, setIsAutoDetected] = useState<boolean>(true);
+  const [isAutoDetected, setIsAutoDetected] = useState<boolean>(false);
 
   // When country changes, update city and currency if not customized
   const setCountry = (countryCode: string) => {
