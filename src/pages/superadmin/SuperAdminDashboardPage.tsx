@@ -43,18 +43,18 @@ export function SuperAdminDashboardPage() {
       const sb = getSupabase();
       if (!sb) { setError('Base de données non configurée.'); return; }
       const q = (t: string, cols: string, order = 'created_at', limit = 5000) => sb.from(t).select(cols).order(order, { ascending: false }).limit(limit);
-      const [profiles, properties, payments, contracts, comms, payouts, rewards, subs, log] = await Promise.all([
+      const [profiles, properties, payments, contracts, comms, payouts, rewards, subs, log, imps] = await Promise.all([
         q('profiles', 'id, full_name, role, created_at'), q('properties', 'id, title, user_id, management_mode, created_at'),
         q('payments', 'id, user_id, property_id, amount, status, payment_method, period_month, kind, created_at'),
         q('contracts', 'id, user_id, property_id, commission_amount, commission_status, status, created_at'),
         q('agent_commissions', '*'), q('agent_payout_requests', '*'), q('referral_rewards', '*'),
-        q('subscriptions', 'id, user_id, amount, status, created_at'), q('activity_log', '*', 'created_at', 1500),
+        q('subscriptions', 'id, user_id, amount, status, created_at'), q('activity_log', '*', 'created_at', 1500), q('admin_impersonations', '*', 'started_at', 100),
       ]);
       const failed = [profiles, properties, payments, contracts].find((r) => r.error);
       if (failed?.error) setError(failed.error.message);
       setD({
         profiles: profiles.data || [], properties: properties.data || [], payments: payments.data || [], contracts: contracts.data || [],
-        comms: comms.data || [], payouts: payouts.data || [], rewards: rewards.data || [], subs: subs.data || [], log: log.data || [],
+        comms: comms.data || [], payouts: payouts.data || [], rewards: rewards.data || [], subs: subs.data || [], log: log.data || [], imps: imps.data || [],
         logOk: !log.error,
       });
     })();
@@ -223,6 +223,11 @@ export function SuperAdminDashboardPage() {
                 <div><p className="text-slate-800">{a.text}</p><p className="text-[11px] text-slate-500">{stamp(a.at)}</p></div>
               </li>))}</ul>
           )}
+          <h3 className="mb-2 mt-6 text-sm font-bold text-slate-900">Entrées dans les comptes (super admin)</h3>
+          {(d.imps as any[]).length === 0 ? <p className="text-xs text-slate-500">Aucune entrée enregistrée.</p> : (
+            <ul className="divide-y divide-slate-100 text-sm">{(d.imps as any[]).slice(0, 30).map((x) => (
+              <li key={x.id} className="py-2"><span className="font-semibold">{x.target_name || '—'}</span> <span className="text-xs text-slate-500">({ROLE[x.target_role] || x.target_role})</span>
+                <p className="text-xs text-slate-500">Entré le {stamp(x.started_at)} · {x.ended_at ? `sorti le ${stamp(x.ended_at)}` : 'sortie non enregistrée'}</p></li>))}</ul>)}
           <p className="mt-4 text-[11px] text-slate-400">Signalés : paiements supprimés ou modifiés, paiements en espèces saisis par un tiers, commissions changées de statut, retraits et commissions en attente depuis plusieurs jours.</p>
         </div>
       )}

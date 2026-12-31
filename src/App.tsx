@@ -244,10 +244,13 @@ function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
   return <SuperAdminLayout>{children}</SuperAdminLayout>;
 }
 
+import { ImpersonationBanner } from './components/superadmin/ImpersonationBanner';
+
 export default function App() {
   return (
     <AuthProvider>
       <DialogHost />
+      <ImpersonationBanner />
       <GeoProvider>
         <BrowserRouter>
           <AnalyticsRouteTracker />

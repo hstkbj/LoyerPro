@@ -1,3 +1,4 @@
+import { EnterAccountButton } from '../../components/superadmin/EnterAccountButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { UserCog, Ban, RotateCcw, KeyRound, Copy, Check } from 'lucide-react';
 import { getSupabase } from '../../services/supabase/client';
@@ -110,6 +111,7 @@ export function SuperAdminManagersPage() {
                   <p className="truncate text-sm font-semibold text-ink">{m.full_name} {m.is_suspended && <span className="ml-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">Suspendu</span>}</p>
                   <p className="truncate text-xs text-slate-500">{m.email}{m.phone ? ` · ${m.phone}` : ''} · créé le {dateFr(m.created_at)}</p>
                 </div>
+                <EnterAccountButton userId={m.id} name={m.full_name} />
                 <button type="button" onClick={() => reset(m)} className={btn}><KeyRound className="h-3.5 w-3.5" /> Mot de passe</button>
                 <button type="button" onClick={() => toggle(m)} className={btn}>{m.is_suspended ? <><RotateCcw className="h-3.5 w-3.5" /> Réactiver</> : <><Ban className="h-3.5 w-3.5" /> Suspendre</>}</button>
               </li>

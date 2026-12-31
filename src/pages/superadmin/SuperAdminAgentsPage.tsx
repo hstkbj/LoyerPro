@@ -1,3 +1,4 @@
+import { EnterAccountButton } from '../../components/superadmin/EnterAccountButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, Ban, RotateCcw, KeyRound, Check, X, Copy } from 'lucide-react';
 import { getSupabase } from '../../services/supabase/client';
@@ -95,6 +96,7 @@ export function SuperAdminAgentsPage() {
                   {a.verification_status === 'verified'
                     ? <button className={btn} onClick={() => verify(a, false)}>Retirer le badge</button>
                     : <button className={btn} onClick={() => verify(a, true)}><BadgeCheck className="h-3.5 w-3.5 text-emerald-600" /> Vérifier</button>}
+                  <EnterAccountButton userId={a.id} name={a.full_name} />
                   <button className={btn} onClick={() => reset(a)}><KeyRound className="h-3.5 w-3.5" /> Mot de passe</button>
                   <button className={btn} onClick={() => toggle(a)}>{a.is_suspended ? <><RotateCcw className="h-3.5 w-3.5" /> Réactiver</> : <><Ban className="h-3.5 w-3.5" /> Suspendre</>}</button>
                 </li>

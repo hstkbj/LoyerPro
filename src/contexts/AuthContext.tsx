@@ -45,6 +45,8 @@ interface AuthContextType {
 function mfaGap(session: { access_token?: string; user?: { factors?: Array<{ status?: string }> | null } } | null | undefined): boolean {
   try {
     if (!session?.access_token) return false;
+    // Entrée du super admin dans un compte : la session vient d'un accès serveur contrôlé, pas d'un mot de passe.
+    if (localStorage.getItem('daheemo_impersonation')) return false;
     const hasFactor = !!session.user?.factors?.some((f) => f.status === 'verified');
     if (!hasFactor) return false;
     const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));

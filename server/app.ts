@@ -6,6 +6,7 @@ import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRo
 import { registerShareRoutes } from './shareMeta.js';
 import { registerGestionRoutes } from './gestion.js';
 import { registerAgentRoutes } from './agents.js';
+import { registerImpersonationRoutes } from './impersonate.js';
 import { registerReportRoutes, runAutoAnnualReports } from './reports.js';
 import { registerPilothRoutes, recordRentFromTransaction, runPilothReminders } from './piloth.js';
 
@@ -640,6 +641,7 @@ export function createApp() {
   registerAgentRoutes(app, rateLimit);
   registerPilothRoutes(app, rateLimit, getFedaPayConfig);
   registerReportRoutes(app, rateLimit);
+  registerImpersonationRoutes(app, rateLimit);
   registerShareRoutes(app);
 
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {

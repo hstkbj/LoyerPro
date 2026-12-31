@@ -1,3 +1,4 @@
+import { EnterAccountButton } from '../../components/superadmin/EnterAccountButton';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getSupabase } from '../../services/supabase/client';
@@ -302,6 +303,7 @@ export function SuperAdminUsersPage({ managerMode = false }: { managerMode?: boo
                           Refuser
                         </Button>
                       )}
+                      {isSuperAdmin && !managerMode && <EnterAccountButton userId={u.id} name={u.full_name || u.email} />}
                       {isSuperAdmin && (<Button
                         size="sm"
                         variant="outline"
