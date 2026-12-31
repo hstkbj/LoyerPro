@@ -6,6 +6,7 @@ import { getMailTransport, getMailFrom, getMailFromHeader, registerIntegrationRo
 import { registerShareRoutes } from './shareMeta.js';
 import { registerGestionRoutes } from './gestion.js';
 import { registerAgentRoutes } from './agents.js';
+import { registerReportRoutes, runAutoAnnualReports } from './reports.js';
 import { registerPilothRoutes, recordRentFromTransaction, runPilothReminders } from './piloth.js';
 
 // ------------------------------------------------------------------
@@ -638,6 +639,7 @@ export function createApp() {
   registerGestionRoutes(app, rateLimit);
   registerAgentRoutes(app, rateLimit);
   registerPilothRoutes(app, rateLimit, getFedaPayConfig);
+  registerReportRoutes(app, rateLimit);
   registerShareRoutes(app);
 
   app.post('/api/email/send', rateLimit('email', 20, 60 * 60 * 1000), async (req, res) => {
@@ -893,9 +895,11 @@ export function createApp() {
     const admin = getSupabaseAdmin();
     const transporter = await getTransporter();
     if (!admin) return res.status(503).json({ error: 'Base de données non configurée.' });
+    // Rapports annuels automatiques (le 15 janvier)
+    const reports = await runAutoAnnualReports().catch((e: any) => { console.error('[cron rapports]', e?.message); return { created: 0, skipped: 0, failed: 0 }; });
     // Rappels « Piloth » (J-3 → J+3, avec lien de paiement) : locataires ayant choisi le paiement en ligne.
     const piloth = await runPilothReminders().catch((e: any) => { console.error('[cron piloth]', e?.message); return { sent: 0, skipped: 0, failed: 0, handled: new Set<string>() }; });
-    if (!transporter) return res.json({ ok: true, sent: 0, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed }, note: 'SMTP non configuré : aucun e-mail envoyé.' });
+    if (!transporter) return res.json({ ok: true, sent: 0, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed }, note: 'SMTP non configuré : aucun e-mail envoyé.', reports });
 
     // Date du jour au Bénin (UTC+1).
     const now = new Date(Date.now() + 3600 * 1000);
@@ -962,7 +966,7 @@ export function createApp() {
         }
       }
     }
-    return res.json({ ok: true, sent, skipped, failed, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed } });
+    return res.json({ ok: true, sent, skipped, failed, piloth: { sent: piloth.sent, skipped: piloth.skipped, failed: piloth.failed }, reports });
   });
 
   app.get('/api/analytics/overview', async (req, res) => {

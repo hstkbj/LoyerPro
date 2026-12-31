@@ -84,6 +84,9 @@ const PropertyDossierPage = lazy(() => import('./pages/dashboard/properties/Prop
 const TenantDossierPage = lazy(() => import('./pages/dashboard/tenants/TenantDossierPage').then((m) => ({ default: m.TenantDossierPage })));
 const SearchPage = lazy(() => import('./pages/dashboard/search/SearchPage').then((m) => ({ default: m.SearchPage })));
 const DelegationsPage = lazy(() => import('./pages/dashboard/delegations/DelegationsPage').then((m) => ({ default: m.DelegationsPage })));
+const AnnualReportsPage = lazy(() => import('./pages/dashboard/reports/AnnualReportsPage').then((m) => ({ default: m.AnnualReportsPage })));
+const ReportViewPage = lazy(() => import('./pages/reports/ReportViewPage').then((m) => ({ default: m.ReportViewPage })));
+const VerifyReportPage = lazy(() => import('./pages/reports/VerifyReportPage').then((m) => ({ default: m.VerifyReportPage })));
 const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 // SuperAdmin Pages
@@ -314,6 +317,10 @@ export default function App() {
           <Route path="/dashboard/invitations" element={<ProtectedOwnerRoute><InvitationsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/receipts" element={<ProtectedOwnerRoute><ReceiptsPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/parrainage" element={<ProtectedOwnerRoute><ReferralPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/rapports" element={<ProtectedOwnerRoute><AnnualReportsPage /></ProtectedOwnerRoute>} />
+          <Route path="/dashboard/rapports/:id" element={<ProtectedOwnerRoute><ReportViewPage backTo="/dashboard/rapports" /></ProtectedOwnerRoute>} />
+          <Route path="/locataire/rapports/:id" element={<ProtectedTenantRoute><ReportViewPage backTo="/locataire" /></ProtectedTenantRoute>} />
+          <Route path="/verifier/:code" element={<VerifyReportPage />} />
           <Route path="/dashboard/recherche" element={<ProtectedOwnerRoute><SearchPage /></ProtectedOwnerRoute>} />
           <Route path="/dashboard/delegations" element={<ProtectedOwnerRoute><DelegationsPage /></ProtectedOwnerRoute>} />
           <Route path="/gestion/recherche" element={<ProtectedManagerRoute><SearchPage /></ProtectedManagerRoute>} />

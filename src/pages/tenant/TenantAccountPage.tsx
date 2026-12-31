@@ -1,3 +1,4 @@
+import { TenantReportsCard } from './TenantReportsCard';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Clock, LogOut, Mail, MapPin, Phone, User, Wallet, XCircle, CheckCircle2, MessageCircle } from 'lucide-react';
@@ -109,6 +110,8 @@ export function TenantAccountPage() {
               <Row k="Profession" v={me.profile.profession} />
               <Row k="Date d'entrée" v={me.profile.move_in_date && new Date(me.profile.move_in_date).toLocaleDateString('fr-FR')} />
             </Card>
+
+            {me.status === 'approved' && <TenantReportsCard moveIn={me.profile.move_in_date} />}
 
             {me.status === 'approved' && me.access_token && <TenantSpacePage tokenProp={me.access_token} embedded />}
           </>

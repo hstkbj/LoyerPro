@@ -64,3 +64,16 @@
 
 /* Tableaux : défilement horizontal fluide au doigt sur téléphone */
 .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+/* Rapports de gestion : impression A4 fidèle à la page, pied de page répété sur chaque page */
+@media print {
+  @page { size: A4; margin: 12mm 10mm 16mm; }
+  body * { visibility: hidden !important; }
+  #report-root, #report-root * { visibility: visible !important; }
+  #report-root { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; overflow: visible !important; background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-footer { position: fixed; left: 0; right: 0; bottom: 0; }
+  .break-after-page { break-after: page; }
+  .break-inside-avoid-page { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

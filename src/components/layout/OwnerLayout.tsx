@@ -30,6 +30,7 @@ import {
   UserPlus,
   ReceiptText,
   Gift,
+  FileBadge,
   Search as SearchIcon,
   Users2,
 } from 'lucide-react';
@@ -52,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Tableau de bord', path: '/dashboard', icon: LayoutDashboard },
       { label: 'Rapports & Bilans', path: '/dashboard/reports', icon: BarChart3 },
+      { label: 'Rapports annuels', path: '/dashboard/rapports', icon: FileBadge },
     ],
   },
   {
