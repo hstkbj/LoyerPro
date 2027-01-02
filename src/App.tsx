@@ -91,6 +91,7 @@ const SettingsPage = lazy(() => import('./pages/dashboard/settings/SettingsPage'
 
 // SuperAdmin Pages
 const SuperAdminDashboardPage = lazy(() => import('./pages/superadmin/SuperAdminDashboardPage').then((m) => ({ default: m.SuperAdminDashboardPage })));
+const SuperAdminAccountsPage = lazy(() => import('./pages/superadmin/SuperAdminAccountsPage').then((m) => ({ default: m.SuperAdminAccountsPage })));
 const SuperAdminUsersPage = lazy(() => import('./pages/superadmin/SuperAdminUsersPage').then((m) => ({ default: m.SuperAdminUsersPage })));
 const SuperAdminPropertiesPage = lazy(() => import('./pages/superadmin/SuperAdminPropertiesPage').then((m) => ({ default: m.SuperAdminPropertiesPage })));
 const SuperAdminPaymentsPage = lazy(() => import('./pages/superadmin/SuperAdminPaymentsPage').then((m) => ({ default: m.SuperAdminPaymentsPage })));
@@ -332,6 +333,7 @@ export default function App() {
           {/* SuperAdmin Routes */}
           <Route path="/superadmin" element={<Navigate to="/superadmin/dashboard" replace />} />
           <Route path="/superadmin/dashboard" element={<ProtectedAdminRoute><SuperAdminDashboardPage /></ProtectedAdminRoute>} />
+          <Route path="/superadmin/comptes" element={<ProtectedAdminRoute><SuperAdminAccountsPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/users" element={<ProtectedAdminRoute><SuperAdminUsersPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/properties" element={<ProtectedAdminRoute><SuperAdminPropertiesPage /></ProtectedAdminRoute>} />
           <Route path="/superadmin/payments" element={<ProtectedAdminRoute><SuperAdminPaymentsPage /></ProtectedAdminRoute>} />

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
+  LogIn,
   Building,
   DollarSign,
   Percent,
@@ -44,6 +45,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Biens confiés', path: '/superadmin/gestion', icon: Briefcase },
       { label: 'Gestionnaires', path: '/superadmin/gestionnaires', icon: UserCog },
+      { label: 'Comptes (entrer)', path: '/superadmin/comptes', icon: LogIn },
       { label: 'Agents immobiliers', path: '/superadmin/agents', icon: BadgeCheck },
       { label: 'Propriétaires & validation', path: '/superadmin/users', icon: Users },
       { label: 'Documents requis', path: '/superadmin/documents', icon: FileCheck },
