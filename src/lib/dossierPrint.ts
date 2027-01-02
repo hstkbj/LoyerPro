@@ -4,9 +4,11 @@ export { esc };
 export interface PrintSection { title: string; rows?: [string, string][]; table?: { head: string[]; body: string[][] }; images?: { src: string; caption: string }[] }
 
 /** Ouvre le dossier dans une fenêtre d'impression (Enregistrer en PDF depuis la boîte d'impression). */
-export function printDossier(opts: { title: string; code: string; subtitle?: string; sections: PrintSection[]; ownerName?: string }) {
+export type DossierOpts = { title: string; code: string; subtitle?: string; sections: PrintSection[]; ownerName?: string };
+
+export function buildDossierHtml(opts: DossierOpts) {
   const now = new Date();
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(opts.title)} ${esc(opts.code)}</title>
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(opts.title)} ${esc(opts.code)}</title>
 <style>
   @page { size: A4; margin: 16mm; }
   body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; font-size: 12px; }
@@ -26,8 +28,19 @@ export function printDossier(opts: { title: string; code: string; subtitle?: str
     (s.images ? `<div class="imgs">${s.images.map((i) => `<figure><img src="${esc(i.src)}" alt=""><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>` : '')).join('')}
   <div class="foot">Document généré par Daheemo Piloth${opts.ownerName ? ` pour ${esc(opts.ownerName)}` : ''}. Les dates et heures proviennent du serveur ; l'historique est conservé et non modifiable. Référence d'édition : ${esc(opts.code)}-${now.getTime().toString(36).toUpperCase()}.</div>
 </body></html>`;
+}
+
+export function printDossier(opts: DossierOpts) {
+  const html = buildDossierHtml(opts);
   const w = window.open('', '_blank');
   if (!w) { alert('Autorisez les fenêtres pop-up pour imprimer ou enregistrer en PDF.'); return; }
   w.document.open(); w.document.write(html); w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch { /* ignore */ } }, 400);
+}
+
+/** Télécharge le dossier comme vrai fichier PDF. */
+export async function downloadDossierPdf(opts: DossierOpts) {
+  const { htmlToPdf } = await import('./pdf');
+  const safe = `${opts.title}-${opts.code}`.replace(/[^a-zA-Z0-9À-ÿ#_-]+/g, '-').replace(/-+/g, '-');
+  await htmlToPdf(buildDossierHtml(opts), safe, { footer: { text: `Daheemo Piloth · ${opts.title} #${opts.code}` } });
 }

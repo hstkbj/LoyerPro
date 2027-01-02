@@ -1,6 +1,7 @@
+import { dialog } from '../../../lib/dialog';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Building, Download, Edit2, MapPin } from 'lucide-react';
+import { ArrowLeft, Building, Download, Edit2, MapPin, Printer } from 'lucide-react';
 import { getSupabase } from '../../../services/supabase/client';
 import { dossierService, tenantStatus, currentPeriod } from '../../../services/dossier/dossierService';
 import { Timeline } from '../../../components/dossier/Timeline';
@@ -10,7 +11,7 @@ import { PropertyValuePanel } from '../../../components/dossier/PropertyValuePan
 import { Panel, dateFr } from '../operations/shared';
 import { formatFCFA } from '../../../lib/utils';
 import { isPaidStatus } from '../../../lib/paymentStatus';
-import { printDossier } from '../../../lib/dossierPrint';
+import { printDossier, downloadDossierPdf, type DossierOpts } from '../../../lib/dossierPrint';
 import { typesOf } from '../../../lib/catalog';
 import { useAuth } from '../../../contexts/AuthContext';
 
@@ -93,7 +94,7 @@ export function PropertyDossierPage() {
   const maxMonth = Math.max(1, ...view.months.map((m) => m.v));
   const roi = p.purchase_price ? (view.yearIncome - view.yearSpent) / Number(p.purchase_price) * 100 : null;
 
-  const exportPdf = () => printDossier({
+  const buildDossier = (): DossierOpts => ({
     title: view.lot ? 'FICHE UNITÉ' : 'FICHE DU BIEN', code, ownerName: profile?.full_name, subtitle: title,
     sections: [
       { title: 'Identité', rows: [
@@ -105,7 +106,9 @@ export function PropertyDossierPage() {
       { title: 'Derniers paiements', table: { head: ['Date', 'Mois', 'Montant', 'Mode'], body: view.payments.slice(0, 25).map((x: any) => [dateFr(x.payment_date), x.period_month, formatFCFA(x.amount), METHOD[x.payment_method] || x.payment_method]) } },
       { title: 'Historique (20 derniers événements)', table: { head: ['Date et heure', 'Événement', 'Auteur', 'Référence'], body: events.slice(0, 20).map((e) => [stamp(e.created_at), e.summary, e.actor_name || 'Système', e.reference]) } },
     ],
-  });
+  });  const exportPdf = () => downloadDossierPdf(buildDossier()).catch((e) => dialog.alert(`PDF impossible : ${e.message}`));
+  const printIt = () => printDossier(buildDossier());
+
 
   const tabCls = (t: Tab) => `shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${tab === t ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`;
   const tabBtn = (t: Tab) => <button key={t} onClick={() => setTab(t)} className={tabCls(t)}>{t}</button>;
@@ -129,7 +132,7 @@ export function PropertyDossierPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <span className={`inline-flex h-9 items-center rounded-full px-3 text-xs font-bold ${view.status === 'Occupé' ? 'bg-emerald-50 text-emerald-700' : view.status === 'Libre' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>{view.status}</span>
-            <button onClick={exportPdf} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-3.5 w-3.5" /> PDF</button>
+            <button onClick={exportPdf} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-3.5 w-3.5" /> Télécharger PDF</button><button onClick={printIt} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Printer className="h-3.5 w-3.5" /> Imprimer</button>
             <button onClick={() => navigate(`${base}/properties/${p.id}/edit`)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Edit2 className="h-3.5 w-3.5" /> Modifier</button>
           </div>
         </div>

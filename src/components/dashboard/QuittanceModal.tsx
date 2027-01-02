@@ -16,8 +16,18 @@ export function QuittanceModal({ isOpen, onClose, payment }: QuittanceModalProps
   const { profile } = useAuth();
   if (!payment) return null;
 
-  const handlePrint = () => {
-    window.print();
+  const el = () => document.getElementById('printable-quittance');
+  const handlePrint = async () => {
+    const e = el(); if (!e) return;
+    const { printElement } = await import('../../lib/pdf');
+    printElement(e, 'Quittance de loyer');
+  };
+  const handlePdf = async () => {
+    const e = el(); if (!e) return;
+    try {
+      const { elementToPdf } = await import('../../lib/pdf');
+      await elementToPdf(e, `quittance-${payment.id.slice(0, 8)}`, { width: 760, footer: { text: 'Daheemo · Quittance de loyer' } });
+    } catch (err: any) { alert(`PDF impossible : ${err.message}`); }
   };
 
   return (
@@ -140,9 +150,13 @@ export function QuittanceModal({ isOpen, onClose, payment }: QuittanceModalProps
           <Button variant="ghost" onClick={onClose}>
             Fermer
           </Button>
-          <Button variant="primary" onClick={handlePrint}>
+          <Button variant="outline" onClick={handlePrint}>
             <Printer className="mr-1.5 h-4 w-4" />
-            Imprimer la quittance
+            Imprimer
+          </Button>
+          <Button variant="primary" onClick={handlePdf}>
+            <Download className="mr-1.5 h-4 w-4" />
+            Télécharger en PDF
           </Button>
         </div>
       </div>

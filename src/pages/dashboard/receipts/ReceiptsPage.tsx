@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MessageCircle, Printer, Receipt, Search } from 'lucide-react';
+import { Download, MessageCircle, Printer, Receipt, Search } from 'lucide-react';
 import { PageHeader } from '../operations/shared';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { pilothService, type ReceiptRow } from '../../../services/piloth/pilothService';
 import { fcfa, kindLabel, methodLabel, monthLabel, PAYMENT_KINDS } from '../../../lib/rentMonths';
-import { printReceipts, whatsappReceipt, type ReceiptData } from '../../../lib/receiptPrint';
+import { printReceipts, downloadReceiptsPdf, whatsappReceipt, type ReceiptData } from '../../../lib/receiptPrint';
 
 export const toReceiptData = (r: ReceiptRow): ReceiptData => ({
   number: r.number, kind: r.kind, label: r.label, period_month: r.period_month, amount: Number(r.amount), paid_at: r.paid_at, method: r.method,
@@ -55,6 +55,7 @@ export function ReceiptsPage() {
               {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
             </select>
             {filtered.length > 0 && <Button variant="outline" onClick={() => printReceipts(filtered.slice(0, 60).map(toReceiptData))}><Printer className="mr-1.5 h-4 w-4" />Imprimer la sélection</Button>}
+            {filtered.length > 0 && <Button variant="outline" onClick={() => downloadReceiptsPdf(filtered.slice(0, 60).map(toReceiptData))}><Download className="mr-1.5 h-4 w-4" />Télécharger la sélection (PDF)</Button>}
           </div>
           <div className="overflow-x-auto rounded-md border border-slate-200 bg-white shadow-xs">
             <table className="min-w-[680px] w-full divide-y divide-slate-200 text-left text-xs">
@@ -71,7 +72,7 @@ export function ReceiptsPage() {
                     <td className="px-4 py-3 font-semibold">{fcfa(Number(r.amount))}</td>
                     <td className="px-4 py-3">{new Date(r.paid_at).toLocaleDateString('fr-FR')}</td>
                     <td className="px-4 py-3">{methodLabel(r.method)}</td>
-                    <td className="px-4 py-3 text-right"><div className="inline-flex gap-1.5"><button onClick={() => printReceipts([toReceiptData(r)])} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700"><Printer className="h-3.5 w-3.5" />Voir / PDF</button><button onClick={() => whatsappReceipt(toReceiptData(r), r.tenant?.phone, r.tenant?.access_token ? `${window.location.origin}/mes-quittances/${r.tenant.access_token}` : undefined)} className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</button></div></td>
+                    <td className="px-4 py-3 text-right"><div className="inline-flex gap-1.5"><button onClick={() => printReceipts([toReceiptData(r)])} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700"><Printer className="h-3.5 w-3.5" />Imprimer</button><button onClick={() => downloadReceiptsPdf([toReceiptData(r)])} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700"><Download className="h-3.5 w-3.5" />PDF</button><button onClick={() => whatsappReceipt(toReceiptData(r), r.tenant?.phone, r.tenant?.access_token ? `${window.location.origin}/mes-quittances/${r.tenant.access_token}` : undefined)} className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</button></div></td>
                   </tr>
                 ))}
               </tbody>

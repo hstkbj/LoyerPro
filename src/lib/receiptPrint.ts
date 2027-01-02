@@ -99,3 +99,10 @@ export function whatsappReceipt(r: ReceiptData, phone?: string | null, link?: st
   if (digits && digits.length <= 10) digits = '229' + digits.replace(/^01/, '').replace(/^0+/, '');
   window.open(`https://wa.me/${digits}?text=${encodeURIComponent(lines)}`, '_blank');
 }
+
+/** Télécharge la quittance (ou la sélection) comme vrai fichier PDF. */
+export async function downloadReceiptsPdf(list: ReceiptData[]) {
+  if (!list.length) return;
+  const { htmlToPdf } = await import('./pdf');
+  await htmlToPdf(combined(list), list.length === 1 ? `quittance-${list[0].number}` : `quittances-${list.length}`, { footer: { text: 'Daheemo · Quittance de loyer' } });
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { PenLine, Printer } from 'lucide-react';
+import { Download, PenLine, Printer } from 'lucide-react';
 import { dossierService } from '../../services/dossier/dossierService';
-import { printDossier } from '../../lib/dossierPrint';
+import { printDossier, downloadDossierPdf, type DossierOpts } from '../../lib/dossierPrint';
 import { formatFCFA } from '../../lib/utils';
 import { dialog } from '../../lib/dialog';
 
@@ -61,14 +61,16 @@ export function LeaseSignaturePanel({ contract, tenant, property, ownerName }: {
   };
 
   const done = (r: string) => sigs.find((s) => s.signer_role === r);
-  const printSigned = () => printDossier({
+  const signedOpts = (): DossierOpts => ({
     title: 'CONTRAT DE BAIL SIGNÉ', code: property?.dh_code || contract.id.slice(0, 8), ownerName, subtitle: `${tenant?.full_name} — ${property?.title}`,
     sections: [
       { title: 'Conditions du bail', rows: text.split('\n').slice(1).map((l) => { const i = l.indexOf(':'); return (i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, '']) as [string, string]; }) },
       { title: 'Signatures électroniques', table: { head: ['Signataire', 'Rôle', 'Signé le', 'Empreinte SHA-256'], body: sigs.map((s) => [s.signer_name, s.signer_role === 'owner' ? 'Bailleur' : 'Locataire', stamp(s.signed_at), s.document_hash.slice(0, 24) + '…']) },
         images: sigs.map((s) => ({ src: s.signature_png, caption: `${s.signer_name} — ${stamp(s.signed_at)}` })) },
     ],
-  });
+  });  const printSigned = () => printDossier(signedOpts());
+  const pdfSigned = () => downloadDossierPdf(signedOpts()).catch((e) => dialog.alert(`PDF impossible : ${e.message}`));
+
 
   return (
     <div className="space-y-4">
@@ -87,7 +89,7 @@ export function LeaseSignaturePanel({ contract, tenant, property, ownerName }: {
           );
         })}
       </div>
-      {sigs.length > 0 && <button onClick={printSigned} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Printer className="h-3.5 w-3.5" /> Imprimer / PDF du bail signé</button>}
+      {sigs.length > 0 && <div className="flex flex-wrap gap-2"><button onClick={pdfSigned} className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700"><Download className="h-3.5 w-3.5" /> Télécharger le bail signé (PDF)</button><button onClick={printSigned} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Printer className="h-3.5 w-3.5" /> Imprimer</button></div>}
     </div>
   );
 }

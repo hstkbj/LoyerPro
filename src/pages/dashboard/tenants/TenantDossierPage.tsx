@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
-import { Archive, ArrowLeft, Download, FileText, MessageCircle, Phone, Receipt, Send, Wallet, Building } from 'lucide-react';
+import { Archive, ArrowLeft, Download, FileText, MessageCircle, Phone, Receipt, Send, Wallet, Building, Printer } from 'lucide-react';
 import { getSupabase } from '../../../services/supabase/client';
 import { dossierService, tenantStatus, currentPeriod } from '../../../services/dossier/dossierService';
 import { Timeline } from '../../../components/dossier/Timeline';
@@ -10,7 +10,7 @@ import { RecordPaymentModal } from '../../../components/dashboard/RecordPaymentM
 import { Panel, dateFr } from '../operations/shared';
 import { formatFCFA } from '../../../lib/utils';
 import { isPaidStatus } from '../../../lib/paymentStatus';
-import { printDossier } from '../../../lib/dossierPrint';
+import { printDossier, downloadDossierPdf, type DossierOpts } from '../../../lib/dossierPrint';
 import { dialog } from '../../../lib/dialog';
 import { useAuth } from '../../../contexts/AuthContext';
 
@@ -154,7 +154,7 @@ export function TenantDossierPage() {
     try { await dossierService.addCommunication({ tenant_id: t.id, property_id: current?.property_id, kind: 'reminder', channel: 'whatsapp', content: msg }); load(); } catch { /* le message est parti, le journal sera réessayé plus tard */ }
   };
 
-  const exportPdf = () => printDossier({
+  const buildDossier = (): DossierOpts => ({
     title: 'DOSSIER LOCATAIRE', code: t.dh_code || '—', ownerName: profile?.full_name, subtitle: t.full_name,
     sections: [
       { title: 'Identité', rows: [['Locataire', t.full_name], ['Identifiant', `#${t.dh_code}`], ['Téléphone', t.phone], ['E-mail', t.email || '—'], ['Profession', t.profession || '—'], ['Pièce d’identité', t.id_card_number || '—'], ['Dossier créé le', stamp(t.created_at)]] },
@@ -163,7 +163,9 @@ export function TenantDossierPage() {
       { title: 'Relances et communications', table: { head: ['Date et heure', 'Type', 'Canal', 'Contenu'], body: comms.slice(0, 30).map((c) => [stamp(c.created_at), KIND[c.kind] || c.kind, CHANNEL[c.channel] || c.channel, c.content]) } },
       { title: 'Historique', table: { head: ['Date et heure', 'Événement', 'Auteur', 'Référence'], body: events.slice(0, 30).map((e) => [stamp(e.created_at), e.summary, e.actor_name || 'Système', e.reference]) } },
     ],
-  });
+  });  const exportPdf = () => downloadDossierPdf(buildDossier()).catch((e) => dialog.alert(`PDF impossible : ${e.message}`));
+  const printIt = () => printDossier(buildDossier());
+
 
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const field = (k: string, l: string, type = 'text') => (
@@ -198,7 +200,7 @@ export function TenantDossierPage() {
           <Link to={`${base}/contracts`} className={outline}><FileText className="h-3.5 w-3.5" /> Télécharger le bail</Link>
           <Link to={`${base}/receipts`} className={outline}><Receipt className="h-3.5 w-3.5" /> Télécharger les reçus</Link>
           {prop && <Link to={`${base}/properties/${prop.id}`} className={outline}><Building className="h-3.5 w-3.5" /> Voir le bien #{prop.dh_code}</Link>}
-          <button onClick={exportPdf} className={outline}><Download className="h-3.5 w-3.5" /> PDF</button>
+          <button onClick={exportPdf} className={outline}><Download className="h-3.5 w-3.5" /> Télécharger PDF</button><button onClick={printIt} className={outline}><Printer className="h-3.5 w-3.5" /> Imprimer</button>
         </div>
       </div>
 

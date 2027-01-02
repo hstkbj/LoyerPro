@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Lock, MessageCircle, Printer } from 'lucide-react';
+import { CheckCircle2, CreditCard, Download, Lock, MessageCircle, Printer } from 'lucide-react';
 import { Logo } from '../../components/ui/Logo';
 import { Button } from '../../components/ui/Button';
 import { fcfa, kindLabel, methodLabel, monthLabel } from '../../lib/rentMonths';
-import { printReceipts, whatsappReceipt, type ReceiptData } from '../../lib/receiptPrint';
+import { printReceipts, downloadReceiptsPdf, whatsappReceipt, type ReceiptData } from '../../lib/receiptPrint';
 
 interface Space {
   tenant: { full_name: string; pay_online: boolean };
@@ -128,7 +128,8 @@ export function TenantSpacePage({ tokenProp, embedded }: { tokenProp?: string; e
                       </div>
                       <div className="flex items-center gap-2">
                         <b>{fcfa(Number(r.amount))}</b>
-                        <button onClick={() => printReceipts([toData(r)])} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-brand-600 hover:text-brand-700" title="Voir / imprimer / PDF"><Printer className="h-4 w-4" /></button>
+                        <button onClick={() => printReceipts([toData(r)])} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-brand-600 hover:text-brand-700" title="Imprimer"><Printer className="h-4 w-4" /></button>
+                        <button onClick={() => downloadReceiptsPdf([toData(r)])} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-brand-600 hover:text-brand-700" title="Télécharger en PDF"><Download className="h-4 w-4" /></button>
                         <button onClick={() => whatsappReceipt(toData(r), null, token ? `${window.location.origin}/mes-quittances/${token}` : undefined)} className="rounded-md border border-emerald-300 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100" title="Partager sur WhatsApp"><MessageCircle className="h-4 w-4" /></button>
                       </div>
                     </div>

@@ -31,7 +31,7 @@ export function ReportView({ report }: { report: any }) {
   const net = fin.net;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 bg-white p-4 sm:p-6 print:max-w-none print:space-y-3 print:p-0">
+    <div id="report-content" className="mx-auto max-w-4xl space-y-5 bg-white p-4 sm:p-6 print:max-w-none print:space-y-3 print:p-0">
       {/* Pied de page répété sur chaque page imprimée */}
       <div className="print-footer hidden items-center justify-between gap-3 border-t border-slate-200 bg-white px-2 pt-1 text-[9px] text-slate-500 print:flex">
         <span>Daheemo · Rapport numérique sécurisé et horodaté · {s.meta.number}</span>
@@ -83,9 +83,11 @@ export function ReportView({ report }: { report: any }) {
       <Sec n="3." title={tenantSide ? 'Mes loyers mois par mois' : 'Résumé financier et comptable'} right="Détail mensuel">
         <div className="mb-4 overflow-x-auto"><div className="flex h-40 min-w-[420px] items-end gap-1.5 border-b border-slate-200 px-1">
           {fin.months.map((m: any) => (
-            <div key={m.key} className="relative flex flex-1 flex-col items-center justify-end" title={`${m.label} : ${f(m.collected)} / ${f(m.expected)}`}>
-              <div className="absolute w-full border-t-2 border-dashed border-slate-400" style={{ bottom: `${(m.expected / maxBar) * 100}%` }} />
-              <div className="w-3/4 rounded-t bg-brand-500" style={{ height: `${Math.max(1, (m.collected / maxBar) * 100)}%` }} />
+            <div key={m.key} className="flex h-full flex-1 flex-col items-center" title={`${m.label} : ${f(m.collected)} / ${f(m.expected)}`}>
+              <div className="relative flex w-full flex-1 items-end justify-center">
+                <div className="absolute w-full border-t-2 border-dashed border-slate-400" style={{ bottom: `${(m.expected / maxBar) * 100}%` }} />
+                <div className="w-3/4 rounded-t bg-brand-500" style={{ height: `${Math.max(1, (m.collected / maxBar) * 100)}%` }} />
+              </div>
               <span className="mt-1 text-[9px] text-slate-500">{m.label.slice(0, 3)}</span>
             </div>))}
         </div></div>
